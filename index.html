@@ -3653,6 +3653,9 @@ body{ margin: 0; }
   font: 400 18px/1.5 "Inter", system-ui, "Segoe UI", sans-serif; color: var(--dc-ink);
 }
 .dc-panel[hidden]{ display: none; }
+html.dc-panel-up body{ min-width: 0 !important; }   /* the sheet sets 1240px on body itself (inline): too wide for a phone */
+html.dc-panel-up .dc-bar{ display: none; }        /* hidden under the panel anyway; its tabs alone are wider than a phone */
+@media (max-width: 520px){ .dc-panel{ padding: 12px; } .dc-panel-box{ padding: 24px 20px 22px; } .dc-panel h1{ font-size: 24px; } .dc-panel-btn{ width: 100%; min-height: 52px; padding: 10px 18px; line-height: 1.25; } }
 .dc-panel-box{
   width: min(680px, 100%); box-sizing: border-box; padding: 34px 38px 30px;
   background: linear-gradient(180deg, #221a11, var(--dc-plate));
@@ -4296,6 +4299,51 @@ details.dc-lore .dc-lore-pics a{ color: #f3d98f; font-weight: 700; }
 details.dc-lore .dc-lore-none{ opacity: .8; font-style: italic; }
 /* a creature-type icon where a creature has no picture (tracker tokens, the monster browser) */
 svg.dc-type-icon{ width: 64%; height: 64%; display: block; margin: auto; }
+/* Rooms (js/250-room.js, multiplayer step M4): the DM's room window, the join request, the creatures picker, and the
+   player's join screen (the folder panel's look). Larger text than the other windows: it is read across a table. */
+:where(.dc-win-overlay) .dc-win.dc-room{ max-width: 760px; }
+:where(.dc-win-overlay) .dc-win.dc-room-ask, :where(.dc-win-overlay) .dc-win.dc-room-pick-win{ max-width: 560px; }
+.dc-win.dc-room .dc-win-title, .dc-win.dc-room-ask .dc-win-title, .dc-win.dc-room-pick-win .dc-win-title{ font-size: 19px; }
+.dc-win.dc-room .dc-win-body, .dc-win.dc-room-ask .dc-win-body, .dc-win.dc-room-pick-win .dc-win-body{ font-size: 17px; line-height: 1.5; color: var(--dc-text, #fff); }
+.dc-win.dc-room .dc-win-btn, .dc-win.dc-room-ask .dc-win-btn, .dc-win.dc-room-pick-win .dc-win-btn{ font-size: 16px; min-height: 42px; padding: 0 18px; }
+.dc-win .dc-room-big{ font-size: 19px; margin: 0 0 10px; color: #fff; }
+.dc-win .dc-room-body p{ margin: 0 0 10px; }
+.dc-win .dc-room-status{ padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(0, 0, 0, .25); color: #fff; }
+.dc-win .dc-room-status.ok{ border-color: #6fcf7f; background: rgba(111, 207, 127, .12); color: #c9f5d0; }
+.dc-win .dc-room-status.warn{ border-color: #e5a93b; background: rgba(229, 169, 59, .12); color: #ffd98f; }
+.dc-win .dc-room-join{ display: flex; gap: 22px; align-items: flex-start; margin: 14px 0 6px; flex-wrap: wrap; }
+.dc-win .dc-room-qr{ flex: 0 0 220px; width: 220px; background: #fff; border-radius: 12px; padding: 6px; box-sizing: border-box; }
+.dc-win .dc-room-qr svg{ display: block; width: 100%; height: auto; }
+.dc-win .dc-room-how{ flex: 1 1 260px; min-width: 0; }
+.dc-win .dc-room-label{ font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--dc-text-dim, #ddd); margin-top: 4px; }
+.dc-win .dc-room-code{ font: 700 44px/1.1 var(--dc-serif); letter-spacing: .14em; color: #fff; margin: 2px 0 12px; }
+.dc-win .dc-room-link{ display: flex; gap: 8px; margin: 4px 0 12px; }
+.dc-win .dc-room-link input{ flex: 1 1 auto; min-width: 0; padding: 8px 10px; font: 400 15px/1.3 var(--dc-sans); color: #fff; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; }
+.dc-win .dc-room-dim{ color: var(--dc-text-dim, #ddd); font-size: 15px; }
+.dc-win .dc-room-h{ margin: 18px 0 8px; font: 700 16px/1.3 var(--dc-serif); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--dc-metal, #d6ab52), #fff 45%); }
+.dc-win .dc-room-player{ padding: 10px 12px; margin: 0 0 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .22); }
+.dc-win .dc-room-req{ border-color: #e5a93b; }
+.dc-win .dc-room-player-head{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 18px; color: #fff; }
+.dc-win .dc-room-player-creatures{ margin: 4px 0 8px; }
+.dc-win .dc-room-player-btns{ display: flex; gap: 8px; flex-wrap: wrap; }
+.dc-win .dc-room-dot{ width: 14px; height: 14px; border-radius: 50%; background: transparent; border: 2px solid #9aa3ad; flex: 0 0 auto; }
+.dc-win .dc-room-dot.on{ background: #6fcf7f; border-color: #6fcf7f; }
+/* the creatures picker */
+.dc-win .dc-room-pick{ display: flex; flex-direction: column; gap: 4px; }
+.dc-win .dc-room-pick-row{ display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 17px; color: #fff; }
+.dc-win .dc-room-pick-row:hover{ background: rgba(255, 255, 255, .07); }
+.dc-win .dc-room-pick-row input{ width: 22px; height: 22px; flex: 0 0 auto; accent-color: var(--dc-metal, #d6ab52); }
+.dc-win .dc-room-pick-row.taken{ opacity: .6; cursor: default; }
+.dc-win .dc-room-pick-name{ flex: 1 1 auto; }
+.dc-win .dc-room-pick-type{ color: var(--dc-text-dim, #ddd); font-size: 15px; }
+/* the Room button: gold while the room is open (or the player is in), a ring while someone asks to join */
+.dc-btn.dc-room-live{ color: #ffe3a3; border-color: color-mix(in srgb, var(--dc-gold, #d6ab52) 80%, transparent); }
+.dc-btn.dc-room-ask-on{ box-shadow: 0 0 0 3px #e5a93b; }
+/* the player's join screen: the folder panel's look (030-panel.css), just under the panel itself */
+.dc-panel.dc-join{ z-index: 4990; }
+html.dc-join-up body{ min-width: 0 !important; }
+html.dc-join-up .dc-bar, html.dc-join-up .dc-part, html.dc-join-up .dice-fab{ display: none !important; }   /* under the screen anyway; on a phone they would make the page wider than the screen */
+.dc-join .dc-join-name{ display: block; box-sizing: border-box; width: 100%; margin: 4px 0 8px; padding: 12px 14px; font: 500 22px/1.3 "Inter", system-ui, sans-serif; color: #fff; background: rgba(0, 0, 0, .4); border: 1px solid color-mix(in srgb, var(--dc-gold) 60%, transparent); border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -4311,6 +4359,7 @@ svg.dc-type-icon{ width: 64%; height: 64%; display: block; margin: auto; }
   <!-- folded into the Menu button when the bar is too narrow for them (shell/js/035-bar-fold.js) -->
   <button class="dc-btn dc-menu-btn" id="dcMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dcBarTools"><i data-dc-icon="menu"></i><span>Menu</span></button>
   <div class="dc-bar-tools" id="dcBarTools">
+    <button class="dc-btn" id="dcRoomBtn" type="button" title="Let players join from their own devices"><i data-dc-icon="users"></i><span>Room</span></button>
     <button class="dc-btn" id="dcCompendiumBtn" type="button" title="Monsters, spells, items and the rest — and their download"><i data-dc-icon="book"></i><span>Compendium</span></button>
     <button class="dc-btn" id="dcShortcutsBtn" type="button" title="Every keyboard shortcut in the app"><i data-dc-icon="keyboard"></i><span>Shortcuts</span></button>
     <button class="dc-btn" id="dcThemeBtn" type="button" title="Colours and backdrop"><i data-dc-icon="palette"></i><span>Theme</span></button>
@@ -4404,6 +4453,58 @@ svg.dc-type-icon{ width: 64%; height: 64%; display: block; margin: auto; }
 
 </div></div>
 <script>
+// PeerJS 1.5.5 (https://peerjs.com), MIT licence: Copyright (c) 2015 Michelle Bu and Eric Zhang.
+// Bundled with its dependencies by esbuild (minified) for DragonForge's multiplayer connection (shell/js/245-net.js):
+// npm i peerjs@1.5.5; esbuild p.js --bundle --minify --format=iife, p.js = import { Peer } from "peerjs"; window.Peer = Peer;
+(()=>{var Ot=Object.create;var fe=Object.defineProperty;var At=Object.getOwnPropertyDescriptor;var Lt=Object.getOwnPropertyNames;var Bt=Object.getPrototypeOf,jt=Object.prototype.hasOwnProperty;var T=(t,e,r)=>()=>{if(r)throw r[0];try{return t&&(e=t(t=0)),e}catch(n){throw r=[n],n}};var it=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(r){throw e=0,r}},J=(t,e)=>{for(var r in e)fe(t,r,{get:e[r],enumerable:!0})},Ut=(t,e,r,n)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of Lt(e))!jt.call(t,i)&&i!==r&&fe(t,i,{get:()=>e[i],enumerable:!(n=At(e,i))||n.enumerable});return t};var st=(t,e,r)=>(r=t!=null?Ot(Bt(t)):{},Ut(e||!t||!t.__esModule?fe(r,"default",{value:t,enumerable:!0}):r,t));function $t(t){let e=0;for(let i of t)e+=i.byteLength;let r=new Uint8Array(e),n=0;for(let i of t){let s=new Uint8Array(i.buffer,i.byteOffset,i.byteLength);r.set(s,n),n+=i.byteLength}return r}function le(t){return new de(t).unpack()}function me(t){let e=new ue,r=e.pack(t);return r instanceof Promise?r.then(()=>e.getBuffer()):e.getBuffer()}var he,de,ue,ot=T(()=>{he=class{constructor(){this.encoder=new TextEncoder,this._pieces=[],this._parts=[]}append_buffer(e){this.flush(),this._parts.push(e)}append(e){this._pieces.push(e)}flush(){if(this._pieces.length>0){let e=new Uint8Array(this._pieces);this._parts.push(e),this._pieces=[]}}toArrayBuffer(){let e=[];for(let r of this._parts)e.push(r);return $t(e).buffer}};de=class{constructor(e){this.index=0,this.dataBuffer=e,this.dataView=new Uint8Array(this.dataBuffer),this.length=this.dataBuffer.byteLength}unpack(){let e=this.unpack_uint8();if(e<128)return e;if((e^224)<32)return(e^224)-32;let r;if((r=e^160)<=15)return this.unpack_raw(r);if((r=e^176)<=15)return this.unpack_string(r);if((r=e^144)<=15)return this.unpack_array(r);if((r=e^128)<=15)return this.unpack_map(r);switch(e){case 192:return null;case 193:return;case 194:return!1;case 195:return!0;case 202:return this.unpack_float();case 203:return this.unpack_double();case 204:return this.unpack_uint8();case 205:return this.unpack_uint16();case 206:return this.unpack_uint32();case 207:return this.unpack_uint64();case 208:return this.unpack_int8();case 209:return this.unpack_int16();case 210:return this.unpack_int32();case 211:return this.unpack_int64();case 212:return;case 213:return;case 214:return;case 215:return;case 216:return r=this.unpack_uint16(),this.unpack_string(r);case 217:return r=this.unpack_uint32(),this.unpack_string(r);case 218:return r=this.unpack_uint16(),this.unpack_raw(r);case 219:return r=this.unpack_uint32(),this.unpack_raw(r);case 220:return r=this.unpack_uint16(),this.unpack_array(r);case 221:return r=this.unpack_uint32(),this.unpack_array(r);case 222:return r=this.unpack_uint16(),this.unpack_map(r);case 223:return r=this.unpack_uint32(),this.unpack_map(r)}}unpack_uint8(){let e=this.dataView[this.index]&255;return this.index++,e}unpack_uint16(){let e=this.read(2),r=(e[0]&255)*256+(e[1]&255);return this.index+=2,r}unpack_uint32(){let e=this.read(4),r=((e[0]*256+e[1])*256+e[2])*256+e[3];return this.index+=4,r}unpack_uint64(){let e=this.read(8),r=((((((e[0]*256+e[1])*256+e[2])*256+e[3])*256+e[4])*256+e[5])*256+e[6])*256+e[7];return this.index+=8,r}unpack_int8(){let e=this.unpack_uint8();return e<128?e:e-256}unpack_int16(){let e=this.unpack_uint16();return e<32768?e:e-65536}unpack_int32(){let e=this.unpack_uint32();return e<2**31?e:e-2**32}unpack_int64(){let e=this.unpack_uint64();return e<2**63?e:e-2**64}unpack_raw(e){if(this.length<this.index+e)throw new Error(`BinaryPackFailure: index is out of range ${this.index} ${e} ${this.length}`);let r=this.dataBuffer.slice(this.index,this.index+e);return this.index+=e,r}unpack_string(e){let r=this.read(e),n=0,i="",s,o;for(;n<e;)s=r[n],s<160?(o=s,n++):(s^192)<32?(o=(s&31)<<6|r[n+1]&63,n+=2):(s^224)<16?(o=(s&15)<<12|(r[n+1]&63)<<6|r[n+2]&63,n+=3):(o=(s&7)<<18|(r[n+1]&63)<<12|(r[n+2]&63)<<6|r[n+3]&63,n+=4),i+=String.fromCodePoint(o);return this.index+=e,i}unpack_array(e){let r=new Array(e);for(let n=0;n<e;n++)r[n]=this.unpack();return r}unpack_map(e){let r={};for(let n=0;n<e;n++){let i=this.unpack();r[i]=this.unpack()}return r}unpack_float(){let e=this.unpack_uint32(),r=e>>31,n=(e>>23&255)-127,i=e&8388607|8388608;return(r===0?1:-1)*i*2**(n-23)}unpack_double(){let e=this.unpack_uint32(),r=this.unpack_uint32(),n=e>>31,i=(e>>20&2047)-1023,o=(e&1048575|1048576)*2**(i-20)+r*2**(i-52);return(n===0?1:-1)*o}read(e){let r=this.index;if(r+e<=this.length)return this.dataView.subarray(r,r+e);throw new Error("BinaryPackFailure: read index out of range")}},ue=class{getBuffer(){return this._bufferBuilder.toArrayBuffer()}pack(e){if(typeof e=="string")this.pack_string(e);else if(typeof e=="number")Math.floor(e)===e?this.pack_integer(e):this.pack_double(e);else if(typeof e=="boolean")e===!0?this._bufferBuilder.append(195):e===!1&&this._bufferBuilder.append(194);else if(e===void 0)this._bufferBuilder.append(192);else if(typeof e=="object")if(e===null)this._bufferBuilder.append(192);else{let r=e.constructor;if(e instanceof Array){let n=this.pack_array(e);if(n instanceof Promise)return n.then(()=>this._bufferBuilder.flush())}else if(e instanceof ArrayBuffer)this.pack_bin(new Uint8Array(e));else if("BYTES_PER_ELEMENT"in e){let n=e;this.pack_bin(new Uint8Array(n.buffer,n.byteOffset,n.byteLength))}else if(e instanceof Date)this.pack_string(e.toString());else{if(e instanceof Blob)return e.arrayBuffer().then(n=>{this.pack_bin(new Uint8Array(n)),this._bufferBuilder.flush()});if(r==Object||r.toString().startsWith("class")){let n=this.pack_object(e);if(n instanceof Promise)return n.then(()=>this._bufferBuilder.flush())}else throw new Error(`Type "${r.toString()}" not yet supported`)}}else throw new Error(`Type "${typeof e}" not yet supported`);this._bufferBuilder.flush()}pack_bin(e){let r=e.length;if(r<=15)this.pack_uint8(160+r);else if(r<=65535)this._bufferBuilder.append(218),this.pack_uint16(r);else if(r<=4294967295)this._bufferBuilder.append(219),this.pack_uint32(r);else throw new Error("Invalid length");this._bufferBuilder.append_buffer(e)}pack_string(e){let r=this._textEncoder.encode(e),n=r.length;if(n<=15)this.pack_uint8(176+n);else if(n<=65535)this._bufferBuilder.append(216),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(217),this.pack_uint32(n);else throw new Error("Invalid length");this._bufferBuilder.append_buffer(r)}pack_array(e){let r=e.length;if(r<=15)this.pack_uint8(144+r);else if(r<=65535)this._bufferBuilder.append(220),this.pack_uint16(r);else if(r<=4294967295)this._bufferBuilder.append(221),this.pack_uint32(r);else throw new Error("Invalid length");let n=i=>{if(i<r){let s=this.pack(e[i]);return s instanceof Promise?s.then(()=>n(i+1)):n(i+1)}};return n(0)}pack_integer(e){if(e>=-32&&e<=127)this._bufferBuilder.append(e&255);else if(e>=0&&e<=255)this._bufferBuilder.append(204),this.pack_uint8(e);else if(e>=-128&&e<=127)this._bufferBuilder.append(208),this.pack_int8(e);else if(e>=0&&e<=65535)this._bufferBuilder.append(205),this.pack_uint16(e);else if(e>=-32768&&e<=32767)this._bufferBuilder.append(209),this.pack_int16(e);else if(e>=0&&e<=4294967295)this._bufferBuilder.append(206),this.pack_uint32(e);else if(e>=-2147483648&&e<=2147483647)this._bufferBuilder.append(210),this.pack_int32(e);else if(e>=-9223372036854776e3&&e<=9223372036854776e3)this._bufferBuilder.append(211),this.pack_int64(e);else if(e>=0&&e<=18446744073709552e3)this._bufferBuilder.append(207),this.pack_uint64(e);else throw new Error("Invalid integer")}pack_double(e){let r=0;e<0&&(r=1,e=-e);let n=Math.floor(Math.log(e)/Math.LN2),i=e/2**n-1,s=Math.floor(i*2**52),o=2**32,a=r<<31|n+1023<<20|s/o&1048575,c=s%o;this._bufferBuilder.append(203),this.pack_int32(a),this.pack_int32(c)}pack_object(e){let r=Object.keys(e),n=r.length;if(n<=15)this.pack_uint8(128+n);else if(n<=65535)this._bufferBuilder.append(222),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(223),this.pack_uint32(n);else throw new Error("Invalid length");let i=s=>{if(s<r.length){let o=r[s];if(e.hasOwnProperty(o)){this.pack(o);let a=this.pack(e[o]);if(a instanceof Promise)return a.then(()=>i(s+1))}return i(s+1)}};return i(0)}pack_uint8(e){this._bufferBuilder.append(e)}pack_uint16(e){this._bufferBuilder.append(e>>8),this._bufferBuilder.append(e&255)}pack_uint32(e){let r=e&4294967295;this._bufferBuilder.append((r&4278190080)>>>24),this._bufferBuilder.append((r&16711680)>>>16),this._bufferBuilder.append((r&65280)>>>8),this._bufferBuilder.append(r&255)}pack_uint64(e){let r=e/4294967296,n=e%2**32;this._bufferBuilder.append((r&4278190080)>>>24),this._bufferBuilder.append((r&16711680)>>>16),this._bufferBuilder.append((r&65280)>>>8),this._bufferBuilder.append(r&255),this._bufferBuilder.append((n&4278190080)>>>24),this._bufferBuilder.append((n&16711680)>>>16),this._bufferBuilder.append((n&65280)>>>8),this._bufferBuilder.append(n&255)}pack_int8(e){this._bufferBuilder.append(e&255)}pack_int16(e){this._bufferBuilder.append((e&65280)>>8),this._bufferBuilder.append(e&255)}pack_int32(e){this._bufferBuilder.append(e>>>24&255),this._bufferBuilder.append((e&16711680)>>>16),this._bufferBuilder.append((e&65280)>>>8),this._bufferBuilder.append(e&255)}pack_int64(e){let r=Math.floor(e/4294967296),n=e%2**32;this._bufferBuilder.append((r&4278190080)>>>24),this._bufferBuilder.append((r&16711680)>>>16),this._bufferBuilder.append((r&65280)>>>8),this._bufferBuilder.append(r&255),this._bufferBuilder.append((n&4278190080)>>>24),this._bufferBuilder.append((n&16711680)>>>16),this._bufferBuilder.append((n&65280)>>>8),this._bufferBuilder.append(n&255)}constructor(){this._bufferBuilder=new he,this._textEncoder=new TextEncoder}}});function M(t,e,r){let n=t.match(e);return n&&n.length>=r&&parseFloat(n[r],10)}function x(t,e,r){if(!t.RTCPeerConnection)return;if(!Object.getOwnPropertyDescriptor(EventTarget.prototype,"addEventListener").writable){L("Unable to polyfill events");return}let i=t.RTCPeerConnection.prototype,s=i.addEventListener;i.addEventListener=function(a,c){if(a!==e)return s.apply(this,arguments);let p=f=>{let d=r(f);d&&(c.handleEvent?c.handleEvent(d):c(d))};return this._eventMap=this._eventMap||{},this._eventMap[e]||(this._eventMap[e]=new Map),this._eventMap[e].set(c,p),s.apply(this,[a,p])};let o=i.removeEventListener;i.removeEventListener=function(a,c){if(a!==e||!this._eventMap||!this._eventMap[e])return o.apply(this,arguments);if(!this._eventMap[e].has(c))return o.apply(this,arguments);let p=this._eventMap[e].get(c);return this._eventMap[e].delete(c),this._eventMap[e].size===0&&delete this._eventMap[e],Object.keys(this._eventMap).length===0&&delete this._eventMap,o.apply(this,[a,p])},Object.defineProperty(i,"on"+e,{get(){return this["_on"+e]},set(a){this["_on"+e]&&(this.removeEventListener(e,this["_on"+e]),delete this["_on"+e]),a&&this.addEventListener(e,this["_on"+e]=a)},enumerable:!0,configurable:!0})}function ft(t){return typeof t!="boolean"?new Error("Argument type: "+typeof t+". Please use a boolean."):(ct=t,t?"adapter.js logging disabled":"adapter.js logging enabled")}function ht(t){return typeof t!="boolean"?new Error("Argument type: "+typeof t+". Please use a boolean."):(pt=!t,"adapter.js deprecation warnings "+(t?"disabled":"enabled"))}function L(){if(typeof window=="object"){if(ct)return;typeof console<"u"&&typeof console.log=="function"&&console.log.apply(console,arguments)}}function O(t,e){pt&&console.warn(t+" is deprecated, please use "+e+" instead.")}function dt(t){let e={browser:null,version:null};if(typeof t>"u"||!t.navigator||!t.navigator.userAgent)return e.browser="Not a browser.",e;let{navigator:r}=t;if(r.userAgentData&&r.userAgentData.brands){let n=r.userAgentData.brands.find(i=>i.brand==="Chromium");if(n){let i=parseInt(n.version,10);if(i>=90)return{browser:"chrome",version:i}}}if(r.mozGetUserMedia)e.browser="firefox",e.version=parseInt(M(r.userAgent,/Firefox\/(\d+)\./,1));else if(r.webkitGetUserMedia||t.isSecureContext===!1&&t.webkitRTCPeerConnection)e.browser="chrome",e.version=parseInt(M(r.userAgent,/Chrom(e|ium)\/(\d+)\./,2))||null;else if(t.RTCPeerConnection&&r.userAgent.match(/AppleWebKit\/(\d+)\./))e.browser="safari",e.version=parseInt(M(r.userAgent,/AppleWebKit\/(\d+)\./,1)),e.supportsUnifiedPlan=t.RTCRtpTransceiver&&"currentDirection"in t.RTCRtpTransceiver.prototype,e._safariVersion=M(r.userAgent,/Version\/(\d+(\.?\d+))/,1);else return e.browser="Not a supported browser.",e;return e}function at(t){return Object.prototype.toString.call(t)==="[object Object]"}function _e(t){return at(t)?Object.keys(t).reduce(function(e,r){let n=at(t[r]),i=n?_e(t[r]):t[r],s=n&&!Object.keys(i).length;return i===void 0||s?e:Object.assign(e,{[r]:i})},{}):t}function ge(t,e,r){!e||r.has(e.id)||(r.set(e.id,e),Object.keys(e).forEach(n=>{n.endsWith("Id")?ge(t,t.get(e[n]),r):n.endsWith("Ids")&&e[n].forEach(i=>{ge(t,t.get(i),r)})}))}function Ce(t,e,r){let n=r?"outbound-rtp":"inbound-rtp",i=new Map;if(e===null)return i;let s=[];return t.forEach(o=>{o.type==="track"&&o.trackIdentifier===e.id&&s.push(o)}),s.forEach(o=>{t.forEach(a=>{a.type===n&&a.trackId===o.id&&ge(t,a,i)})}),i}var ct,pt,k=T(()=>{"use strict";ct=!0,pt=!0});function Y(t,e){if(e.version>=64)return;let r=t&&t.navigator;if(!r.mediaDevices)return;let n=function(a){if(typeof a!="object"||a.mandatory||a.optional)return a;let c={};return Object.keys(a).forEach(p=>{if(p==="require"||p==="advanced"||p==="mediaSource")return;let f=typeof a[p]=="object"?a[p]:{ideal:a[p]};f.exact!==void 0&&typeof f.exact=="number"&&(f.min=f.max=f.exact);let d=function(l,m){return l?l+m.charAt(0).toUpperCase()+m.slice(1):m==="deviceId"?"sourceId":m};if(f.ideal!==void 0){c.optional=c.optional||[];let l={};typeof f.ideal=="number"?(l[d("min",p)]=f.ideal,c.optional.push(l),l={},l[d("max",p)]=f.ideal,c.optional.push(l)):(l[d("",p)]=f.ideal,c.optional.push(l))}f.exact!==void 0&&typeof f.exact!="number"?(c.mandatory=c.mandatory||{},c.mandatory[d("",p)]=f.exact):["min","max"].forEach(l=>{f[l]!==void 0&&(c.mandatory=c.mandatory||{},c.mandatory[d(l,p)]=f[l])})}),a.advanced&&(c.optional=(c.optional||[]).concat(a.advanced)),c},i=function(a,c){if(e.version>=61)return c(a);if(a=JSON.parse(JSON.stringify(a)),a&&typeof a.audio=="object"){let p=function(f,d,l){d in f&&!(l in f)&&(f[l]=f[d],delete f[d])};a=JSON.parse(JSON.stringify(a)),p(a.audio,"autoGainControl","googAutoGainControl"),p(a.audio,"noiseSuppression","googNoiseSuppression"),a.audio=n(a.audio)}if(a&&typeof a.video=="object"){let p=a.video.facingMode;p=p&&(typeof p=="object"?p:{ideal:p});let f=e.version<66;if(p&&(p.exact==="user"||p.exact==="environment"||p.ideal==="user"||p.ideal==="environment")&&!(r.mediaDevices.getSupportedConstraints&&r.mediaDevices.getSupportedConstraints().facingMode&&!f)){delete a.video.facingMode;let d;if(p.exact==="environment"||p.ideal==="environment"?d=["back","rear"]:(p.exact==="user"||p.ideal==="user")&&(d=["front"]),d)return r.mediaDevices.enumerateDevices().then(l=>{l=l.filter(_=>_.kind==="videoinput");let m=l.find(_=>d.some(S=>_.label.toLowerCase().includes(S)));return!m&&l.length&&d.includes("back")&&(m=l[l.length-1]),m&&(a.video.deviceId=p.exact?{exact:m.deviceId}:{ideal:m.deviceId}),a.video=n(a.video),ut("chrome: "+JSON.stringify(a)),c(a)})}a.video=n(a.video)}return ut("chrome: "+JSON.stringify(a)),c(a)},s=function(a){return e.version>=64?a:{name:{PermissionDeniedError:"NotAllowedError",PermissionDismissedError:"NotAllowedError",InvalidStateError:"NotAllowedError",DevicesNotFoundError:"NotFoundError",ConstraintNotSatisfiedError:"OverconstrainedError",TrackStartError:"NotReadableError",MediaDeviceFailedDueToShutdown:"NotAllowedError",MediaDeviceKillSwitchOn:"NotAllowedError",TabCaptureError:"AbortError",ScreenCaptureError:"AbortError",DeviceCaptureError:"AbortError"}[a.name]||a.name,message:a.message,constraint:a.constraint||a.constraintName,toString(){return this.name+(this.message&&": ")+this.message}}},o=function(a,c,p){i(a,f=>{r.webkitGetUserMedia(f,c,d=>{p&&p(s(d))})})};if(r.getUserMedia=o.bind(r),r.mediaDevices.getUserMedia){let a=r.mediaDevices.getUserMedia.bind(r.mediaDevices);r.mediaDevices.getUserMedia=function(c){return i(c,p=>a(p).then(f=>{if(p.audio&&!f.getAudioTracks().length||p.video&&!f.getVideoTracks().length)throw f.getTracks().forEach(d=>{d.stop()}),new DOMException("","NotFoundError");return f},f=>Promise.reject(s(f))))}}}var ut,lt=T(()=>{"use strict";k();ut=L});var K={};J(K,{fixNegotiationNeeded:()=>xe,shimAddTrackRemoveTrack:()=>Te,shimAddTrackRemoveTrackWithNative:()=>mt,shimGetSendersWithDtmf:()=>ve,shimGetUserMedia:()=>Y,shimMediaStream:()=>ye,shimOnTrack:()=>Se,shimPeerConnection:()=>H,shimSenderReceiverGetStats:()=>be});function ye(t){t.MediaStream=t.MediaStream||t.webkitMediaStream}function Se(t,e){if(!(e.version>102))if(typeof t=="object"&&t.RTCPeerConnection&&!("ontrack"in t.RTCPeerConnection.prototype)){Object.defineProperty(t.RTCPeerConnection.prototype,"ontrack",{get(){return this._ontrack},set(n){this._ontrack&&this.removeEventListener("track",this._ontrack),this.addEventListener("track",this._ontrack=n)},enumerable:!0,configurable:!0});let r=t.RTCPeerConnection.prototype.setRemoteDescription;t.RTCPeerConnection.prototype.setRemoteDescription=function(){return this._ontrackpoly||(this._ontrackpoly=i=>{i.stream.addEventListener("addtrack",s=>{let o;t.RTCPeerConnection.prototype.getReceivers?o=this.getReceivers().find(c=>c.track&&c.track.id===s.track.id):o={track:s.track};let a=new Event("track");a.track=s.track,a.receiver=o,a.transceiver={receiver:o},a.streams=[i.stream],this.dispatchEvent(a)}),i.stream.getTracks().forEach(s=>{let o;t.RTCPeerConnection.prototype.getReceivers?o=this.getReceivers().find(c=>c.track&&c.track.id===s.id):o={track:s};let a=new Event("track");a.track=s,a.receiver=o,a.transceiver={receiver:o},a.streams=[i.stream],this.dispatchEvent(a)})},this.addEventListener("addstream",this._ontrackpoly)),r.apply(this,arguments)}}else x(t,"track",r=>(r.transceiver||Object.defineProperty(r,"transceiver",{value:{receiver:r.receiver}}),r))}function ve(t){if(typeof t=="object"&&t.RTCPeerConnection&&!("getSenders"in t.RTCPeerConnection.prototype)&&"createDTMFSender"in t.RTCPeerConnection.prototype){let e=function(i,s){return{track:s,get dtmf(){return this._dtmf===void 0&&(s.kind==="audio"?this._dtmf=i.createDTMFSender(s):this._dtmf=null),this._dtmf},_pc:i}};if(!t.RTCPeerConnection.prototype.getSenders){t.RTCPeerConnection.prototype.getSenders=function(){return this._senders=this._senders||[],this._senders.slice()};let i=t.RTCPeerConnection.prototype.addTrack;t.RTCPeerConnection.prototype.addTrack=function(a,c){let p=i.apply(this,arguments);return p||(p=e(this,a),this._senders.push(p)),p};let s=t.RTCPeerConnection.prototype.removeTrack;t.RTCPeerConnection.prototype.removeTrack=function(a){s.apply(this,arguments);let c=this._senders.indexOf(a);c!==-1&&this._senders.splice(c,1)}}let r=t.RTCPeerConnection.prototype.addStream;t.RTCPeerConnection.prototype.addStream=function(s){this._senders=this._senders||[],r.apply(this,[s]),s.getTracks().forEach(o=>{this._senders.push(e(this,o))})};let n=t.RTCPeerConnection.prototype.removeStream;t.RTCPeerConnection.prototype.removeStream=function(s){this._senders=this._senders||[],n.apply(this,[s]),s.getTracks().forEach(o=>{let a=this._senders.find(c=>c.track===o);a&&this._senders.splice(this._senders.indexOf(a),1)})}}else if(typeof t=="object"&&t.RTCPeerConnection&&"getSenders"in t.RTCPeerConnection.prototype&&"createDTMFSender"in t.RTCPeerConnection.prototype&&t.RTCRtpSender&&!("dtmf"in t.RTCRtpSender.prototype)){let e=t.RTCPeerConnection.prototype.getSenders;t.RTCPeerConnection.prototype.getSenders=function(){let n=e.apply(this,[]);return n.forEach(i=>i._pc=this),n},Object.defineProperty(t.RTCRtpSender.prototype,"dtmf",{get(){return this._dtmf===void 0&&(this.track.kind==="audio"?this._dtmf=this._pc.createDTMFSender(this.track):this._dtmf=null),this._dtmf}})}}function be(t,e){if(e.version>=67||!(typeof t=="object"&&t.RTCPeerConnection&&t.RTCRtpSender&&t.RTCRtpReceiver))return;if(!("getStats"in t.RTCRtpSender.prototype)){let n=t.RTCPeerConnection.prototype.getSenders;n&&(t.RTCPeerConnection.prototype.getSenders=function(){let o=n.apply(this,[]);return o.forEach(a=>a._pc=this),o});let i=t.RTCPeerConnection.prototype.addTrack;i&&(t.RTCPeerConnection.prototype.addTrack=function(){let o=i.apply(this,arguments);return o._pc=this,o}),t.RTCRtpSender.prototype.getStats=function(){let o=this;return this._pc.getStats().then(a=>Ce(a,o.track,!0))}}if(!("getStats"in t.RTCRtpReceiver.prototype)){let n=t.RTCPeerConnection.prototype.getReceivers;n&&(t.RTCPeerConnection.prototype.getReceivers=function(){let s=n.apply(this,[]);return s.forEach(o=>o._pc=this),s}),x(t,"track",i=>(i.receiver._pc=i.srcElement,i)),t.RTCRtpReceiver.prototype.getStats=function(){let s=this;return this._pc.getStats().then(o=>Ce(o,s.track,!1))}}if(!("getStats"in t.RTCRtpSender.prototype&&"getStats"in t.RTCRtpReceiver.prototype))return;let r=t.RTCPeerConnection.prototype.getStats;t.RTCPeerConnection.prototype.getStats=function(){if(arguments.length>0&&arguments[0]instanceof t.MediaStreamTrack){let i=arguments[0],s,o,a;return this.getSenders().forEach(c=>{c.track===i&&(s?a=!0:s=c)}),this.getReceivers().forEach(c=>(c.track===i&&(o?a=!0:o=c),c.track===i)),a||s&&o?Promise.reject(new DOMException("There are more than one sender or receiver for the track.","InvalidAccessError")):s?s.getStats():o?o.getStats():Promise.reject(new DOMException("There is no sender or receiver for the track.","InvalidAccessError"))}return r.apply(this,arguments)}}function mt(t){t.RTCPeerConnection.prototype.getLocalStreams=function(){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},Object.keys(this._shimmedLocalStreams).map(o=>this._shimmedLocalStreams[o][0])};let e=t.RTCPeerConnection.prototype.addTrack;t.RTCPeerConnection.prototype.addTrack=function(o,a){if(!a)return e.apply(this,arguments);this._shimmedLocalStreams=this._shimmedLocalStreams||{};let c=e.apply(this,arguments);return this._shimmedLocalStreams[a.id]?this._shimmedLocalStreams[a.id].indexOf(c)===-1&&this._shimmedLocalStreams[a.id].push(c):this._shimmedLocalStreams[a.id]=[a,c],c};let r=t.RTCPeerConnection.prototype.addStream;t.RTCPeerConnection.prototype.addStream=function(o){this._shimmedLocalStreams=this._shimmedLocalStreams||{},o.getTracks().forEach(p=>{if(this.getSenders().find(d=>d.track===p))throw new DOMException("Track already exists.","InvalidAccessError")});let a=this.getSenders();r.apply(this,arguments);let c=this.getSenders().filter(p=>a.indexOf(p)===-1);this._shimmedLocalStreams[o.id]=[o].concat(c)};let n=t.RTCPeerConnection.prototype.removeStream;t.RTCPeerConnection.prototype.removeStream=function(o){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},delete this._shimmedLocalStreams[o.id],n.apply(this,arguments)};let i=t.RTCPeerConnection.prototype.removeTrack;t.RTCPeerConnection.prototype.removeTrack=function(o){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},o&&Object.keys(this._shimmedLocalStreams).forEach(a=>{let c=this._shimmedLocalStreams[a].indexOf(o);c!==-1&&this._shimmedLocalStreams[a].splice(c,1),this._shimmedLocalStreams[a].length===1&&delete this._shimmedLocalStreams[a]}),i.apply(this,arguments)}}function Te(t,e){if(!t.RTCPeerConnection)return;if(t.RTCPeerConnection.prototype.addTrack&&e.version>=65)return mt(t);let r=t.RTCPeerConnection.prototype.getLocalStreams;t.RTCPeerConnection.prototype.getLocalStreams=function(){let f=r.apply(this);return this._reverseStreams=this._reverseStreams||{},f.map(d=>this._reverseStreams[d.id])};let n=t.RTCPeerConnection.prototype.addStream;t.RTCPeerConnection.prototype.addStream=function(f){if(this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},f.getTracks().forEach(d=>{if(this.getSenders().find(m=>m.track===d))throw new DOMException("Track already exists.","InvalidAccessError")}),!this._reverseStreams[f.id]){let d=new t.MediaStream(f.getTracks());this._streams[f.id]=d,this._reverseStreams[d.id]=f,f=d}n.apply(this,[f])};let i=t.RTCPeerConnection.prototype.removeStream;t.RTCPeerConnection.prototype.removeStream=function(f){this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},i.apply(this,[this._streams[f.id]||f]),delete this._reverseStreams[this._streams[f.id]?this._streams[f.id].id:f.id],delete this._streams[f.id]},t.RTCPeerConnection.prototype.addTrack=function(f,d){if(this.signalingState==="closed")throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");let l=[].slice.call(arguments,1);if(l.length!==1||!l[0].getTracks().find(S=>S===f))throw new DOMException("The adapter.js addTrack polyfill only supports a single  stream which is associated with the specified track.","NotSupportedError");if(this.getSenders().find(S=>S.track===f))throw new DOMException("Track already exists.","InvalidAccessError");this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{};let _=this._streams[d.id];if(_)_.addTrack(f),Promise.resolve().then(()=>{this.dispatchEvent(new Event("negotiationneeded"))});else{let S=new t.MediaStream([f]);this._streams[d.id]=S,this._reverseStreams[S.id]=d,this.addStream(S)}return this.getSenders().find(S=>S.track===f)};function s(p,f){let d=f.sdp;return Object.keys(p._reverseStreams||[]).forEach(l=>{let m=p._reverseStreams[l],_=p._streams[m.id];d=d.replace(new RegExp(_.id,"g"),m.id)}),new RTCSessionDescription({type:f.type,sdp:d})}function o(p,f){let d=f.sdp;return Object.keys(p._reverseStreams||[]).forEach(l=>{let m=p._reverseStreams[l],_=p._streams[m.id];d=d.replace(new RegExp(m.id,"g"),_.id)}),new RTCSessionDescription({type:f.type,sdp:d})}["createOffer","createAnswer"].forEach(function(p){let f=t.RTCPeerConnection.prototype[p],d={[p](){let l=arguments;return arguments.length&&typeof arguments[0]=="function"?f.apply(this,[_=>{let S=s(this,_);l[0].apply(null,[S])},_=>{l[1]&&l[1].apply(null,_)},arguments[2]]):f.apply(this,arguments).then(_=>s(this,_))}};t.RTCPeerConnection.prototype[p]=d[p]});let a=t.RTCPeerConnection.prototype.setLocalDescription;t.RTCPeerConnection.prototype.setLocalDescription=function(){return!arguments.length||!arguments[0].type?a.apply(this,arguments):(arguments[0]=o(this,arguments[0]),a.apply(this,arguments))};let c=Object.getOwnPropertyDescriptor(t.RTCPeerConnection.prototype,"localDescription");Object.defineProperty(t.RTCPeerConnection.prototype,"localDescription",{get(){let p=c.get.apply(this);return p.type===""?p:s(this,p)}}),t.RTCPeerConnection.prototype.removeTrack=function(f){if(this.signalingState==="closed")throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");if(!f._pc)throw new DOMException("Argument 1 of RTCPeerConnection.removeTrack does not implement interface RTCRtpSender.","TypeError");if(!(f._pc===this))throw new DOMException("Sender was not created by this connection.","InvalidAccessError");this._streams=this._streams||{};let l;Object.keys(this._streams).forEach(m=>{this._streams[m].getTracks().find(S=>f.track===S)&&(l=this._streams[m])}),l&&(l.getTracks().length===1?this.removeStream(this._reverseStreams[l.id]):l.removeTrack(f.track),this.dispatchEvent(new Event("negotiationneeded")))}}function H(t,e){!t.RTCPeerConnection&&t.webkitRTCPeerConnection&&(t.RTCPeerConnection=t.webkitRTCPeerConnection),t.RTCPeerConnection&&e.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(r){let n=t.RTCPeerConnection.prototype[r],i={[r](){return arguments[0]=new(r==="addIceCandidate"?t.RTCIceCandidate:t.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}};t.RTCPeerConnection.prototype[r]=i[r]})}function xe(t,e){e.version>102||x(t,"negotiationneeded",r=>{let n=r.target;if(!((e.version<72||n.getConfiguration&&n.getConfiguration().sdpSemantics==="plan-b")&&n.signalingState!=="stable"))return r})}var gt=T(()=>{"use strict";k();lt()});function W(t,e){let r=t&&t.navigator;if(!r.mediaDevices)return;let n=t&&t.MediaStreamTrack;if(r.getUserMedia=function(i,s,o){O("navigator.getUserMedia","navigator.mediaDevices.getUserMedia"),r.mediaDevices.getUserMedia(i).then(s,o)},!(e.version>55&&"autoGainControl"in r.mediaDevices.getSupportedConstraints())){let i=function(o,a,c){a in o&&!(c in o)&&(o[c]=o[a],delete o[a])},s=r.mediaDevices.getUserMedia.bind(r.mediaDevices);if(r.mediaDevices.getUserMedia=function(o){return typeof o=="object"&&typeof o.audio=="object"&&(o=JSON.parse(JSON.stringify(o)),i(o.audio,"autoGainControl","mozAutoGainControl"),i(o.audio,"noiseSuppression","mozNoiseSuppression")),s(o)},n&&n.prototype.getSettings){let o=n.prototype.getSettings;n.prototype.getSettings=function(){let a=o.apply(this,arguments);return i(a,"mozAutoGainControl","autoGainControl"),i(a,"mozNoiseSuppression","noiseSuppression"),a}}if(n&&n.prototype.applyConstraints){let o=n.prototype.applyConstraints;n.prototype.applyConstraints=function(a){return this.kind==="audio"&&typeof a=="object"&&(a=JSON.parse(JSON.stringify(a)),i(a,"autoGainControl","mozAutoGainControl"),i(a,"noiseSuppression","mozNoiseSuppression")),o.apply(this,[a])}}}}var _t=T(()=>{"use strict";k()});function Ct(t,e){t.navigator.mediaDevices&&(t.navigator.mediaDevices&&"getDisplayMedia"in t.navigator.mediaDevices||(t.navigator.mediaDevices.getDisplayMedia=function(n){if(!(n&&n.video)){let i=new DOMException("getDisplayMedia without video constraints is undefined");return i.name="NotFoundError",i.code=8,Promise.reject(i)}return n.video===!0?n.video={mediaSource:e}:n.video.mediaSource=e,t.navigator.mediaDevices.getUserMedia(n)}))}var yt=T(()=>{"use strict"});var Q={};J(Q,{shimAddTransceiver:()=>Me,shimCreateAnswer:()=>Le,shimCreateOffer:()=>Ae,shimGetDisplayMedia:()=>Ct,shimGetParameters:()=>Oe,shimGetStats:()=>Re,shimGetUserMedia:()=>W,shimOnTrack:()=>ke,shimPeerConnection:()=>X,shimRTCDataChannel:()=>Ie,shimReceiverGetStats:()=>Ee,shimRemoveStream:()=>De,shimSenderGetStats:()=>Pe});function ke(t){typeof t=="object"&&t.RTCTrackEvent&&"receiver"in t.RTCTrackEvent.prototype&&!("transceiver"in t.RTCTrackEvent.prototype)&&Object.defineProperty(t.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function X(t,e){typeof t!="object"||!(t.RTCPeerConnection||t.mozRTCPeerConnection)||(!t.RTCPeerConnection&&t.mozRTCPeerConnection&&(t.RTCPeerConnection=t.mozRTCPeerConnection),e.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(r){let n=t.RTCPeerConnection.prototype[r],i={[r](){return arguments[0]=new(r==="addIceCandidate"?t.RTCIceCandidate:t.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}};t.RTCPeerConnection.prototype[r]=i[r]}))}function Re(t,e){if(typeof t!="object"||!(t.RTCPeerConnection||t.mozRTCPeerConnection)||e.version>=151)return;let r={inboundrtp:"inbound-rtp",outboundrtp:"outbound-rtp",candidatepair:"candidate-pair",localcandidate:"local-candidate",remotecandidate:"remote-candidate"},n=t.RTCPeerConnection.prototype.getStats;t.RTCPeerConnection.prototype.getStats=function(){let[s,o,a]=arguments;return this.signalingState==="closed"?Promise.resolve(new Map):n.apply(this,[s||null]).then(c=>{if(e.version<53&&!o)try{c.forEach(p=>{p.type=r[p.type]||p.type})}catch(p){if(p.name!=="TypeError")throw p;c.forEach((f,d)=>{c.set(d,Object.assign({},f,{type:r[f.type]||f.type}))})}return c}).then(o,a)}}function Pe(t){if(!(typeof t=="object"&&t.RTCPeerConnection&&t.RTCRtpSender)||t.RTCRtpSender&&"getStats"in t.RTCRtpSender.prototype)return;let e=t.RTCPeerConnection.prototype.getSenders;e&&(t.RTCPeerConnection.prototype.getSenders=function(){let i=e.apply(this,[]);return i.forEach(s=>s._pc=this),i});let r=t.RTCPeerConnection.prototype.addTrack;r&&(t.RTCPeerConnection.prototype.addTrack=function(){let i=r.apply(this,arguments);return i._pc=this,i}),t.RTCRtpSender.prototype.getStats=function(){return this.track?this._pc.getStats(this.track):Promise.resolve(new Map)}}function Ee(t){if(!(typeof t=="object"&&t.RTCPeerConnection&&t.RTCRtpSender)||t.RTCRtpSender&&"getStats"in t.RTCRtpReceiver.prototype)return;let e=t.RTCPeerConnection.prototype.getReceivers;e&&(t.RTCPeerConnection.prototype.getReceivers=function(){let n=e.apply(this,[]);return n.forEach(i=>i._pc=this),n}),x(t,"track",r=>(r.receiver._pc=r.srcElement,r)),t.RTCRtpReceiver.prototype.getStats=function(){return this._pc.getStats(this.track)}}function De(t){!t.RTCPeerConnection||"removeStream"in t.RTCPeerConnection.prototype||(t.RTCPeerConnection.prototype.removeStream=function(r){O("removeStream","removeTrack"),this.getSenders().forEach(n=>{n.track&&r.getTracks().includes(n.track)&&this.removeTrack(n)})})}function Ie(t){t.DataChannel&&!t.RTCDataChannel&&(t.RTCDataChannel=t.DataChannel)}function Me(t,e){if(!(typeof t=="object"&&t.RTCPeerConnection)||e.version>=110)return;let r=t.RTCPeerConnection.prototype.addTransceiver;r&&(t.RTCPeerConnection.prototype.addTransceiver=function(){this.setParametersPromises=[];let i=arguments[1]&&arguments[1].sendEncodings;i===void 0&&(i=[]),i=[...i];let s=i.length>0;s&&i.forEach(a=>{if("rid"in a&&!/^[a-z0-9]{0,16}$/i.test(a.rid))throw new TypeError("Invalid RID value provided.");if("scaleResolutionDownBy"in a&&!(parseFloat(a.scaleResolutionDownBy)>=1))throw new RangeError("scale_resolution_down_by must be >= 1.0");if("maxFramerate"in a&&!(parseFloat(a.maxFramerate)>=0))throw new RangeError("max_framerate must be >= 0.0")});let o=r.apply(this,arguments);if(s){let{sender:a}=o,c=a.getParameters();(!("encodings"in c)||c.encodings.length===1&&Object.keys(c.encodings[0]).length===0)&&(c.encodings=i,a.sendEncodings=i,this.setParametersPromises.push(a.setParameters(c).then(()=>{delete a.sendEncodings}).catch(()=>{delete a.sendEncodings})))}return o})}function Oe(t,e){if(!(typeof t=="object"&&t.RTCRtpSender)||e.version>=110)return;let r=t.RTCRtpSender.prototype.getParameters;r&&(t.RTCRtpSender.prototype.getParameters=function(){let i=r.apply(this,arguments);return"encodings"in i||(i.encodings=[].concat(this.sendEncodings||[{}])),i})}function Ae(t,e){if(!(typeof t=="object"&&t.RTCPeerConnection)||e.version>=110)return;let r=t.RTCPeerConnection.prototype.createOffer;t.RTCPeerConnection.prototype.createOffer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>r.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):r.apply(this,arguments)}}function Le(t,e){if(!(typeof t=="object"&&t.RTCPeerConnection)||e.version>=110)return;let r=t.RTCPeerConnection.prototype.createAnswer;t.RTCPeerConnection.prototype.createAnswer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>r.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):r.apply(this,arguments)}}var St=T(()=>{"use strict";k();_t();yt()});var q={};J(q,{shimAudioContext:()=>Ge,shimCallbacksAPI:()=>Ue,shimConstraints:()=>vt,shimCreateOfferLegacy:()=>Ne,shimGetUserMedia:()=>$e,shimLocalStreamsAPI:()=>Be,shimRTCIceServerUrls:()=>Fe,shimRemoteStreamsAPI:()=>je,shimTrackEventTransceiver:()=>ze});function Be(t){if(!(typeof t!="object"||!t.RTCPeerConnection)){if("getLocalStreams"in t.RTCPeerConnection.prototype||(t.RTCPeerConnection.prototype.getLocalStreams=function(){return this._localStreams||(this._localStreams=[]),this._localStreams}),!("addStream"in t.RTCPeerConnection.prototype)){let e=t.RTCPeerConnection.prototype.addTrack;t.RTCPeerConnection.prototype.addStream=function(n){this._localStreams||(this._localStreams=[]),this._localStreams.includes(n)||this._localStreams.push(n),n.getAudioTracks().forEach(i=>e.call(this,i,n)),n.getVideoTracks().forEach(i=>e.call(this,i,n))},t.RTCPeerConnection.prototype.addTrack=function(n,...i){return i&&i.forEach(s=>{this._localStreams?this._localStreams.includes(s)||this._localStreams.push(s):this._localStreams=[s]}),e.apply(this,arguments)}}"removeStream"in t.RTCPeerConnection.prototype||(t.RTCPeerConnection.prototype.removeStream=function(r){this._localStreams||(this._localStreams=[]);let n=this._localStreams.indexOf(r);if(n===-1)return;this._localStreams.splice(n,1);let i=r.getTracks();this.getSenders().forEach(s=>{i.includes(s.track)&&this.removeTrack(s)})})}}function je(t){if(!(typeof t!="object"||!t.RTCPeerConnection)&&("getRemoteStreams"in t.RTCPeerConnection.prototype||(t.RTCPeerConnection.prototype.getRemoteStreams=function(){return this._remoteStreams?this._remoteStreams:[]}),!("onaddstream"in t.RTCPeerConnection.prototype))){Object.defineProperty(t.RTCPeerConnection.prototype,"onaddstream",{get(){return this._onaddstream},set(r){this._onaddstream&&(this.removeEventListener("addstream",this._onaddstream),this.removeEventListener("track",this._onaddstreampoly)),this.addEventListener("addstream",this._onaddstream=r),this.addEventListener("track",this._onaddstreampoly=n=>{n.streams.forEach(i=>{if(this._remoteStreams||(this._remoteStreams=[]),this._remoteStreams.includes(i))return;this._remoteStreams.push(i);let s=new Event("addstream");s.stream=i,this.dispatchEvent(s)})})}});let e=t.RTCPeerConnection.prototype.setRemoteDescription;t.RTCPeerConnection.prototype.setRemoteDescription=function(){let n=this;return this._onaddstreampoly||this.addEventListener("track",this._onaddstreampoly=function(i){i.streams.forEach(s=>{if(n._remoteStreams||(n._remoteStreams=[]),n._remoteStreams.indexOf(s)>=0)return;n._remoteStreams.push(s);let o=new Event("addstream");o.stream=s,n.dispatchEvent(o)})}),e.apply(n,arguments)}}}function Ue(t){if(typeof t!="object"||!t.RTCPeerConnection)return;let e=t.RTCPeerConnection.prototype,r=e.createOffer,n=e.createAnswer,i=e.setLocalDescription,s=e.setRemoteDescription,o=e.addIceCandidate;e.createOffer=function(p,f){let d=arguments.length>=2?arguments[2]:arguments[0],l=r.apply(this,[d]);return f?(l.then(p,f),Promise.resolve()):l},e.createAnswer=function(p,f){let d=arguments.length>=2?arguments[2]:arguments[0],l=n.apply(this,[d]);return f?(l.then(p,f),Promise.resolve()):l};let a=function(c,p,f){let d=i.apply(this,[c]);return f?(d.then(p,f),Promise.resolve()):d};e.setLocalDescription=a,a=function(c,p,f){let d=s.apply(this,[c]);return f?(d.then(p,f),Promise.resolve()):d},e.setRemoteDescription=a,a=function(c,p,f){let d=o.apply(this,[c]);return f?(d.then(p,f),Promise.resolve()):d},e.addIceCandidate=a}function $e(t){let e=t&&t.navigator;if(e.mediaDevices&&e.mediaDevices.getUserMedia){let r=e.mediaDevices,n=r.getUserMedia.bind(r);e.mediaDevices.getUserMedia=i=>n(vt(i))}!e.getUserMedia&&e.mediaDevices&&e.mediaDevices.getUserMedia&&(e.getUserMedia=function(n,i,s){e.mediaDevices.getUserMedia(n).then(i,s)}.bind(e))}function vt(t){return t&&t.video!==void 0?Object.assign({},t,{video:_e(t.video)}):t}function Fe(t){if(!t.RTCPeerConnection)return;let e=t.RTCPeerConnection;t.RTCPeerConnection=function(n,i){if(n&&n.iceServers){let s=[];for(let o=0;o<n.iceServers.length;o++){let a=n.iceServers[o];a.urls===void 0&&a.url?(O("RTCIceServer.url","RTCIceServer.urls"),a=JSON.parse(JSON.stringify(a)),a.urls=a.url,delete a.url,s.push(a)):s.push(n.iceServers[o])}n.iceServers=s}return new e(n,i)},t.RTCPeerConnection.prototype=e.prototype,"generateCertificate"in e&&Object.defineProperty(t.RTCPeerConnection,"generateCertificate",{get(){return e.generateCertificate}})}function ze(t){typeof t=="object"&&t.RTCTrackEvent&&"receiver"in t.RTCTrackEvent.prototype&&!("transceiver"in t.RTCTrackEvent.prototype)&&Object.defineProperty(t.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function Ne(t){let e=t.RTCPeerConnection.prototype.createOffer;t.RTCPeerConnection.prototype.createOffer=function(n){if(n){typeof n.offerToReceiveAudio<"u"&&(n.offerToReceiveAudio=!!n.offerToReceiveAudio);let i=this.getTransceivers().find(o=>o.receiver.track.kind==="audio");n.offerToReceiveAudio===!1&&i?i.direction==="sendrecv"?i.setDirection?i.setDirection("sendonly"):i.direction="sendonly":i.direction==="recvonly"&&(i.setDirection?i.setDirection("inactive"):i.direction="inactive"):n.offerToReceiveAudio===!0&&!i&&this.addTransceiver("audio",{direction:"recvonly"}),typeof n.offerToReceiveVideo<"u"&&(n.offerToReceiveVideo=!!n.offerToReceiveVideo);let s=this.getTransceivers().find(o=>o.receiver.track.kind==="video");n.offerToReceiveVideo===!1&&s?s.direction==="sendrecv"?s.setDirection?s.setDirection("sendonly"):s.direction="sendonly":s.direction==="recvonly"&&(s.setDirection?s.setDirection("inactive"):s.direction="inactive"):n.offerToReceiveVideo===!0&&!s&&this.addTransceiver("video",{direction:"recvonly"})}return e.apply(this,arguments)}}function Ge(t){typeof t!="object"||t.AudioContext||(t.AudioContext=t.webkitAudioContext)}var bt=T(()=>{"use strict";k()});var Je=it((tr,Ve)=>{"use strict";var h={};h.generateIdentifier=function(){return Math.random().toString(36).substring(2,12)};h.localCName=h.generateIdentifier();h.splitLines=function(t){return t.trim().split(`
+`).map(e=>e.trim())};h.splitSections=function(t){return t.split(`
+m=`).map((r,n)=>(n>0?"m="+r:r).trim()+`\r
+`)};h.getDescription=function(t){let e=h.splitSections(t);return e&&e[0]};h.getMediaSections=function(t){let e=h.splitSections(t);return e.shift(),e};h.matchPrefix=function(t,e){return h.splitLines(t).filter(r=>r.indexOf(e)===0)};h.parseCandidate=function(t){let e;t.indexOf("a=candidate:")===0?e=t.substring(12).split(" "):e=t.substring(10).split(" ");let r={foundation:e[0],component:{1:"rtp",2:"rtcp"}[e[1]]||e[1],protocol:e[2].toLowerCase(),priority:parseInt(e[3],10),ip:e[4],address:e[4],port:parseInt(e[5],10),type:e[7]};for(let n=8;n<e.length;n+=2)switch(e[n]){case"raddr":r.relatedAddress=e[n+1];break;case"rport":r.relatedPort=parseInt(e[n+1],10);break;case"tcptype":r.tcpType=e[n+1];break;case"ufrag":r.ufrag=e[n+1],r.usernameFragment=e[n+1];break;default:r[e[n]]===void 0&&(r[e[n]]=e[n+1]);break}return r};h.writeCandidate=function(t){let e=[];e.push(t.foundation);let r=t.component;r==="rtp"?e.push(1):r==="rtcp"?e.push(2):e.push(r),e.push(t.protocol.toUpperCase()),e.push(t.priority),e.push(t.address||t.ip),e.push(t.port);let n=t.type;return e.push("typ"),e.push(n),n!=="host"&&t.relatedAddress&&t.relatedPort!==void 0&&(e.push("raddr"),e.push(t.relatedAddress),e.push("rport"),e.push(t.relatedPort)),t.tcpType&&t.protocol.toLowerCase()==="tcp"&&(e.push("tcptype"),e.push(t.tcpType)),(t.usernameFragment||t.ufrag)&&(e.push("ufrag"),e.push(t.usernameFragment||t.ufrag)),"candidate:"+e.join(" ")};h.parseIceOptions=function(t){return t.substring(14).split(" ")};h.parseRtpMap=function(t){let e=t.substring(9).split(" "),r={payloadType:parseInt(e.shift(),10)};return e=e[0].split("/"),r.name=e[0],r.clockRate=parseInt(e[1],10),r.channels=e.length===3?parseInt(e[2],10):1,r.numChannels=r.channels,r};h.writeRtpMap=function(t){let e=t.payloadType;t.preferredPayloadType!==void 0&&(e=t.preferredPayloadType);let r=t.channels||t.numChannels||1;return"a=rtpmap:"+e+" "+t.name+"/"+t.clockRate+(r!==1?"/"+r:"")+`\r
+`};h.parseExtmap=function(t){let e=t.substring(9).split(" ");return{id:parseInt(e[0],10),direction:e[0].indexOf("/")>0?e[0].split("/")[1]:"sendrecv",uri:e[1],attributes:e.slice(2).join(" ")}};h.writeExtmap=function(t){return"a=extmap:"+(t.id||t.preferredId)+(t.direction&&t.direction!=="sendrecv"?"/"+t.direction:"")+" "+t.uri+(t.attributes?" "+t.attributes:"")+`\r
+`};h.parseFmtp=function(t){let e={},r=t.substring(t.indexOf(" ")+1).split(";");for(let n=0;n<r.length;n++){let[i,...s]=r[n].trim().split("=");e[i.trim()]=s.length?s.join("="):void 0}return e};h.writeFmtp=function(t){let e="",r=t.payloadType;if(t.preferredPayloadType!==void 0&&(r=t.preferredPayloadType),t.parameters&&Object.keys(t.parameters).length){let n=[];Object.keys(t.parameters).forEach(i=>{t.parameters[i]!==void 0?n.push(i+"="+t.parameters[i]):n.push(i)}),e+="a=fmtp:"+r+" "+n.join(";")+`\r
+`}return e};h.parseRtcpFb=function(t){let e=t.substring(t.indexOf(" ")+1).split(" ");return{type:e.shift(),parameter:e.join(" ")}};h.writeRtcpFb=function(t){let e="",r=t.payloadType;return t.preferredPayloadType!==void 0&&(r=t.preferredPayloadType),t.rtcpFeedback&&t.rtcpFeedback.length&&t.rtcpFeedback.forEach(n=>{e+="a=rtcp-fb:"+r+" "+n.type+(n.parameter&&n.parameter.length?" "+n.parameter:"")+`\r
+`}),e};h.parseSsrcMedia=function(t){let e=t.indexOf(" "),r={ssrc:parseInt(t.substring(7,e),10)},n=t.indexOf(":",e);return n>-1?(r.attribute=t.substring(e+1,n),r.value=t.substring(n+1)):r.attribute=t.substring(e+1),r};h.parseSsrcGroup=function(t){let e=t.substring(13).split(" ");return{semantics:e.shift(),ssrcs:e.map(r=>parseInt(r,10))}};h.getMid=function(t){let e=h.matchPrefix(t,"a=mid:")[0];if(e)return e.substring(6)};h.parseFingerprint=function(t){let e=t.substring(14).split(" ");return{algorithm:e[0].toLowerCase(),value:e[1].toUpperCase()}};h.getDtlsParameters=function(t,e){return{role:"auto",fingerprints:h.matchPrefix(t+e,"a=fingerprint:").map(h.parseFingerprint)}};h.writeDtlsParameters=function(t,e){let r="a=setup:"+e+`\r
+`;return t.fingerprints.forEach(n=>{r+="a=fingerprint:"+n.algorithm+" "+n.value+`\r
+`}),r};h.parseCryptoLine=function(t){let e=t.substring(9).split(" ");return{tag:parseInt(e[0],10),cryptoSuite:e[1],keyParams:e[2],sessionParams:e.slice(3)}};h.writeCryptoLine=function(t){return"a=crypto:"+t.tag+" "+t.cryptoSuite+" "+(typeof t.keyParams=="object"?h.writeCryptoKeyParams(t.keyParams):t.keyParams)+(t.sessionParams?" "+t.sessionParams.join(" "):"")+`\r
+`};h.parseCryptoKeyParams=function(t){if(t.indexOf("inline:")!==0)return null;let e=t.substring(7).split("|");return{keyMethod:"inline",keySalt:e[0],lifeTime:e[1],mkiValue:e[2]?e[2].split(":")[0]:void 0,mkiLength:e[2]?e[2].split(":")[1]:void 0}};h.writeCryptoKeyParams=function(t){return t.keyMethod+":"+t.keySalt+(t.lifeTime?"|"+t.lifeTime:"")+(t.mkiValue&&t.mkiLength?"|"+t.mkiValue+":"+t.mkiLength:"")};h.getCryptoParameters=function(t,e){return h.matchPrefix(t+e,"a=crypto:").map(h.parseCryptoLine)};h.getIceParameters=function(t,e){let r=h.matchPrefix(t+e,"a=ice-ufrag:")[0],n=h.matchPrefix(t+e,"a=ice-pwd:")[0];return r&&n?{usernameFragment:r.substring(12),password:n.substring(10)}:null};h.writeIceParameters=function(t){let e="a=ice-ufrag:"+t.usernameFragment+`\r
+a=ice-pwd:`+t.password+`\r
+`;return t.iceLite&&(e+=`a=ice-lite\r
+`),e};h.parseRtpParameters=function(t){let e={codecs:[],headerExtensions:[],fecMechanisms:[],rtcp:[]},n=h.splitLines(t)[0].split(" ");e.profile=n[2];for(let s=3;s<n.length;s++){let o=n[s],a=h.matchPrefix(t,"a=rtpmap:"+o+" ")[0];if(a){let c=h.parseRtpMap(a),p=h.matchPrefix(t,"a=fmtp:"+o+" ");switch(c.parameters=p.length?h.parseFmtp(p[0]):{},c.rtcpFeedback=h.matchPrefix(t,"a=rtcp-fb:"+o+" ").map(h.parseRtcpFb),e.codecs.push(c),c.name.toUpperCase()){case"RED":case"ULPFEC":e.fecMechanisms.push(c.name.toUpperCase());break;default:break}}}h.matchPrefix(t,"a=extmap:").forEach(s=>{e.headerExtensions.push(h.parseExtmap(s))});let i=h.matchPrefix(t,"a=rtcp-fb:* ").map(h.parseRtcpFb);return e.codecs.forEach(s=>{i.forEach(o=>{s.rtcpFeedback.find(c=>c.type===o.type&&c.parameter===o.parameter)||s.rtcpFeedback.push(o)})}),e};h.writeRtpDescription=function(t,e){let r="";r+="m="+t+" ",r+=e.codecs.length>0?"9":"0",r+=" "+(e.profile||"UDP/TLS/RTP/SAVPF")+" ",r+=e.codecs.map(i=>i.preferredPayloadType!==void 0?i.preferredPayloadType:i.payloadType).join(" ")+`\r
+`,r+=`c=IN IP4 0.0.0.0\r
+`,r+=`a=rtcp:9 IN IP4 0.0.0.0\r
+`,e.codecs.forEach(i=>{r+=h.writeRtpMap(i),r+=h.writeFmtp(i),r+=h.writeRtcpFb(i)});let n=0;return e.codecs.forEach(i=>{i.maxptime>n&&(n=i.maxptime)}),n>0&&(r+="a=maxptime:"+n+`\r
+`),e.headerExtensions&&e.headerExtensions.forEach(i=>{r+=h.writeExtmap(i)}),r};h.parseRtpEncodingParameters=function(t){let e=[],r=h.parseRtpParameters(t),n=r.fecMechanisms.indexOf("RED")!==-1,i=r.fecMechanisms.indexOf("ULPFEC")!==-1,s=h.matchPrefix(t,"a=ssrc:").map(f=>h.parseSsrcMedia(f)).filter(f=>f.attribute==="cname"),o=s.length>0&&s[0].ssrc,a,c=h.matchPrefix(t,"a=ssrc-group:FID").map(f=>f.substring(17).split(" ").map(l=>parseInt(l,10)));c.length>0&&c[0].length>1&&c[0][0]===o&&(a=c[0][1]),r.codecs.forEach(f=>{if(f.name.toUpperCase()==="RTX"&&f.parameters.apt){let d={ssrc:o,codecPayloadType:parseInt(f.parameters.apt,10)};o&&a&&(d.rtx={ssrc:a}),e.push(d),n&&(d=JSON.parse(JSON.stringify(d)),d.fec={ssrc:o,mechanism:i?"red+ulpfec":"red"},e.push(d))}}),e.length===0&&o&&e.push({ssrc:o});let p=h.matchPrefix(t,"b=");return p.length&&(p[0].indexOf("b=TIAS:")===0?p=parseInt(p[0].substring(7),10):p[0].indexOf("b=AS:")===0?p=parseInt(p[0].substring(5),10)*1e3*.95-2e3*8:p=void 0,e.forEach(f=>{f.maxBitrate=p})),e};h.parseRtcpParameters=function(t){let e={},r=h.matchPrefix(t,"a=ssrc:").map(s=>h.parseSsrcMedia(s)).filter(s=>s.attribute==="cname")[0];r&&(e.cname=r.value,e.ssrc=r.ssrc);let n=h.matchPrefix(t,"a=rtcp-rsize");e.reducedSize=n.length>0,e.compound=n.length===0;let i=h.matchPrefix(t,"a=rtcp-mux");return e.mux=i.length>0,e};h.writeRtcpParameters=function(t){let e="";return t.reducedSize&&(e+=`a=rtcp-rsize\r
+`),t.mux&&(e+=`a=rtcp-mux\r
+`),t.ssrc!==void 0&&t.cname&&(e+="a=ssrc:"+t.ssrc+" cname:"+t.cname+`\r
+`),e};h.parseMsid=function(t){let e,r=h.matchPrefix(t,"a=msid:");if(r.length===1)return e=r[0].substring(7).split(" "),{stream:e[0],track:e[1]};let n=h.matchPrefix(t,"a=ssrc:").map(i=>h.parseSsrcMedia(i)).filter(i=>i.attribute==="msid");if(n.length>0)return e=n[0].value.split(" "),{stream:e[0],track:e[1]}};h.parseSctpDescription=function(t){let e=h.parseMLine(t),r=h.matchPrefix(t,"a=max-message-size:"),n;r.length>0&&(n=parseInt(r[0].substring(19),10)),isNaN(n)&&(n=65536);let i=h.matchPrefix(t,"a=sctp-port:");if(i.length>0)return{port:parseInt(i[0].substring(12),10),protocol:e.fmt,maxMessageSize:n};let s=h.matchPrefix(t,"a=sctpmap:");if(s.length>0){let o=s[0].substring(10).split(" ");return{port:parseInt(o[0],10),protocol:o[1],maxMessageSize:n}}};h.writeSctpDescription=function(t,e){let r=[];return t.protocol!=="DTLS/SCTP"?r=["m="+t.kind+" 9 "+t.protocol+" "+e.protocol+`\r
+`,`c=IN IP4 0.0.0.0\r
+`,"a=sctp-port:"+e.port+`\r
+`]:r=["m="+t.kind+" 9 "+t.protocol+" "+e.port+`\r
+`,`c=IN IP4 0.0.0.0\r
+`,"a=sctpmap:"+e.port+" "+e.protocol+` 65535\r
+`],e.maxMessageSize!==void 0&&r.push("a=max-message-size:"+e.maxMessageSize+`\r
+`),r.join("")};h.generateSessionId=function(){return Math.random().toString().substr(2,22)};h.writeSessionBoilerplate=function(t,e,r){let n,i=e!==void 0?e:2;return t?n=t:n=h.generateSessionId(),`v=0\r
+o=`+(r||"thisisadapterortc")+" "+n+" "+i+` IN IP4 127.0.0.1\r
+s=-\r
+t=0 0\r
+`};h.getDirection=function(t,e){let r=h.splitLines(t);for(let n=0;n<r.length;n++)switch(r[n]){case"a=sendrecv":case"a=sendonly":case"a=recvonly":case"a=inactive":return r[n].substring(2);default:}return e?h.getDirection(e):"sendrecv"};h.getKind=function(t){return h.splitLines(t)[0].split(" ")[0].substring(2)};h.isRejected=function(t){return t.split(" ",2)[1]==="0"};h.parseMLine=function(t){let r=h.splitLines(t)[0].substring(2).split(" ");return{kind:r[0],port:parseInt(r[1],10),protocol:r[2],fmt:r.slice(3).join(" ")}};h.parseOLine=function(t){let r=h.matchPrefix(t,"o=")[0].substring(2).split(" ");return{username:r[0],sessionId:r[1],sessionVersion:parseInt(r[2],10),netType:r[3],addressType:r[4],address:r[5]}};h.isValidSDP=function(t){if(typeof t!="string"||t.length===0)return!1;let e=h.splitLines(t);for(let r=0;r<e.length;r++)if(e[r].length<2||e[r].charAt(1)!=="=")return!1;return!0};typeof Ve=="object"&&(Ve.exports=h)});var Ye={};J(Ye,{removeExtmapAllowMixed:()=>ee,shimAddIceCandidateNullOrEmpty:()=>$,shimConnectionState:()=>w,shimMaxMessageSize:()=>j,shimParameterlessSetLocalDescription:()=>F,shimRTCIceCandidate:()=>B,shimRTCIceCandidateRelayProtocol:()=>Z,shimSendThrowTypeError:()=>U});function B(t){if(!t.RTCIceCandidate||t.RTCIceCandidate&&"foundation"in t.RTCIceCandidate.prototype)return;let e=t.RTCIceCandidate;t.RTCIceCandidate=function(n){if(typeof n=="object"&&n.candidate&&n.candidate.indexOf("a=")===0&&(n=JSON.parse(JSON.stringify(n)),n.candidate=n.candidate.substring(2)),n.candidate&&n.candidate.length){let i=new e(n),s=A.default.parseCandidate(n.candidate);for(let o in s)o in i||Object.defineProperty(i,o,{value:s[o]});return i.toJSON=function(){return{candidate:i.candidate,sdpMid:i.sdpMid,sdpMLineIndex:i.sdpMLineIndex,usernameFragment:i.usernameFragment}},i}return new e(n)},t.RTCIceCandidate.prototype=e.prototype,x(t,"icecandidate",r=>(r.candidate&&Object.defineProperty(r,"candidate",{value:new t.RTCIceCandidate(r.candidate),writable:"false"}),r))}function Z(t){!t.RTCIceCandidate||t.RTCIceCandidate&&"relayProtocol"in t.RTCIceCandidate.prototype||x(t,"icecandidate",e=>{if(e.candidate){let r=A.default.parseCandidate(e.candidate.candidate);r.type==="relay"&&(e.candidate.relayProtocol={0:"tls",1:"tcp",2:"udp"}[r.priority>>24])}return e})}function j(t,e){if(!t.RTCPeerConnection||e.browser==="chrome"&&e.version>102||e.browser==="firefox"&&e.version>=113)return;"sctp"in t.RTCPeerConnection.prototype||Object.defineProperty(t.RTCPeerConnection.prototype,"sctp",{get(){return typeof this._sctp>"u"?null:this._sctp}});let r=function(a){if(!a||!a.sdp)return!1;let c=A.default.splitSections(a.sdp);return c.shift(),c.some(p=>{let f=A.default.parseMLine(p);return f&&f.kind==="application"&&f.protocol.indexOf("SCTP")!==-1})},n=function(a){let c=a.sdp.match(/mozilla...THIS_IS_SDPARTA-(\d+)/);if(c===null||c.length<2)return-1;let p=parseInt(c[1],10);return p!==p?-1:p},i=function(a){let c=65536;return e.browser==="firefox"&&(e.version<57?a===-1?c=16384:c=2147483637:e.version<60?c=e.version===57?65535:65536:c=2147483637),c},s=function(a,c){let p=65536;e.browser==="firefox"&&e.version===57&&(p=65535);let f=A.default.matchPrefix(a.sdp,"a=max-message-size:");return f.length>0?p=parseInt(f[0].substring(19),10):e.browser==="firefox"&&c!==-1&&(p=2147483637),p},o=t.RTCPeerConnection.prototype.setRemoteDescription;t.RTCPeerConnection.prototype.setRemoteDescription=function(){if(this._sctp=null,e.browser==="chrome"&&e.version>=76){let{sdpSemantics:c}=this.getConfiguration();c==="plan-b"&&Object.defineProperty(this,"sctp",{get(){return typeof this._sctp>"u"?null:this._sctp},enumerable:!0,configurable:!0})}if(r(arguments[0])){let c=n(arguments[0]),p=i(c),f=s(arguments[0],c),d;p===0&&f===0?d=Number.POSITIVE_INFINITY:p===0||f===0?d=Math.max(p,f):d=Math.min(p,f);let l={};Object.defineProperty(l,"maxMessageSize",{get(){return d}}),this._sctp=l}return o.apply(this,arguments)}}function U(t,e){if(!(t.RTCPeerConnection&&"createDataChannel"in t.RTCPeerConnection.prototype)||e.browser==="chrome"&&e.version>=149||e.browser==="firefox"&&e.version>60)return;function r(i,s){let o=i.send;i.send=function(){let c=arguments[0],p=c.length||c.size||c.byteLength;if(i.readyState==="open"&&s.sctp&&p>s.sctp.maxMessageSize)throw new TypeError("Message too large (can send a maximum of "+s.sctp.maxMessageSize+" bytes)");return o.apply(i,arguments)}}let n=t.RTCPeerConnection.prototype.createDataChannel;t.RTCPeerConnection.prototype.createDataChannel=function(){let s=n.apply(this,arguments);return r(s,this),s},x(t,"datachannel",i=>(r(i.channel,i.target),i))}function w(t){if(!t.RTCPeerConnection||"connectionState"in t.RTCPeerConnection.prototype)return;let e=t.RTCPeerConnection.prototype;Object.defineProperty(e,"connectionState",{get(){return{completed:"connected",checking:"connecting"}[this.iceConnectionState]||this.iceConnectionState},enumerable:!0,configurable:!0}),Object.defineProperty(e,"onconnectionstatechange",{get(){return this._onconnectionstatechange||null},set(r){this._onconnectionstatechange&&(this.removeEventListener("connectionstatechange",this._onconnectionstatechange),delete this._onconnectionstatechange),r&&this.addEventListener("connectionstatechange",this._onconnectionstatechange=r)},enumerable:!0,configurable:!0}),["setLocalDescription","setRemoteDescription"].forEach(r=>{let n=e[r];e[r]=function(){return this._connectionstatechangepoly||(this._connectionstatechangepoly=i=>{let s=i.target;if(s._lastConnectionState!==s.connectionState){s._lastConnectionState=s.connectionState;let o=new Event("connectionstatechange",i);s.dispatchEvent(o)}return i},this.addEventListener("iceconnectionstatechange",this._connectionstatechangepoly)),n.apply(this,arguments)}})}function ee(t,e){if(!t.RTCPeerConnection||e.browser==="chrome"&&e.version>=71||e.browser==="safari"&&e._safariVersion>=13.1)return;let r=t.RTCPeerConnection.prototype.setRemoteDescription;t.RTCPeerConnection.prototype.setRemoteDescription=function(i){if(i&&i.sdp&&i.sdp.indexOf(`
+a=extmap-allow-mixed`)!==-1){let s=i.sdp.split(`
+`).filter(o=>o.trim()!=="a=extmap-allow-mixed").join(`
+`);t.RTCSessionDescription&&i instanceof t.RTCSessionDescription?arguments[0]=new t.RTCSessionDescription({type:i.type,sdp:s}):i.sdp=s}return r.apply(this,arguments)}}function $(t,e){if(!(t.RTCPeerConnection&&t.RTCPeerConnection.prototype))return;let r=t.RTCPeerConnection.prototype.addIceCandidate;!r||r.length===0||(t.RTCPeerConnection.prototype.addIceCandidate=function(){return arguments[0]?(e.browser==="chrome"&&e.version<78||e.browser==="firefox"&&e.version<68||e.browser==="safari")&&arguments[0]&&arguments[0].candidate===""?Promise.resolve():r.apply(this,arguments):(arguments[1]&&arguments[1].apply(null),Promise.resolve())})}function F(t,e){if(!(t.RTCPeerConnection&&t.RTCPeerConnection.prototype))return;let r=t.RTCPeerConnection.prototype.setLocalDescription;!r||r.length===0||(t.RTCPeerConnection.prototype.setLocalDescription=function(){let i=arguments[0]||{};if(typeof i!="object"||i.type&&i.sdp)return r.apply(this,arguments);if(i={type:i.type,sdp:i.sdp},!i.type)switch(this.signalingState){case"stable":case"have-local-offer":case"have-remote-pranswer":i.type="offer";break;default:i.type="answer";break}return i.sdp||i.type!=="offer"&&i.type!=="answer"?r.apply(this,[i]):(i.type==="offer"?this.createOffer:this.createAnswer).apply(this).then(o=>r.apply(this,[o]))})}var A,Tt=T(()=>{"use strict";A=st(Je());k()});function xt({window:t}={},e={shimChrome:!0,shimFirefox:!0,shimSafari:!0}){let r=L,n=dt(t),i={browserDetails:n,commonShim:Ye,extractVersion:M,disableLog:ft,disableWarnings:ht,sdp:Ft};switch(n.browser){case"chrome":if(!K||!H||!e.shimChrome)return r("Chrome shim is not included in this adapter release."),i;if(n.version===null)return r("Chrome shim can not determine version, not shimming."),i;r("adapter.js shimming chrome."),i.browserShim=K,$(t,n),F(t,n),Y(t,n),ye(t,n),H(t,n),Se(t,n),Te(t,n),ve(t,n),be(t,n),xe(t,n),B(t,n),Z(t,n),w(t,n),j(t,n),U(t,n),ee(t,n);break;case"firefox":if(!Q||!X||!e.shimFirefox)return r("Firefox shim is not included in this adapter release."),i;r("adapter.js shimming firefox."),i.browserShim=Q,$(t,n),F(t,n),W(t,n),X(t,n),Re(t,n),ke(t,n),De(t,n),Pe(t,n),Ee(t,n),Ie(t,n),Me(t,n),Oe(t,n),Ae(t,n),Le(t,n),B(t,n),w(t,n),j(t,n),U(t,n);break;case"safari":if(!q||!e.shimSafari)return r("Safari shim is not included in this adapter release."),i;r("adapter.js shimming safari."),i.browserShim=q,$(t,n),F(t,n),Fe(t,n),Ne(t,n),Ue(t,n),Be(t,n),je(t,n),ze(t,n),$e(t,n),Ge(t,n),B(t,n),Z(t,n),j(t,n),U(t,n),ee(t,n);break;default:r("Unsupported browser!");break}return i}var Ft,kt=T(()=>{k();gt();St();bt();Tt();Ft=st(Je())});var zt,He,Rt=T(()=>{"use strict";kt();zt=xt({window:typeof window>"u"?void 0:window}),He=zt});function D(t,e,r,n){Object.defineProperty(t,e,{get:r,set:n,enumerable:!0,configurable:!0})}function Nt(t){let e=0;for(let i of t)e+=i.byteLength;let r=new Uint8Array(e),n=0;for(let i of t)r.set(i,n),n+=i.byteLength;return r}function G(){}function Yt(t,e,r){this.fn=t,this.context=e,this.once=r||!1}function Dt(t,e,r,n,i){if(typeof r!="function")throw new TypeError("The listener must be a function");var s=new Yt(r,n||t,i),o=v?v+e:e;return t._events[o]?t._events[o].fn?t._events[o]=[t._events[o],s]:t._events[o].push(s):(t._events[o]=s,t._eventsCount++),t}function te(t,e){--t._eventsCount===0?t._events=new G:delete t._events[e]}function y(){this._events=new G,this._eventsCount=0}var re,Ke,z,Gt,Et,Pt,We,b,Vt,Xe,u,rt,Jt,v,I,P,g,Qe,nt,pe,R,C,It,qe,ne,ie,Ze,se,oe,we,ae,V,N,et,tt,ce,Mt=T(()=>{ot();Rt();re=class{constructor(){this.chunkedMTU=16300,this._dataCount=1,this.chunk=e=>{let r=[],n=e.byteLength,i=Math.ceil(n/this.chunkedMTU),s=0,o=0;for(;o<n;){let a=Math.min(n,o+this.chunkedMTU),c=e.slice(o,a),p={__peerData:this._dataCount,n:s,data:c,total:i};r.push(p),o=a,s++}return this._dataCount++,r}}};Ke=He.default||He,z=new class{isWebRTCSupported(){return typeof RTCPeerConnection<"u"}isBrowserSupported(){let t=this.getBrowser(),e=this.getVersion();return this.supportedBrowsers.includes(t)?t==="chrome"?e>=this.minChromeVersion:t==="firefox"?e>=this.minFirefoxVersion:t==="safari"?!this.isIOS&&e>=this.minSafariVersion:!1:!1}getBrowser(){return Ke.browserDetails.browser}getVersion(){return Ke.browserDetails.version||0}isUnifiedPlanSupported(){let t=this.getBrowser(),e=Ke.browserDetails.version||0;if(t==="chrome"&&e<this.minChromeVersion)return!1;if(t==="firefox"&&e>=this.minFirefoxVersion)return!0;if(!window.RTCRtpTransceiver||!("currentDirection"in RTCRtpTransceiver.prototype))return!1;let r,n=!1;try{r=new RTCPeerConnection,r.addTransceiver("audio"),n=!0}catch{}finally{r&&r.close()}return n}toString(){return`Supports:
+    browser:${this.getBrowser()}
+    version:${this.getVersion()}
+    isIOS:${this.isIOS}
+    isWebRTCSupported:${this.isWebRTCSupported()}
+    isBrowserSupported:${this.isBrowserSupported()}
+    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS=typeof navigator<"u"?["iPad","iPhone","iPod"].includes(navigator.platform):!1,this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},Gt=t=>!t||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(t),Et=()=>Math.random().toString(36).slice(2),Pt={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},We=class extends re{noop(){}blobToArrayBuffer(e,r){let n=new FileReader;return n.onload=function(i){i.target&&r(i.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let r=new Uint8Array(e.length);for(let n=0;n<e.length;n++)r[n]=e.charCodeAt(n)&255;return r.buffer}isSecure(){return location.protocol==="https:"}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=Pt,this.browser=z.getBrowser(),this.browserVersion=z.getVersion(),this.pack=me,this.unpack=le,this.supports=(function(){let r={browser:z.isBrowserSupported(),webRTC:z.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!r.webRTC)return r;let n;try{n=new RTCPeerConnection(Pt),r.audioVideo=!0;let i;try{i=n.createDataChannel("_PEERJSTEST",{ordered:!0}),r.data=!0,r.reliable=!!i.ordered;try{i.binaryType="blob",r.binaryBlob=!z.isIOS}catch{}}catch{}finally{i&&i.close()}}catch{}finally{n&&n.close()}return r})(),this.validateId=Gt,this.randomToken=Et}},b=new We,Vt="PeerJS: ",Xe=class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...r){let n=[Vt,...r];for(let i in n)n[i]instanceof Error&&(n[i]="("+n[i].name+") "+n[i].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},u=new Xe,rt={},Jt=Object.prototype.hasOwnProperty,v="~";Object.create&&(G.prototype=Object.create(null),new G().__proto__||(v=!1));y.prototype.eventNames=function(){var e=[],r,n;if(this._eventsCount===0)return e;for(n in r=this._events)Jt.call(r,n)&&e.push(v?n.slice(1):n);return Object.getOwnPropertySymbols?e.concat(Object.getOwnPropertySymbols(r)):e};y.prototype.listeners=function(e){var r=v?v+e:e,n=this._events[r];if(!n)return[];if(n.fn)return[n.fn];for(var i=0,s=n.length,o=new Array(s);i<s;i++)o[i]=n[i].fn;return o};y.prototype.listenerCount=function(e){var r=v?v+e:e,n=this._events[r];return n?n.fn?1:n.length:0};y.prototype.emit=function(e,r,n,i,s,o){var a=v?v+e:e;if(!this._events[a])return!1;var c=this._events[a],p=arguments.length,f,d;if(c.fn){switch(c.once&&this.removeListener(e,c.fn,void 0,!0),p){case 1:return c.fn.call(c.context),!0;case 2:return c.fn.call(c.context,r),!0;case 3:return c.fn.call(c.context,r,n),!0;case 4:return c.fn.call(c.context,r,n,i),!0;case 5:return c.fn.call(c.context,r,n,i,s),!0;case 6:return c.fn.call(c.context,r,n,i,s,o),!0}for(d=1,f=new Array(p-1);d<p;d++)f[d-1]=arguments[d];c.fn.apply(c.context,f)}else{var l=c.length,m;for(d=0;d<l;d++)switch(c[d].once&&this.removeListener(e,c[d].fn,void 0,!0),p){case 1:c[d].fn.call(c[d].context);break;case 2:c[d].fn.call(c[d].context,r);break;case 3:c[d].fn.call(c[d].context,r,n);break;case 4:c[d].fn.call(c[d].context,r,n,i);break;default:if(!f)for(m=1,f=new Array(p-1);m<p;m++)f[m-1]=arguments[m];c[d].fn.apply(c[d].context,f)}}return!0};y.prototype.on=function(e,r,n){return Dt(this,e,r,n,!1)};y.prototype.once=function(e,r,n){return Dt(this,e,r,n,!0)};y.prototype.removeListener=function(e,r,n,i){var s=v?v+e:e;if(!this._events[s])return this;if(!r)return te(this,s),this;var o=this._events[s];if(o.fn)o.fn===r&&(!i||o.once)&&(!n||o.context===n)&&te(this,s);else{for(var a=0,c=[],p=o.length;a<p;a++)(o[a].fn!==r||i&&!o[a].once||n&&o[a].context!==n)&&c.push(o[a]);c.length?this._events[s]=c.length===1?c[0]:c:te(this,s)}return this};y.prototype.removeAllListeners=function(e){var r;return e?(r=v?v+e:e,this._events[r]&&te(this,r)):(this._events=new G,this._eventsCount=0),this};y.prototype.off=y.prototype.removeListener;y.prototype.addListener=y.prototype.on;y.prefixed=v;y.EventEmitter=y;rt=y;I={};D(I,"ConnectionType",()=>P);D(I,"PeerErrorType",()=>g);D(I,"BaseConnectionErrorType",()=>Qe);D(I,"DataConnectionErrorType",()=>nt);D(I,"SerializationType",()=>pe);D(I,"SocketEventType",()=>R);D(I,"ServerMessageType",()=>C);P=(function(t){return t.Data="data",t.Media="media",t})({}),g=(function(t){return t.BrowserIncompatible="browser-incompatible",t.Disconnected="disconnected",t.InvalidID="invalid-id",t.InvalidKey="invalid-key",t.Network="network",t.PeerUnavailable="peer-unavailable",t.SslUnavailable="ssl-unavailable",t.ServerError="server-error",t.SocketError="socket-error",t.SocketClosed="socket-closed",t.UnavailableID="unavailable-id",t.WebRTC="webrtc",t})({}),Qe=(function(t){return t.NegotiationFailed="negotiation-failed",t.ConnectionClosed="connection-closed",t})({}),nt=(function(t){return t.NotOpenYet="not-open-yet",t.MessageToBig="message-too-big",t})({}),pe=(function(t){return t.Binary="binary",t.BinaryUTF8="binary-utf8",t.JSON="json",t.None="raw",t})({}),R=(function(t){return t.Message="message",t.Disconnected="disconnected",t.Error="error",t.Close="close",t})({}),C=(function(t){return t.Heartbeat="HEARTBEAT",t.Candidate="CANDIDATE",t.Offer="OFFER",t.Answer="ANSWER",t.Open="OPEN",t.Error="ERROR",t.IdTaken="ID-TAKEN",t.InvalidKey="INVALID-KEY",t.Leave="LEAVE",t.Expire="EXPIRE",t})({}),It="1.5.5",qe=class extends rt.EventEmitter{constructor(e,r,n,i,s,o=5e3){super(),this.pingInterval=o,this._disconnected=!0,this._messagesQueue=[];let a=e?"wss://":"ws://";this._baseUrl=a+r+":"+n+i+"peerjs?key="+s}start(e,r){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${r}`;this._socket||!this._disconnected||(this._socket=new WebSocket(n+"&version="+It),this._disconnected=!1,this._socket.onmessage=i=>{let s;try{s=JSON.parse(i.data),u.log("Server message received:",s)}catch{u.log("Invalid server message",i.data);return}this.emit(R.Message,s)},this._socket.onclose=i=>{this._disconnected||(u.log("Socket closed.",i),this._cleanup(),this._disconnected=!0,this.emit(R.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),u.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen()){u.log("Cannot send heartbeat, because socket closed");return}let e=JSON.stringify({type:C.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&this._socket.readyState===1}_sendQueuedMessages(){let e=[...this._messagesQueue];this._messagesQueue=[];for(let r of e)this.send(r)}send(e){if(this._disconnected)return;if(!this._id){this._messagesQueue.push(e);return}if(!e.type){this.emit(R.Error,"Invalid message");return}if(!this._wsOpen())return;let r=JSON.stringify(e);this._socket.send(r)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}},ne=class{constructor(e){this.connection=e}startConnection(e){let r=this._startPeerConnection();if(this.connection.peerConnection=r,this.connection.type===P.Media&&e._stream&&this._addTracksToConnection(e._stream,r),e.originator){let n=this.connection,i={ordered:!!e.reliable},s=r.createDataChannel(n.label,i);n._initializeDataChannel(s),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){u.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let r=this.connection.peer,n=this.connection.connectionId,i=this.connection.type,s=this.connection.provider;u.log("Listening for ICE candidates."),e.onicecandidate=o=>{!o.candidate||!o.candidate.candidate||(u.log(`Received ICE candidates for ${r}:`,o.candidate),s.socket.send({type:C.Candidate,payload:{candidate:o.candidate,type:i,connectionId:n},dst:r}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":u.log("iceConnectionState is failed, closing connections to "+r),this.connection.emitError(Qe.NegotiationFailed,"Negotiation of connection to "+r+" failed."),this.connection.close();break;case"closed":u.log("iceConnectionState is closed, closing connections to "+r),this.connection.emitError(Qe.ConnectionClosed,"Connection to "+r+" closed."),this.connection.close();break;case"disconnected":u.log("iceConnectionState changed to disconnected on the connection with "+r);break;case"completed":e.onicecandidate=()=>{};break}this.connection.emit("iceStateChanged",e.iceConnectionState)},u.log("Listening for data channel"),e.ondatachannel=o=>{u.log("Received data channel");let a=o.channel;s.getConnection(r,n)._initializeDataChannel(a)},u.log("Listening for remote stream"),e.ontrack=o=>{u.log("Received remote stream");let a=o.streams[0],c=s.getConnection(r,n);if(c.type===P.Media){let p=c;this._addStreamToMediaConnection(a,p)}}}cleanup(){u.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let r=e.signalingState!=="closed",n=!1,i=this.connection.dataChannel;i&&(n=!!i.readyState&&i.readyState!=="closed"),(r||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,r=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);u.log("Created offer."),this.connection.options.sdpTransform&&typeof this.connection.options.sdpTransform=="function"&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),u.log("Set localDescription:",n,`for:${this.connection.peer}`);let i={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===P.Data){let s=this.connection;i={...i,label:s.label,reliable:s.reliable,serialization:s.serialization}}r.socket.send({type:C.Offer,payload:i,dst:this.connection.peer})}catch(i){i!="OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"&&(r.emitError(g.WebRTC,i),u.log("Failed to setLocalDescription, ",i))}}catch(n){r.emitError(g.WebRTC,n),u.log("Failed to createOffer, ",n)}}async _makeAnswer(){let e=this.connection.peerConnection,r=this.connection.provider;try{let n=await e.createAnswer();u.log("Created answer."),this.connection.options.sdpTransform&&typeof this.connection.options.sdpTransform=="function"&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),u.log("Set localDescription:",n,`for:${this.connection.peer}`),r.socket.send({type:C.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(i){r.emitError(g.WebRTC,i),u.log("Failed to setLocalDescription, ",i)}}catch(n){r.emitError(g.WebRTC,n),u.log("Failed to create answer, ",n)}}async handleSDP(e,r){r=new RTCSessionDescription(r);let n=this.connection.peerConnection,i=this.connection.provider;u.log("Setting remote description",r);let s=this;try{await n.setRemoteDescription(r),u.log(`Set remoteDescription:${e} for:${this.connection.peer}`),e==="OFFER"&&await s._makeAnswer()}catch(o){i.emitError(g.WebRTC,o),u.log("Failed to setRemoteDescription, ",o)}}async handleCandidate(e){u.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),u.log(`Added ICE candidate for:${this.connection.peer}`)}catch(r){this.connection.provider.emitError(g.WebRTC,r),u.log("Failed to handleCandidate, ",r)}}_addTracksToConnection(e,r){if(u.log(`add tracks from stream ${e.id} to peer connection`),!r.addTrack)return u.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{r.addTrack(n,e)})}_addStreamToMediaConnection(e,r){u.log(`add stream ${e.id} to media connection ${r.connectionId}`),r.addStream(e)}},ie=class extends rt.EventEmitter{emitError(e,r){u.error("Error:",r),this.emit("error",new Ze(`${e}`,r))}},Ze=class extends Error{constructor(e,r){typeof r=="string"?super(r):(super(),Object.assign(this,r)),this.type=e}},se=class extends ie{get open(){return this._open}constructor(e,r,n){super(),this.peer=e,this.provider=r,this.options=n,this._open=!1,this.metadata=n.metadata}},oe=class t extends se{static#e=this.ID_PREFIX="mc_";get type(){return P.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}constructor(e,r,n){super(e,r,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||t.ID_PREFIX+b.randomToken(),this._negotiator=new ne(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{u.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{u.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){u.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let r=e.type,n=e.payload;switch(e.type){case C.Answer:this._negotiator.handleSDP(r,n.sdp),this._open=!0;break;case C.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:u.warn(`Unrecognized message type:${r} from peer:${this.peer}`);break}}answer(e,r={}){if(this._localStream){u.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");return}this._localStream=e,r&&r.sdpTransform&&(this.options.sdpTransform=r.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e});let n=this.provider._getMessages(this.connectionId);for(let i of n)this.handleMessage(i);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}},we=class{constructor(e){this._options=e}_buildRequest(e){let r=this._options.secure?"https":"http",{host:n,port:i,path:s,key:o}=this._options,a=new URL(`${r}://${n}:${i}${s}${o}/${e}`);return a.searchParams.set("ts",`${Date.now()}${Math.random()}`),a.searchParams.set("version",It),fetch(a.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(e.status!==200)throw new Error(`Error. Status:${e.status}`);return e.text()}catch(e){u.error("Error retrieving ID",e);let r="";throw this._options.path==="/"&&this._options.host!==b.CLOUD_HOST&&(r=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),new Error("Could not get an ID from the server."+r)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(e.status!==200){if(e.status===401){let r="";throw this._options.host===b.CLOUD_HOST?r="It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":r="You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",new Error("It doesn't look like you have permission to list peers IDs. "+r)}throw new Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw u.error("Error retrieving list peers",e),new Error("Could not get list peers from the server."+e)}}},ae=class t extends se{static#e=this.ID_PREFIX="dc_";static#t=this.MAX_BUFFERED_AMOUNT=8388608;get type(){return P.Data}constructor(e,r,n){super(e,r,n),this.connectionId=this.options.connectionId||t.ID_PREFIX+Et(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new ne(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{u.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=r=>{u.log(`DC#${this.connectionId} dc onmessage:`,r.data)},this.dataChannel.onclose=()=>{u.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,r=!1){if(!this.open){this.emitError(nt.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.");return}return this._send(e,r)}async handleMessage(e){let r=e.payload;switch(e.type){case C.Answer:await this._negotiator.handleSDP(e.type,r.sdp);break;case C.Candidate:await this._negotiator.handleCandidate(r.candidate);break;default:u.warn("Unrecognized message type:",e.type,"from peer:",this.peer);break}}},V=class extends ae{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",r=>this._handleDataMessage(r))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>ae.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(r){return u.error(`DC#:${this.connectionId} Error when sending:`,r),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||this._buffer.length===0)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}},N=class extends V{close(e){super.close(e),this._chunkedData={}}constructor(e,r,n){super(e,r,n),this.chunker=new re,this.serialization=pe.Binary,this._chunkedData={}}_handleDataMessage({data:e}){let r=le(e),n=r.__peerData;if(n){if(n.type==="close"){this.close();return}this._handleChunk(r);return}this.emit("data",r)}_handleChunk(e){let r=e.__peerData,n=this._chunkedData[r]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[r]=n,n.total===n.count){delete this._chunkedData[r];let i=Nt(n.data);this._handleDataMessage({data:i})}}_send(e,r){let n=me(e);if(n instanceof Promise)return this._send_blob(n);if(!r&&n.byteLength>this.chunker.chunkedMTU){this._sendChunks(n);return}this._bufferedSend(n)}async _send_blob(e){let r=await e;if(r.byteLength>this.chunker.chunkedMTU){this._sendChunks(r);return}this._bufferedSend(r)}_sendChunks(e){let r=this.chunker.chunk(e);u.log(`DC#${this.connectionId} Try to send ${r.length} chunks...`);for(let n of r)this.send(n,!0)}},et=class extends V{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,r){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=pe.None}},tt=class extends V{_handleDataMessage({data:e}){let r=this.parse(this.decoder.decode(e)),n=r.__peerData;if(n&&n.type==="close"){this.close();return}this.emit("data",r)}_send(e,r){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=b.chunkedMTU){this.emitError(nt.MessageToBig,"Message too big for JSON channel");return}this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=pe.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}},ce=class t extends ie{static#e=this.DEFAULT_KEY="peerjs";get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[r,n]of this._connections)e[r]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}constructor(e,r){super(),this._serializers={raw:et,json:tt,binary:N,"binary-utf8":N,default:N},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map;let n;if(e&&e.constructor==Object?r=e:e&&(n=e.toString()),r={debug:0,host:b.CLOUD_HOST,port:b.CLOUD_PORT,path:"/",key:t.DEFAULT_KEY,token:b.randomToken(),config:b.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...r},this._options=r,this._serializers={...this._serializers,...this.options.serializers},this._options.host==="/"&&(this._options.host=window.location.hostname),this._options.path&&(this._options.path[0]!=="/"&&(this._options.path="/"+this._options.path),this._options.path[this._options.path.length-1]!=="/"&&(this._options.path+="/")),this._options.secure===void 0&&this._options.host!==b.CLOUD_HOST?this._options.secure=b.isSecure():this._options.host==b.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&u.setLogFunction(this._options.logFunction),u.logLevel=this._options.debug||0,this._api=new we(r),this._socket=this._createServerConnection(),!b.supports.audioVideo&&!b.supports.data){this._delayedAbort(g.BrowserIncompatible,"The current browser does not support WebRTC");return}if(n&&!b.validateId(n)){this._delayedAbort(g.InvalidID,`ID "${n}" is invalid`);return}n?this._initialize(n):this._api.retrieveId().then(i=>this._initialize(i)).catch(i=>this._abort(g.ServerError,i))}_createServerConnection(){let e=new qe(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(R.Message,r=>{this._handleMessage(r)}),e.on(R.Error,r=>{this._abort(g.SocketError,r)}),e.on(R.Disconnected,()=>{this.disconnected||(this.emitError(g.Network,"Lost connection to server."),this.disconnect())}),e.on(R.Close,()=>{this.disconnected||this._abort(g.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let r=e.type,n=e.payload,i=e.src;switch(r){case C.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case C.Error:this._abort(g.ServerError,n.msg);break;case C.IdTaken:this._abort(g.UnavailableID,`ID "${this.id}" is taken`);break;case C.InvalidKey:this._abort(g.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case C.Leave:u.log(`Received leave message from ${i}`),this._cleanupPeer(i),this._connections.delete(i);break;case C.Expire:this.emitError(g.PeerUnavailable,`Could not connect to peer ${i}`);break;case C.Offer:{let s=n.connectionId,o=this.getConnection(i,s);if(o&&(o.close(),u.warn(`Offer received for existing Connection ID:${s}`)),n.type===P.Media){let c=new oe(i,this,{connectionId:s,_payload:n,metadata:n.metadata});o=c,this._addConnection(i,o),this.emit("call",c)}else if(n.type===P.Data){let c=new this._serializers[n.serialization](i,this,{connectionId:s,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});o=c,this._addConnection(i,o),this.emit("connection",c)}else{u.warn(`Received malformed connection type:${n.type}`);return}let a=this._getMessages(s);for(let c of a)o.handleMessage(c);break}default:{if(!n){u.warn(`You received a malformed message from ${i} of type ${r}`);return}let s=n.connectionId,o=this.getConnection(i,s);o&&o.peerConnection?o.handleMessage(e):s?this._storeMessage(s,e):u.warn("You received an unrecognized message:",e);break}}}_storeMessage(e,r){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(r)}_getMessages(e){let r=this._lostMessages.get(e);return r?(this._lostMessages.delete(e),r):[]}connect(e,r={}){if(r={serialization:"default",...r},this.disconnected){u.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(g.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[r.serialization](e,this,r);return this._addConnection(e,n),n}call(e,r,n={}){if(this.disconnected){u.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(g.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!r){u.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");return}let i=new oe(e,this,{...n,_stream:r});return this._addConnection(e,i),i}_addConnection(e,r){u.log(`add connection ${r.type}:${r.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(r)}_removeConnection(e){let r=this._connections.get(e.peer);if(r){let n=r.indexOf(e);n!==-1&&r.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,r){let n=this._connections.get(e);if(!n)return null;for(let i of n)if(i.connectionId===r)return i;return null}_delayedAbort(e,r){setTimeout(()=>{this._abort(e,r)},0)}_abort(e,r){u.error("Aborting!"),this.emitError(e,r),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(u.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let r=this._connections.get(e);if(r)for(let n of r)n.close()}disconnect(){if(this.disconnected)return;let e=this.id;u.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)u.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else{if(this.destroyed)throw new Error("This peer cannot reconnect to the server. It has already been destroyed.");if(!this.disconnected&&!this.open)u.error("In a hurry? We're still trying to make the initial connection!");else throw new Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`)}}listAllPeers(e=r=>{}){this._api.listAllPeers().then(r=>e(r)).catch(r=>this._abort(g.ServerError,r))}}});var Ht=it(()=>{Mt();window.Peer=ce});Ht();})();
+// qrcode-generator 2.0.4, MIT licence: Copyright (c) 2009 Kazuhiko Arase (http://www.d-project.com/).
+// The word 'QR Code' is a registered trademark of DENSO WAVE INCORPORATED.
+// Bundled by esbuild (minified) for the room window's QR code (shell/js/250-room.js): window.qrcode.
+(()=>{var q=(d,w,a)=>()=>{if(a)throw a[0];try{return d&&(w=d(d=0)),w}catch(o){throw a=[o],o}};var z=(d,w)=>()=>{try{return w||d((w={exports:{}}).exports,w),w.exports}catch(a){throw w=0,a}};var v,k,j,N,O,H,K,Y,G,tt,et,nt,rt,J,ot,it,st,ft,X,at,Z=q(()=>{v=function(d,w){let s=d,l=j[w],e=null,t=0,u=null,x=[],y={},g=function(r,c){t=s*4+17,e=(function(n){let f=new Array(n);for(let i=0;i<n;i+=1){f[i]=new Array(n);for(let p=0;p<n;p+=1)f[i][p]=null}return f})(t),h(0,0),h(t-7,0),h(0,t-7),D(),P(),I(r,c),s>=7&&E(r),u==null&&(u=W(s,l,x)),m(u,c)},h=function(r,c){for(let n=-1;n<=7;n+=1)if(!(r+n<=-1||t<=r+n))for(let f=-1;f<=7;f+=1)c+f<=-1||t<=c+f||(0<=n&&n<=6&&(f==0||f==6)||0<=f&&f<=6&&(n==0||n==6)||2<=n&&n<=4&&2<=f&&f<=4?e[r+n][c+f]=!0:e[r+n][c+f]=!1)},_=function(){let r=0,c=0;for(let n=0;n<8;n+=1){g(!0,n);let f=O.getLostPoint(y);(n==0||r>f)&&(r=f,c=n)}return c},P=function(){for(let r=8;r<t-8;r+=1)e[r][6]==null&&(e[r][6]=r%2==0);for(let r=8;r<t-8;r+=1)e[6][r]==null&&(e[6][r]=r%2==0)},D=function(){let r=O.getPatternPosition(s);for(let c=0;c<r.length;c+=1)for(let n=0;n<r.length;n+=1){let f=r[c],i=r[n];if(e[f][i]==null)for(let p=-2;p<=2;p+=1)for(let A=-2;A<=2;A+=1)p==-2||p==2||A==-2||A==2||p==0&&A==0?e[f+p][i+A]=!0:e[f+p][i+A]=!1}},E=function(r){let c=O.getBCHTypeNumber(s);for(let n=0;n<18;n+=1){let f=!r&&(c>>n&1)==1;e[Math.floor(n/3)][n%3+t-8-3]=f}for(let n=0;n<18;n+=1){let f=!r&&(c>>n&1)==1;e[n%3+t-8-3][Math.floor(n/3)]=f}},I=function(r,c){let n=l<<3|c,f=O.getBCHTypeInfo(n);for(let i=0;i<15;i+=1){let p=!r&&(f>>i&1)==1;i<6?e[i][8]=p:i<8?e[i+1][8]=p:e[t-15+i][8]=p}for(let i=0;i<15;i+=1){let p=!r&&(f>>i&1)==1;i<8?e[8][t-i-1]=p:i<9?e[8][15-i-1+1]=p:e[8][15-i-1]=p}e[t-8][8]=!r},m=function(r,c){let n=-1,f=t-1,i=7,p=0,A=O.getMaskFunction(c);for(let B=t-1;B>0;B-=2)for(B==6&&(B-=1);;){for(let M=0;M<2;M+=1)if(e[f][B-M]==null){let T=!1;p<r.length&&(T=(r[p]>>>i&1)==1),A(f,B-M)&&(T=!T),e[f][B-M]=T,i-=1,i==-1&&(p+=1,i=7)}if(f+=n,f<0||t<=f){f-=n,n=-n;break}}},$=function(r,c){let n=0,f=0,i=0,p=new Array(c.length),A=new Array(c.length);for(let b=0;b<c.length;b+=1){let C=c[b].dataCount,L=c[b].totalCount-C;f=Math.max(f,C),i=Math.max(i,L),p[b]=new Array(C);for(let R=0;R<p[b].length;R+=1)p[b][R]=255&r.getBuffer()[R+n];n+=C;let Q=O.getErrorCorrectPolynomial(L),F=K(p[b],Q.getLength()-1).mod(Q);A[b]=new Array(Q.getLength()-1);for(let R=0;R<A[b].length;R+=1){let S=R+F.getLength()-A[b].length;A[b][R]=S>=0?F.getAt(S):0}}let B=0;for(let b=0;b<c.length;b+=1)B+=c[b].totalCount;let M=new Array(B),T=0;for(let b=0;b<f;b+=1)for(let C=0;C<c.length;C+=1)b<p[C].length&&(M[T]=p[C][b],T+=1);for(let b=0;b<i;b+=1)for(let C=0;C<c.length;C+=1)b<A[C].length&&(M[T]=A[C][b],T+=1);return M},W=function(r,c,n){let f=Y.getRSBlocks(r,c),i=G();for(let A=0;A<n.length;A+=1){let B=n[A];i.put(B.getMode(),4),i.put(B.getLength(),O.getLengthInBits(B.getMode(),r)),B.write(i)}let p=0;for(let A=0;A<f.length;A+=1)p+=f[A].dataCount;if(i.getLengthInBits()>p*8)throw"code length overflow. ("+i.getLengthInBits()+">"+p*8+")";for(i.getLengthInBits()+4<=p*8&&i.put(0,4);i.getLengthInBits()%8!=0;)i.putBit(!1);for(;!(i.getLengthInBits()>=p*8||(i.put(236,8),i.getLengthInBits()>=p*8));)i.put(17,8);return $(i,f)};y.addData=function(r,c){c=c||"Byte";let n=null;switch(c){case"Numeric":n=tt(r);break;case"Alphanumeric":n=et(r);break;case"Byte":n=nt(r);break;case"Kanji":n=rt(r);break;default:throw"mode:"+c}x.push(n),u=null},y.isDark=function(r,c){if(r<0||t<=r||c<0||t<=c)throw r+","+c;return e[r][c]},y.getModuleCount=function(){return t},y.make=function(){if(s<1){let r=1;for(;r<40;r++){let c=Y.getRSBlocks(r,l),n=G();for(let i=0;i<x.length;i++){let p=x[i];n.put(p.getMode(),4),n.put(p.getLength(),O.getLengthInBits(p.getMode(),r)),p.write(n)}let f=0;for(let i=0;i<c.length;i++)f+=c[i].dataCount;if(n.getLengthInBits()<=f*8)break}s=r}g(!1,_())},y.createTableTag=function(r,c){r=r||2,c=typeof c>"u"?r*4:c;let n="";n+='<table style="',n+=" border-width: 0px; border-style: none;",n+=" border-collapse: collapse;",n+=" padding: 0px; margin: "+c+"px;",n+='">',n+="<tbody>";for(let f=0;f<y.getModuleCount();f+=1){n+="<tr>";for(let i=0;i<y.getModuleCount();i+=1)n+='<td style="',n+=" border-width: 0px; border-style: none;",n+=" border-collapse: collapse;",n+=" padding: 0px; margin: 0px;",n+=" width: "+r+"px;",n+=" height: "+r+"px;",n+=" background-color: ",n+=y.isDark(f,i)?"#000000":"#ffffff",n+=";",n+='"/>';n+="</tr>"}return n+="</tbody>",n+="</table>",n},y.createSvgTag=function(r,c,n,f){let i={};typeof arguments[0]=="object"&&(i=arguments[0],r=i.cellSize,c=i.margin,n=i.alt,f=i.title),r=r||2,c=typeof c>"u"?r*4:c,n=typeof n=="string"?{text:n}:n||{},n.text=n.text||null,n.id=n.text?n.id||"qrcode-description":null,f=typeof f=="string"?{text:f}:f||{},f.text=f.text||null,f.id=f.text?f.id||"qrcode-title":null;let p=y.getModuleCount()*r+c*2,A,B,M,T,b="",C;for(C="l"+r+",0 0,"+r+" -"+r+",0 0,-"+r+"z ",b+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',b+=i.scalable?"":' width="'+p+'px" height="'+p+'px"',b+=' viewBox="0 0 '+p+" "+p+'" ',b+=' preserveAspectRatio="xMinYMin meet"',b+=f.text||n.text?' role="img" aria-labelledby="'+U([f.id,n.id].join(" ").trim())+'"':"",b+=">",b+=f.text?'<title id="'+U(f.id)+'">'+U(f.text)+"</title>":"",b+=n.text?'<description id="'+U(n.id)+'">'+U(n.text)+"</description>":"",b+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',b+='<path d="',M=0;M<y.getModuleCount();M+=1)for(T=M*r+c,A=0;A<y.getModuleCount();A+=1)y.isDark(M,A)&&(B=A*r+c,b+="M"+B+","+T+C);return b+='" stroke="transparent" fill="black"/>',b+="</svg>",b},y.createDataURL=function(r,c){r=r||2,c=typeof c>"u"?r*4:c;let n=y.getModuleCount()*r+c*2,f=c,i=n-c;return ft(n,n,function(p,A){if(f<=p&&p<i&&f<=A&&A<i){let B=Math.floor((p-f)/r),M=Math.floor((A-f)/r);return y.isDark(M,B)?0:1}else return 1})},y.createImgTag=function(r,c,n){r=r||2,c=typeof c>"u"?r*4:c;let f=y.getModuleCount()*r+c*2,i="";return i+="<img",i+=' src="',i+=y.createDataURL(r,c),i+='"',i+=' width="',i+=f,i+='"',i+=' height="',i+=f,i+='"',n&&(i+=' alt="',i+=U(n),i+='"'),i+="/>",i};let U=function(r){let c="";for(let n=0;n<r.length;n+=1){let f=r.charAt(n);switch(f){case"<":c+="&lt;";break;case">":c+="&gt;";break;case"&":c+="&amp;";break;case'"':c+="&quot;";break;default:c+=f;break}}return c},V=function(r){r=typeof r>"u"?2:r;let n=y.getModuleCount()*1+r*2,f=r,i=n-r,p,A,B,M,T,b={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},C={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},L="";for(p=0;p<n;p+=2){for(B=Math.floor((p-f)/1),M=Math.floor((p+1-f)/1),A=0;A<n;A+=1)T="\u2588",f<=A&&A<i&&f<=p&&p<i&&y.isDark(B,Math.floor((A-f)/1))&&(T=" "),f<=A&&A<i&&f<=p+1&&p+1<i&&y.isDark(M,Math.floor((A-f)/1))?T+=" ":T+="\u2588",L+=r<1&&p+1>=i?C[T]:b[T];L+=`
+`}return n%2&&r>0?L.substring(0,L.length-n-1)+Array(n+1).join("\u2580"):L.substring(0,L.length-1)};return y.createASCII=function(r,c){if(r=r||1,r<2)return V(c);r-=1,c=typeof c>"u"?r*2:c;let n=y.getModuleCount()*r+c*2,f=c,i=n-c,p,A,B,M,T=Array(r+1).join("\u2588\u2588"),b=Array(r+1).join("  "),C="",L="";for(p=0;p<n;p+=1){for(B=Math.floor((p-f)/r),L="",A=0;A<n;A+=1)M=1,f<=A&&A<i&&f<=p&&p<i&&y.isDark(B,Math.floor((A-f)/r))&&(M=0),L+=M?T:b;for(B=0;B<r;B+=1)C+=L+`
+`}return C.substring(0,C.length-1)},y.renderTo2dContext=function(r,c){c=c||2;let n=y.getModuleCount();for(let f=0;f<n;f++)for(let i=0;i<n;i++)r.fillStyle=y.isDark(f,i)?"black":"white",r.fillRect(i*c,f*c,c,c)},y};v.stringToBytes=function(d){let w=[];for(let a=0;a<d.length;a+=1){let o=d.charCodeAt(a);w.push(o&255)}return w};v.createStringToBytes=function(d,w){let a=(function(){let s=it(d),l=function(){let u=s.read();if(u==-1)throw"eof";return u},e=0,t={};for(;;){let u=s.read();if(u==-1)break;let x=l(),y=l(),g=l(),h=String.fromCharCode(u<<8|x),_=y<<8|g;t[h]=_,e+=1}if(e!=w)throw e+" != "+w;return t})(),o=63;return function(s){let l=[];for(let e=0;e<s.length;e+=1){let t=s.charCodeAt(e);if(t<128)l.push(t);else{let u=a[s.charAt(e)];typeof u=="number"?(u&255)==u?l.push(u):(l.push(u>>>8),l.push(u&255)):l.push(o)}}return l}};k={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},j={L:1,M:0,Q:3,H:2},N={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},O=(function(){let d=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],w=1335,a=7973,o=21522,s={},l=function(e){let t=0;for(;e!=0;)t+=1,e>>>=1;return t};return s.getBCHTypeInfo=function(e){let t=e<<10;for(;l(t)-l(w)>=0;)t^=w<<l(t)-l(w);return(e<<10|t)^o},s.getBCHTypeNumber=function(e){let t=e<<12;for(;l(t)-l(a)>=0;)t^=a<<l(t)-l(a);return e<<12|t},s.getPatternPosition=function(e){return d[e-1]},s.getMaskFunction=function(e){switch(e){case N.PATTERN000:return function(t,u){return(t+u)%2==0};case N.PATTERN001:return function(t,u){return t%2==0};case N.PATTERN010:return function(t,u){return u%3==0};case N.PATTERN011:return function(t,u){return(t+u)%3==0};case N.PATTERN100:return function(t,u){return(Math.floor(t/2)+Math.floor(u/3))%2==0};case N.PATTERN101:return function(t,u){return t*u%2+t*u%3==0};case N.PATTERN110:return function(t,u){return(t*u%2+t*u%3)%2==0};case N.PATTERN111:return function(t,u){return(t*u%3+(t+u)%2)%2==0};default:throw"bad maskPattern:"+e}},s.getErrorCorrectPolynomial=function(e){let t=K([1],0);for(let u=0;u<e;u+=1)t=t.multiply(K([1,H.gexp(u)],0));return t},s.getLengthInBits=function(e,t){if(1<=t&&t<10)switch(e){case k.MODE_NUMBER:return 10;case k.MODE_ALPHA_NUM:return 9;case k.MODE_8BIT_BYTE:return 8;case k.MODE_KANJI:return 8;default:throw"mode:"+e}else if(t<27)switch(e){case k.MODE_NUMBER:return 12;case k.MODE_ALPHA_NUM:return 11;case k.MODE_8BIT_BYTE:return 16;case k.MODE_KANJI:return 10;default:throw"mode:"+e}else if(t<41)switch(e){case k.MODE_NUMBER:return 14;case k.MODE_ALPHA_NUM:return 13;case k.MODE_8BIT_BYTE:return 16;case k.MODE_KANJI:return 12;default:throw"mode:"+e}else throw"type:"+t},s.getLostPoint=function(e){let t=e.getModuleCount(),u=0;for(let g=0;g<t;g+=1)for(let h=0;h<t;h+=1){let _=0,P=e.isDark(g,h);for(let D=-1;D<=1;D+=1)if(!(g+D<0||t<=g+D))for(let E=-1;E<=1;E+=1)h+E<0||t<=h+E||D==0&&E==0||P==e.isDark(g+D,h+E)&&(_+=1);_>5&&(u+=3+_-5)}for(let g=0;g<t-1;g+=1)for(let h=0;h<t-1;h+=1){let _=0;e.isDark(g,h)&&(_+=1),e.isDark(g+1,h)&&(_+=1),e.isDark(g,h+1)&&(_+=1),e.isDark(g+1,h+1)&&(_+=1),(_==0||_==4)&&(u+=3)}for(let g=0;g<t;g+=1)for(let h=0;h<t-6;h+=1)e.isDark(g,h)&&!e.isDark(g,h+1)&&e.isDark(g,h+2)&&e.isDark(g,h+3)&&e.isDark(g,h+4)&&!e.isDark(g,h+5)&&e.isDark(g,h+6)&&(u+=40);for(let g=0;g<t;g+=1)for(let h=0;h<t-6;h+=1)e.isDark(h,g)&&!e.isDark(h+1,g)&&e.isDark(h+2,g)&&e.isDark(h+3,g)&&e.isDark(h+4,g)&&!e.isDark(h+5,g)&&e.isDark(h+6,g)&&(u+=40);let x=0;for(let g=0;g<t;g+=1)for(let h=0;h<t;h+=1)e.isDark(h,g)&&(x+=1);let y=Math.abs(100*x/t/t-50)/5;return u+=y*10,u},s})(),H=(function(){let d=new Array(256),w=new Array(256);for(let o=0;o<8;o+=1)d[o]=1<<o;for(let o=8;o<256;o+=1)d[o]=d[o-4]^d[o-5]^d[o-6]^d[o-8];for(let o=0;o<255;o+=1)w[d[o]]=o;let a={};return a.glog=function(o){if(o<1)throw"glog("+o+")";return w[o]},a.gexp=function(o){for(;o<0;)o+=255;for(;o>=256;)o-=255;return d[o]},a})(),K=function(d,w){if(typeof d.length>"u")throw d.length+"/"+w;let a=(function(){let s=0;for(;s<d.length&&d[s]==0;)s+=1;let l=new Array(d.length-s+w);for(let e=0;e<d.length-s;e+=1)l[e]=d[e+s];return l})(),o={};return o.getAt=function(s){return a[s]},o.getLength=function(){return a.length},o.multiply=function(s){let l=new Array(o.getLength()+s.getLength()-1);for(let e=0;e<o.getLength();e+=1)for(let t=0;t<s.getLength();t+=1)l[e+t]^=H.gexp(H.glog(o.getAt(e))+H.glog(s.getAt(t)));return K(l,0)},o.mod=function(s){if(o.getLength()-s.getLength()<0)return o;let l=H.glog(o.getAt(0))-H.glog(s.getAt(0)),e=new Array(o.getLength());for(let t=0;t<o.getLength();t+=1)e[t]=o.getAt(t);for(let t=0;t<s.getLength();t+=1)e[t]^=H.gexp(H.glog(s.getAt(t))+l);return K(e,0).mod(s)},o},Y=(function(){let d=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],w=function(s,l){let e={};return e.totalCount=s,e.dataCount=l,e},a={},o=function(s,l){switch(l){case j.L:return d[(s-1)*4+0];case j.M:return d[(s-1)*4+1];case j.Q:return d[(s-1)*4+2];case j.H:return d[(s-1)*4+3];default:return}};return a.getRSBlocks=function(s,l){let e=o(s,l);if(typeof e>"u")throw"bad rs block @ typeNumber:"+s+"/errorCorrectionLevel:"+l;let t=e.length/3,u=[];for(let x=0;x<t;x+=1){let y=e[x*3+0],g=e[x*3+1],h=e[x*3+2];for(let _=0;_<y;_+=1)u.push(w(g,h))}return u},a})(),G=function(){let d=[],w=0,a={};return a.getBuffer=function(){return d},a.getAt=function(o){let s=Math.floor(o/8);return(d[s]>>>7-o%8&1)==1},a.put=function(o,s){for(let l=0;l<s;l+=1)a.putBit((o>>>s-l-1&1)==1)},a.getLengthInBits=function(){return w},a.putBit=function(o){let s=Math.floor(w/8);d.length<=s&&d.push(0),o&&(d[s]|=128>>>w%8),w+=1},a},tt=function(d){let w=k.MODE_NUMBER,a=d,o={};o.getMode=function(){return w},o.getLength=function(e){return a.length},o.write=function(e){let t=a,u=0;for(;u+2<t.length;)e.put(s(t.substring(u,u+3)),10),u+=3;u<t.length&&(t.length-u==1?e.put(s(t.substring(u,u+1)),4):t.length-u==2&&e.put(s(t.substring(u,u+2)),7))};let s=function(e){let t=0;for(let u=0;u<e.length;u+=1)t=t*10+l(e.charAt(u));return t},l=function(e){if("0"<=e&&e<="9")return e.charCodeAt(0)-48;throw"illegal char :"+e};return o},et=function(d){let w=k.MODE_ALPHA_NUM,a=d,o={};o.getMode=function(){return w},o.getLength=function(l){return a.length},o.write=function(l){let e=a,t=0;for(;t+1<e.length;)l.put(s(e.charAt(t))*45+s(e.charAt(t+1)),11),t+=2;t<e.length&&l.put(s(e.charAt(t)),6)};let s=function(l){if("0"<=l&&l<="9")return l.charCodeAt(0)-48;if("A"<=l&&l<="Z")return l.charCodeAt(0)-65+10;switch(l){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+l}};return o},nt=function(d){let w=k.MODE_8BIT_BYTE,a=d,o=v.stringToBytes(d),s={};return s.getMode=function(){return w},s.getLength=function(l){return o.length},s.write=function(l){for(let e=0;e<o.length;e+=1)l.put(o[e],8)},s},rt=function(d){let w=k.MODE_KANJI,a=d,o=v.stringToBytes;(function(e,t){let u=o(e);if(u.length!=2||(u[0]<<8|u[1])!=t)throw"sjis not supported."})("\u53CB",38726);let s=o(d),l={};return l.getMode=function(){return w},l.getLength=function(e){return~~(s.length/2)},l.write=function(e){let t=s,u=0;for(;u+1<t.length;){let x=(255&t[u])<<8|255&t[u+1];if(33088<=x&&x<=40956)x-=33088;else if(57408<=x&&x<=60351)x-=49472;else throw"illegal char at "+(u+1)+"/"+x;x=(x>>>8&255)*192+(x&255),e.put(x,13),u+=2}if(u<t.length)throw"illegal char at "+(u+1)},l},J=function(){let d=[],w={};return w.writeByte=function(a){d.push(a&255)},w.writeShort=function(a){w.writeByte(a),w.writeByte(a>>>8)},w.writeBytes=function(a,o,s){o=o||0,s=s||a.length;for(let l=0;l<s;l+=1)w.writeByte(a[l+o])},w.writeString=function(a){for(let o=0;o<a.length;o+=1)w.writeByte(a.charCodeAt(o))},w.toByteArray=function(){return d},w.toString=function(){let a="";a+="[";for(let o=0;o<d.length;o+=1)o>0&&(a+=","),a+=d[o];return a+="]",a},w},ot=function(){let d=0,w=0,a=0,o="",s={},l=function(t){o+=String.fromCharCode(e(t&63))},e=function(t){if(t<0)throw"n:"+t;if(t<26)return 65+t;if(t<52)return 97+(t-26);if(t<62)return 48+(t-52);if(t==62)return 43;if(t==63)return 47;throw"n:"+t};return s.writeByte=function(t){for(d=d<<8|t&255,w+=8,a+=1;w>=6;)l(d>>>w-6),w-=6},s.flush=function(){if(w>0&&(l(d<<6-w),d=0,w=0),a%3!=0){let t=3-a%3;for(let u=0;u<t;u+=1)o+="="}},s.toString=function(){return o},s},it=function(d){let w=d,a=0,o=0,s=0,l={};l.read=function(){for(;s<8;){if(a>=w.length){if(s==0)return-1;throw"unexpected end of file./"+s}let u=w.charAt(a);if(a+=1,u=="=")return s=0,-1;if(u.match(/^\s$/))continue;o=o<<6|e(u.charCodeAt(0)),s+=6}let t=o>>>s-8&255;return s-=8,t};let e=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(t==43)return 62;if(t==47)return 63;throw"c:"+t};return l},st=function(d,w){let a=d,o=w,s=new Array(d*w),l={};l.setPixel=function(x,y,g){s[y*a+x]=g},l.write=function(x){x.writeString("GIF87a"),x.writeShort(a),x.writeShort(o),x.writeByte(128),x.writeByte(0),x.writeByte(0),x.writeByte(0),x.writeByte(0),x.writeByte(0),x.writeByte(255),x.writeByte(255),x.writeByte(255),x.writeString(","),x.writeShort(0),x.writeShort(0),x.writeShort(a),x.writeShort(o),x.writeByte(0);let y=2,g=t(y);x.writeByte(y);let h=0;for(;g.length-h>255;)x.writeByte(255),x.writeBytes(g,h,255),h+=255;x.writeByte(g.length-h),x.writeBytes(g,h,g.length-h),x.writeByte(0),x.writeString(";")};let e=function(x){let y=x,g=0,h=0,_={};return _.write=function(P,D){if(P>>>D)throw"length over";for(;g+D>=8;)y.writeByte(255&(P<<g|h)),D-=8-g,P>>>=8-g,h=0,g=0;h=P<<g|h,g=g+D},_.flush=function(){g>0&&y.writeByte(h)},_},t=function(x){let y=1<<x,g=(1<<x)+1,h=x+1,_=u();for(let m=0;m<y;m+=1)_.add(String.fromCharCode(m));_.add(String.fromCharCode(y)),_.add(String.fromCharCode(g));let P=J(),D=e(P);D.write(y,h);let E=0,I=String.fromCharCode(s[E]);for(E+=1;E<s.length;){let m=String.fromCharCode(s[E]);E+=1,_.contains(I+m)?I=I+m:(D.write(_.indexOf(I),h),_.size()<4095&&(_.size()==1<<h&&(h+=1),_.add(I+m)),I=m)}return D.write(_.indexOf(I),h),D.write(g,h),D.flush(),P.toByteArray()},u=function(){let x={},y=0,g={};return g.add=function(h){if(g.contains(h))throw"dup key:"+h;x[h]=y,y+=1},g.size=function(){return y},g.indexOf=function(h){return x[h]},g.contains=function(h){return typeof x[h]<"u"},g};return l},ft=function(d,w,a){let o=st(d,w);for(let t=0;t<w;t+=1)for(let u=0;u<d;u+=1)o.setPixel(u,t,a(u,t));let s=J();o.write(s);let l=ot(),e=s.toByteArray();for(let t=0;t<e.length;t+=1)l.writeByte(e[t]);return l.flush(),"data:image/gif;base64,"+l},X=v,at=v.stringToBytes});var ct=z(()=>{Z();window.qrcode=X});ct();})();
+</script>
+<script>
 // The shell: one page holding both parts, Character Forge ("sheet") and the Initiative Tracker ("tracker"), one
 // shown at a time. Each part sits in two wrappers that stand in for the <html> and <body> it had as an app of its own
 // (see page.html and app/lib/scope-css.mjs): the part sets its theme colours on its <html> stand-in and adds its
@@ -4465,12 +4566,16 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-11-25.fe3065d";
+DC.VERSION = "2026-11-29.387c5cd";
 DC.PUBLIC = "true" === "true";
+// when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
+DC.COMMIT_TIME = Number("1795948197") || 0;
+// where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
+DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
 const brandEl = document.querySelector(".dc-brand");
 if(brandEl){ brandEl.innerHTML = DC.APP_NAME_HTML; brandEl.title = DC.APP_NAME + " — version " + DC.VERSION + (DC.PUBLIC ? " (online copy)" : ""); }
-// Icons for the whole app (docs/CORE-ICONS-PLAN.md): one set of 68 outline icons on a 24-unit grid (Lucide style,
+// Icons for the whole app (docs/CORE-ICONS-PLAN.md): one set of 69 outline icons on a 24-unit grid (Lucide style,
 // line weight 2, drawn in the text colour), one way of drawing them, and one swap of the emoji and symbols the parts
 // write in their text ("📁 Connect Folder", "✕", "▾") for the matching icon, anywhere on the page.
 //   DC.icon(name, extraClass) -> an <svg> element;  DC.iconHtml(name, extraClass) -> the same as text (for HTML strings)
@@ -4544,6 +4649,7 @@ DC.icons = {
   d20: '<path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 7.5 16.6 15H7.4z"/><path d="M12 2.5v5M20.5 7.3l-3.9 7.7M3.5 7.3l3.9 7.7M7.4 15 12 21.5l4.6-6.5"/>',
   wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 DC.iconHtml = (name, extraClass) => {
   const p = DC.icons[name];
@@ -4718,14 +4824,94 @@ DC.layout = (() => {
   }
   return { APP, SUBS, path, dir, kind, setUp, compendiumSub, dirAt };
 })();
+// The device the app runs on, and the room in the page's address (docs/MERGE-PLAN.md, multiplayer step M4).
+//   DC.device.mobile      a phone, tablet or iPad: Chrome says it is mobile, the browser is Android or iPadOS/iOS, or
+//                         there is no folder picker at all. Only these may keep their data in Chrome's private storage;
+//                         a computer with a folder picker must connect a folder.
+//   DC.device.canKeep     private storage can be used here ("Keep it on this device")
+//   DC.device.kind        "phone", "tablet" or "computer", as the DM's room window names a player's device
+//   DC.device.memFolder() an empty folder held in memory, for a guest: nothing is kept on the device
+//   DC.link               the room in the page's address (#room=ABCDEF&key=...): { room, key } or null.
+//                         The part after # never reaches the web server.
+DC.device = (() => {
+  const ua = navigator.userAgent || "";
+  const picker = "showDirectoryPicker" in window;
+  const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;   // an iPad asking for the desktop site
+  const mobile = !!(navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPad|iPhone|iPod/i.test(ua) || touchMac || !picker;
+  const canKeep = mobile && !!(navigator.storage && navigator.storage.getDirectory);
+  const phone = /iPhone|iPod/i.test(ua) || (/Android/i.test(ua) && /Mobile/i.test(ua)) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
+  const kind = !mobile || !(/Android|iPad|iPhone|iPod/i.test(ua) || touchMac) ? "computer" : phone ? "phone" : "tablet";
+
+  // an in-memory folder with the parts of the browser's folder handles the app uses
+  const notFound = n => new DOMException(`A requested file or directory could not be found: ${n}`, "NotFoundError");
+  const mismatch = n => new DOMException(`The path supplied exists, but was not an entry of requested type: ${n}`, "TypeMismatchError");
+  class MemFile {
+    constructor(name){ this.name = name; this.kind = "file"; this.blob = new Blob([]); this.mtime = Date.now(); }
+    async getFile(){ return new File([this.blob], this.name, { type: this.blob.type, lastModified: this.mtime }); }
+    async createWritable(){
+      const parts = [], self = this;
+      return {
+        async write(d){ parts.push(d && typeof d === "object" && "data" in d && !(d instanceof Blob) ? d.data : d); },
+        async close(){ self.blob = new Blob(parts); self.mtime = Date.now(); },
+        async truncate(){}, async seek(){}, async abort(){},
+      };
+    }
+    async isSameEntry(o){ return o === this; }
+    async queryPermission(){ return "granted"; }
+    async requestPermission(){ return "granted"; }
+  }
+  class MemDir {
+    constructor(name){ this.name = name; this.kind = "directory"; this.children = new Map(); }
+    child(name, Kind, create){
+      let e = this.children.get(name);
+      if(e){ if(!(e instanceof Kind)) throw mismatch(name); return e; }
+      if(!create) throw notFound(name);
+      e = new Kind(name); this.children.set(name, e); return e;
+    }
+    async getFileHandle(name, o = {}){ return this.child(name, MemFile, !!o.create); }
+    async getDirectoryHandle(name, o = {}){ return this.child(name, MemDir, !!o.create); }
+    async removeEntry(name){ if(!this.children.delete(name)) throw notFound(name); }
+    async *entries(){ for(const [k, v] of [...this.children]) yield [k, v]; }
+    async *values(){ for(const v of [...this.children.values()]) yield v; }
+    async *keys(){ for(const k of [...this.children.keys()]) yield k; }
+    [Symbol.asyncIterator](){ return this.entries(); }
+    async isSameEntry(o){ return o === this; }
+    async queryPermission(){ return "granted"; }
+    async requestPermission(){ return "granted"; }
+  }
+  return { mobile, canKeep, kind, memFolder: () => new MemDir("Guest") };
+})();
+
+DC.link = (() => {
+  const read = () => {
+    const p = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const room = (p.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "");
+    return room ? { room, key: p.get("key") || "" } : null;
+  };
+  let link = read();
+  addEventListener("hashchange", () => { link = read(); });
+  return {
+    get room(){ return link && link.room; },
+    get key(){ return link && link.key; },
+    // puts the room (and the player's key, once let in) into the address, without reloading
+    set(room, key){
+      const h = room ? "#room=" + room + (key ? "&key=" + encodeURIComponent(key) : "") : "";
+      history.replaceState(null, "", location.pathname + location.search + h);
+      link = read();
+    },
+  };
+})();
 // One folder connection for the whole app (docs/CORE-FOLDER-PLAN.md, docs/IMPORT-PLAN.md): the app's own
 // folder, laid out as 018-layout.js says. Each part is handed its folder as it expects it, laid over that one.
 // Choosing a folder: one the app set up opens; an empty one is set up (start fresh, or import from the old apps);
 // an old app's folder, or any other folder with things in it, is refused with the reason.
 // While no folder is connected the full-screen panel (070-panel.js) covers the app.
+// Phones, tablets and iPads (019-device.js) may instead keep the data in Chrome's private storage, laid out the same
+// way and saved by the same code; and a guest joining a room keeps nothing (an in-memory folder). Multiplayer step M4.
 DC.folder = (() => {
   const can = "showDirectoryPicker" in window;
   let root = null;      // the connected folder
+  let where = "folder"; // what root is: "folder" (a real folder), "device" (Chrome's private storage) or "guest" (memory)
   let pending = null;   // a folder from last time that needs the browser's permission again (or has gone missing)
   let missing = false;  // pending, and it could not be found (moved, renamed, deleted)
   let ready = false;    // the folder from last time has been looked for
@@ -4747,7 +4933,10 @@ DC.folder = (() => {
   });
   const db = () => openDb("dragonforge");
   const store = async (mode, fn) => storeOf(await db(), mode, fn);
+  // h: a folder handle, the word "device" (private storage), or null to forget
   const remember = h => store("readwrite", s => h ? s.put(h, "folder") : s.delete("folder")).catch(e => console.warn("folder not remembered", e));
+  // the app's folder inside Chrome's private storage (it belongs to this web address only)
+  const deviceDir = async () => (await navigator.storage.getDirectory()).getDirectoryHandle("DragonForge", { create: true });
   // one-time move from the database the app used under its old name, so an already-connected folder needs no reconnect
   const OLD_DB = "dnd-companion";
   const migrateOldDb = async () => {
@@ -4770,11 +4959,19 @@ DC.folder = (() => {
     await DC.backups.make({ settle: false });
   }
   async function restore(){
-    if(!can) return;
+    if(!can && !DC.device.canKeep) return;
     try{
-      await migrateOldDb();
+      if(can) await migrateOldDb();
       const h = await store("readonly", s => s.get("folder"));
       if(!h) return;
+      if(h === "device"){
+        if(!DC.device.canKeep) return;
+        const d = await deviceDir();
+        if(await DC.layout.kind(d) === "app"){ root = d; where = "device"; await open(); }
+        else { await remember(null); note = "The data kept on this device is gone (Chrome's site data was cleared). Start again below."; }
+        return;
+      }
+      if(!can) return;
       const perm = await h.queryPermission({ mode: "readwrite" });
       if(perm === "granted" && await alive(h)){ if(await DC.layout.kind(h) === "app"){ root = h; await open(); } else await remember(null); }
       else { pending = h; missing = perm === "granted"; }
@@ -4792,7 +4989,7 @@ DC.folder = (() => {
   };
 
   // use h as the app's folder: one it set up opens; an empty one waits to be set up; anything else is refused
-  async function connect(h){
+  async function connect(h, w = "folder"){
     const kind = await DC.layout.kind(h);
     if(kind === "old"){ note = `"${h.name}" is one of the old apps' data folders (or holds them). ${DC.APP_NAME} keeps everything in a folder of its own and never writes into the old ones: choose an empty folder, then "Import from the old apps".`; changed(); return { error: note }; }
     if(kind === "other"){ note = `"${h.name}" already has other things in it. Choose an empty folder for ${DC.APP_NAME}, or the folder it already uses.`; changed(); return { error: note }; }
@@ -4807,8 +5004,8 @@ DC.folder = (() => {
       });
       if(!keep) DC.files.drop();
     }
-    root = h; pending = null; missing = false; note = "";
-    await remember(h);
+    root = h; where = w; pending = null; missing = false; note = "";
+    if(w !== "guest") await remember(w === "device" ? "device" : h);   // a guest leaves the remembered folder alone
     await open(keep);
     if(keep) DC.files.resume();
     changed();
@@ -4821,13 +5018,14 @@ DC.folder = (() => {
   return {
     can,
     get root(){ return root; },
-    get name(){ return root ? root.name : pending ? pending.name : ""; },
+    get where(){ return where; },
+    get name(){ return root ? (where === "device" ? "this device" : where === "guest" ? "nothing kept (guest)" : root.name) : pending ? pending.name : ""; },
     get ready(){ return ready; },
     get note(){ return note; },
     get setup(){ return setup; },
     // "connected", "setup" (an empty folder to set up), "pending" (needs permission again), "missing" (moved or
     // deleted), "none" or "unsupported"
-    get status(){ return !can ? "unsupported" : root ? "connected" : setup ? "setup" : pending ? (missing ? "missing" : "pending") : "none"; },
+    get status(){ return root ? "connected" : !can && !DC.device.canKeep ? "unsupported" : setup ? "setup" : pending ? (missing ? "missing" : "pending") : "none"; },
     alive: () => root ? alive(root) : Promise.resolve(false),
     // fn() runs whenever the folder or its status changes
     watch(fn){ watchers.push(fn); },
@@ -4859,6 +5057,27 @@ DC.folder = (() => {
       if(root){ note = ""; DC.files.retry(); changed(); return { ok: true }; }   // only the permission was lost
       return connect(h);
     },
+    // phones and tablets: keep everything in Chrome's private storage (set up fresh the first time)
+    async keepOnDevice(){
+      if(!DC.device.canKeep) return { error: "This device can't keep the data in the browser." };
+      let d;
+      try{ d = await deviceDir(); }
+      catch(e){ note = "Chrome couldn't open its storage on this device: " + e.message; changed(); return { error: note }; }
+      // ask Chrome not to clear it when space runs low (clearing the site's data by hand still wipes it)
+      try{ if(navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+      const kind = await DC.layout.kind(d);
+      if(kind === "empty") await DC.layout.setUp(d);
+      else if(kind !== "app"){ note = "Chrome's storage on this device holds something else. Clear this site's data in Chrome's settings, then try again."; changed(); return { error: note }; }
+      setup = null;
+      return connect(d, "device");
+    },
+    // a guest in a room: an empty folder in memory, gone when the page closes
+    async guest(){
+      const d = DC.device.memFolder();
+      await DC.layout.setUp(d);
+      setup = null;
+      return connect(d, "guest");
+    },
     // the empty folder: start with nothing in it, or bring in the old apps' data first
     async startFresh(){
       const h = setup; if(!h) return;
@@ -4882,8 +5101,9 @@ DC.folder = (() => {
     // a part's folder could not be read: try handing it out again
     async retry(){ note = ""; changed(); await open(false); await tell(false); },
     async disconnect(){
-      root = null; pending = null; missing = false; note = ""; setup = null;
-      await remember(null);
+      const was = where;
+      root = null; where = "folder"; pending = null; missing = false; note = ""; setup = null;
+      if(was !== "guest") await remember(null);
       changed();
       await tell(false);
     },
@@ -5177,6 +5397,8 @@ DC.files = (() => {
 //   sheet      Character Forge: active character, open tab, view / edit mode, action filter, house rules
 //   tracker    the tracker: highlight colour, picture viewer size, "don't ask about the compendium"
 //   shortcuts  the tracker's keys
+//   multiplayer  the room (250-room.js): the DM's room code, whether it is open, the players let in; a player's room
+//              and key ("joined")
 // "appId": "dragonforge" marks a folder the app set up (018-layout.js). The old apps' settings files are read into
 // it by the import (170-import.js).
 //   DC.settings.get(part)        that part's settings (an object, or null when there are none yet)
@@ -5333,6 +5555,27 @@ DC.panel = (() => {
       pending: { title: "Reconnect your data folder", message: `The browser asks once per visit before the app may use "${name}" again.`, buttons: [{ label: "Reconnect", primary: true, run: () => F().reconnect() }, choose] },
       missing: { title: "Data folder not found", message: `"${name}" was moved, renamed or deleted. Choose where it is now.`, buttons: [{ label: "Choose folder", primary: true, run: () => F().choose() }, { label: "Try again", run: () => F().reconnect() }] },
     }[st];
+    // phones and tablets may keep the data in Chrome's own storage; a room link also offers joining as a guest
+    // (multiplayer step M4)
+    const D = DC.device, room = DC.link.room;
+    const keep = { label: "Keep it on this device", run: () => F().keepOnDevice() };
+    const guest = { label: "Join as a guest (nothing kept)", run: () => F().guest() };
+    if(st === "none" && D.canKeep){
+      v.title = "Where should " + DC.APP_NAME + " keep your data?";
+      v.message = F().can
+        ? `Your characters, homebrew and compendium can go in a folder you choose, or Chrome can keep them on this ${D.kind === "computer" ? "device" : D.kind}. What Chrome keeps can't be seen in the file manager, and clearing Chrome's data for this site wipes it.`
+        : `Chrome keeps your characters, homebrew and compendium on this ${D.kind === "computer" ? "device" : D.kind}. They can't be seen in the file manager, and clearing Chrome's data for this site wipes them.`;
+      v.buttons = F().can ? [...v.buttons, keep] : [{ ...keep, primary: true }];
+    }
+    // the plain address: a player can type the DM's room code instead of opening the room's link
+    if(!room && (st === "none" || st === "unsupported") && DC.net && DC.net.available && DC.room)
+      v.buttons = [...v.buttons, { label: "Join a room with a code", run: async () => { const code = await DC.room.askCode(); if(code) DC.link.set(code); } }];
+    if(room && (st === "none" || st === "unsupported")){
+      v.title = "Joining room " + room;
+      if(st === "none" && !D.canKeep) v.message = `Your characters, homebrew and compendium are kept as normal files in a folder on this computer. Choose the folder ${DC.APP_NAME} already uses, or an empty folder to set up.`;
+      v.buttons = [...v.buttons, guest];
+      v.note = "A guest keeps nothing on this device: for playing a creature for one evening.";
+    }
     if(note && st !== "unsupported") v.warning = note;
     return v;
   }
@@ -5371,6 +5614,8 @@ DC.panel = (() => {
 
   function render(){
     const v = view();
+    // while the panel is up the page drops the sheet's minimum width, so on a phone the panel fits the screen
+    document.documentElement.classList.toggle("dc-panel-up", !!v);
     if(!v){ el.hidden = true; el.innerHTML = ""; return; }
     const lists = (v.lists || []).filter(l => l.items && l.items.length).map(l => `<div class="dc-panel-files"><b>${esc(l.title)}</b><ul>${l.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
     const files = v.files && v.files.length ? `<div class="dc-panel-files"><b>Not saved yet:</b><ul>${v.files.slice(0, 8).map(f => `<li>${esc(f)}</li>`).join("")}${v.files.length > 8 ? `<li>… and ${v.files.length - 8} more</li>` : ""}</ul></div>` : "";
@@ -5414,8 +5659,8 @@ DC.panel = (() => {
   document.body.appendChild(menu);   // above the parts' own bars (the top bar is below them in the page's layers)
   const closeMenu = () => { menu.hidden = true; folderBtn.setAttribute("aria-expanded", "false"); };
   function openMenu(){
-    menu.innerHTML = `<div class="dc-menu-label">Data folder</div><div class="dc-menu-name">${esc(F().name)}</div>
-      <button type="button" role="menuitem" data-act="change">Change folder</button>
+    menu.innerHTML = `<div class="dc-menu-label">${F().where === "folder" ? "Data folder" : "Data kept"}</div><div class="dc-menu-name">${esc(F().name)}</div>
+      ${F().can ? `<button type="button" role="menuitem" data-act="change">${F().where === "folder" ? "Change folder" : "Use a folder instead"}</button>` : ""}
       <button type="button" role="menuitem" data-act="disconnect" class="danger">Disconnect</button>`;
     menu.hidden = false; folderBtn.setAttribute("aria-expanded", "true");
     menu.querySelector("button").focus();
@@ -7543,6 +7788,9 @@ DC.cf = (() => {
     // casting from a sheet (EFFECTS-PLAN E4): the encounter's creatures (null when none is running), a spell's effect on
     // some of them, a cure on one
     encounter(){ return roster && roster.encounter ? roster.encounter() : null; },
+    // the room (multiplayer step M4): every roster entry, and the entries whose turn it is; null / [] until the roster is read
+    entries(){ return roster && roster.entries ? roster.entries() : null; },
+    turnEntries(){ return roster && roster.turnEntries ? roster.turnEntries() : []; },
     placeEffect(ids, effect, casterId, spell){ return roster && roster.placeEffect ? roster.placeEffect(ids, effect, casterId, spell) : 0; },
     cure(id, cureKey){ return roster && roster.cure ? roster.cure(id, cureKey) : null; },
     // the roster was saved: the sheet reads its creatures again (a burst of saves is one notice)
@@ -8512,6 +8760,564 @@ DC.creatureIcon = (() => {
       const label = k[0].toUpperCase() + k.slice(1);
       return `<svg class="dc-type-icon${extraClass ? " " + extraClass : ""}" viewBox="0 0 512 512" role="img" aria-label="${label}"><title>${label} (icon “${icon}” by ${author}, game-icons.net, CC BY 3.0)</title><path fill="currentColor" d="${d}"/></svg>`;
     },
+  };
+})();
+// The connection between devices (docs/MERGE-PLAN.md, multiplayer step M4): the one place that knows the WebRTC
+// library, so it can be swapped. PeerJS (shell/vendor/010-peerjs.js) was picked over Trystero on 2026-11-29: it
+// connected in about half a second against 1.5-3.6, adds 89 KB against 227, dials the DM directly (the DM's address
+// is the room code), and brings free relays (TURN) for a player on mobile data. The first handshake goes through
+// PeerJS's free public server, so it needs the internet; after that the devices talk to each other directly.
+//
+//   DC.net.host(room, { opened(), connection(conn), trouble(kind) }) -> { close() }
+//     The DM listens under the room's address. It keeps trying by itself when the internet or the address is lost.
+//     kind: "taken" (the address is in use, e.g. the same room open in another window) or "network".
+//   DC.net.join(room, { opened(conn), failed(kind) }) -> { close() }
+//     One try at reaching the DM. kind: "absent" (the DM isn't hosting), "network" or "timeout".
+//   conn: { send(msg), onMessage(fn), onClose(fn), close(), open }   messages are plain objects (sent as JSON)
+DC.net = (() => {
+  const PREFIX = "dragonforge-room-";
+  const RETRY = 5000, JOIN_TIMEOUT = 15000;
+  const available = typeof window.Peer === "function";
+
+  function wrap(c, after){
+    const onMsg = [], onEnd = [];
+    let ended = false;
+    const end = () => { if(ended) return; ended = true; onEnd.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }); if(after) after(); };
+    c.on("data", d => onMsg.forEach(fn => { try{ fn(d); }catch(e){ console.error(e); } }));
+    c.on("close", end);
+    c.on("error", end);
+    return {
+      get open(){ return !ended && c.open; },
+      send(msg){ if(!ended && c.open) try{ c.send(msg); }catch(e){ console.warn("room: send failed", e); } },
+      onMessage(fn){ onMsg.push(fn); },
+      onClose(fn){ onEnd.push(fn); },
+      close(){ try{ c.close(); }catch(e){} end(); },
+    };
+  }
+
+  function host(room, { opened, connection, trouble } = {}){
+    let peer = null, closed = false, timer = null;
+    const again = kind => {
+      if(closed) return;
+      if(trouble) trouble(kind);
+      try{ peer.destroy(); }catch(e){}
+      clearTimeout(timer); timer = setTimeout(start, RETRY);
+    };
+    function start(){
+      if(closed) return;
+      const p = peer = new window.Peer(PREFIX + room);
+      p.on("open", () => { if(!closed && p === peer && opened) opened(); });
+      p.on("connection", c => {
+        c.on("open", () => { if(closed) return c.close(); connection(wrap(c)); });
+      });
+      // lost the public server (not the players: their connections go on); get back on it
+      p.on("disconnected", () => { if(!closed && p === peer && !p.destroyed) try{ p.reconnect(); }catch(e){ again("network"); } });
+      p.on("error", e => {
+        if(closed || p !== peer) return;
+        if(e.type === "unavailable-id") return again("taken");
+        if(["network", "server-error", "socket-error", "socket-closed"].includes(e.type)) return again("network");
+        console.warn("room host:", e.type, e.message);
+      });
+    }
+    if(available) start(); else if(trouble) trouble("network");
+    return { close(){ closed = true; clearTimeout(timer); try{ peer && peer.destroy(); }catch(e){} } };
+  }
+
+  function join(room, { opened, failed } = {}){
+    let done = false, peer = null;
+    const fail = kind => { if(done) return; done = true; clearTimeout(timer); try{ peer.destroy(); }catch(e){} if(failed) failed(kind); };
+    const timer = setTimeout(() => fail("timeout"), JOIN_TIMEOUT);
+    if(!available){ setTimeout(() => fail("network")); return { close(){ done = true; clearTimeout(timer); } }; }
+    peer = new window.Peer();
+    peer.on("open", () => {
+      const c = peer.connect(PREFIX + room, { reliable: true, serialization: "json" });
+      c.on("open", () => {
+        if(done) return c.close();
+        done = true; clearTimeout(timer);
+        opened(wrap(c, () => { try{ peer.destroy(); }catch(e){} }));
+      });
+    });
+    peer.on("error", e => fail(e.type === "peer-unavailable" ? "absent" : ["network", "server-error", "socket-error", "socket-closed", "browser-incompatible"].includes(e.type) ? "network" : "absent"));
+    return { close(){ if(!done){ done = true; clearTimeout(timer); } try{ peer.destroy(); }catch(e){} } };
+  }
+
+  return { available, host, join };
+})();
+// Rooms (docs/MERGE-PLAN.md, multiplayer step M4): the DM opens a room, players join it from their own devices, the DM
+// lets each one in (or turns them away) and gives them creatures. Nothing about the encounter is sent yet (M5-M9).
+//
+// The DM's side, kept in settings.json under "multiplayer": { room, open, players: [{ key, name, device, creatures }] }
+//   - the room code (six letters, no I or O) is made once and stays the same across restarts, so players reconnect;
+//   - the app hosts only while the room is open (the switch in the room window), and reopens it on the next start;
+//   - each player let in gets a key (a long random string); revoking a player ends their key;
+//   - creatures are roster entries, one controller each, never changed during that creature's own turn.
+// The player's side: the page opened with #room=ABCDEF (019-device.js). After the folder (or private storage, or guest)
+// comes the Join screen; once let in, the key goes into the address and, except for a guest, into settings.json
+// ("multiplayer".joined), so a refresh or the plain link reconnects. A lost DM means "Waiting for the DM…" and
+// trying again by itself.
+// The version check compares the commit part of DC.VERSION; the commit's time says which side has the older copy.
+//
+// Messages (DC.net, plain objects; t = what it is):
+//   player -> DM   hello { v, ct, name, device, key, guest }   pong
+//   DM -> player   ping   wait   in { key, name, room, creatures }   creatures { creatures }
+//                  version { older: "player" | "dm" }   out { why: "turned" | "revoked" }   closed
+DC.room = (() => {
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const commit = v => { const p = String(v).split("."); return (p[1] || p[0]).replace(/-dev$/, ""); };
+  const MY = { v: commit(DC.VERSION), ct: DC.COMMIT_TIME, dev: /-dev$/.test(DC.VERSION) };
+  const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const random = n => crypto.getRandomValues(new Uint8Array(n));
+  const makeCode = () => [...random(6)].map(b => LETTERS[b % LETTERS.length]).join("");
+  const makeKey = () => btoa(String.fromCharCode(...random(18))).replace(/\+/g, "-").replace(/\//g, "_");
+  const PING = 5000, SILENT = 16000, RETRY = 5000;
+  const DEVICE = { phone: "phone", tablet: "tablet", computer: "computer" };
+  const linkFor = room => DC.PUBLIC_URL + "#room=" + room;
+  const cleanName = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 30);
+  const settings = () => DC.settings.get("multiplayer") || {};
+  const saveSettings = patch => { const all = { ...settings(), ...patch }; for(const k of Object.keys(all)) if(all[k] === undefined) delete all[k]; DC.settings.set("multiplayer", all); };
+
+  const btn = document.getElementById("dcRoomBtn");
+
+  // ======================= the DM's side =======================
+  let mp = { room: "", open: false, players: [] };
+  let hostH = null, hostState = "closed";   // "closed", "starting", "open", "taken" or "network"
+  let pingTimer = null;
+  const online = new Map();   // player key -> conn
+  const requests = [];        // { conn, name, device, guest, w }
+  const playerOf = key => mp.players.find(p => p.key === key);
+  const entryNames = ids => { const all = DC.cf.entries() || []; return ids.map(id => (all.find(e => e.id === id) || {}).name).filter(Boolean); };
+  const saveRoom = () => saveSettings({ room: mp.room, open: !!mp.open, players: mp.players });
+
+  function startHost(){
+    if(hostH || !mp.room) return;
+    hostState = "starting";
+    hostH = DC.net.host(mp.room, {
+      opened(){ hostState = "open"; changed(); },
+      trouble(kind){ hostState = kind; changed(); },
+      connection: welcome,
+    });
+    clearInterval(pingTimer);
+    pingTimer = setInterval(pingAll, PING);
+    changed();
+  }
+  function stopHost(){
+    if(hostH) hostH.close();
+    hostH = null; hostState = "closed";
+    clearInterval(pingTimer); pingTimer = null;
+    for(const c of online.values()) c.close();
+    online.clear();
+    for(const r of requests.slice()) dropRequest(r);
+  }
+  function openRoom(){
+    if(!mp.room) mp.room = makeCode();
+    mp.open = true; saveRoom(); startHost();
+  }
+  function closeRoom(){
+    for(const c of online.values()) c.send({ t: "closed" });
+    for(const r of requests) r.conn.send({ t: "closed" });
+    setTimeout(() => { stopHost(); changed(); }, 300);   // the goodbyes go out first
+    mp.open = false; saveRoom(); changed();
+  }
+  function pingAll(){
+    const now = Date.now();
+    for(const c of [...online.values(), ...requests.map(r => r.conn)]){
+      if(now - c.heard > SILENT) c.close(); else c.send({ t: "ping" });
+    }
+  }
+
+  // a new connection: it says hello (its version, name and key), then it is let in, refused, or waits for the DM
+  function welcome(conn){
+    conn.heard = Date.now();
+    const noHello = setTimeout(() => { if(!conn.who && !conn.req) conn.close(); }, 10000);
+    const bye = msg => { conn.send(msg); setTimeout(() => conn.close(), 600); };
+    conn.onMessage(m => {
+      conn.heard = Date.now();
+      if(!m || typeof m !== "object" || m.t !== "hello" || conn.who || conn.req) return;
+      clearTimeout(noHello);
+      if(String(m.v) !== MY.v) return bye({ t: "version", older: (Number(m.ct) || 0) < MY.ct ? "player" : "dm" });
+      const device = DEVICE[m.device] || "computer";
+      if(m.key){
+        const p = playerOf(String(m.key));
+        if(!p) return bye({ t: "out", why: "revoked" });
+        if(p.device !== device){ p.device = device; saveRoom(); }
+        return letIn(p, conn);
+      }
+      const r = { conn, name: cleanName(m.name), device, guest: !!m.guest, w: null };
+      conn.req = r;
+      requests.push(r);
+      conn.send({ t: "wait" });
+      DC.toast(`${r.name || "A player"} asks to join the room`);
+      askNext(); changed();
+    });
+    conn.onClose(() => {
+      clearTimeout(noHello);
+      if(conn.req) dropRequest(conn.req);
+      if(conn.who && online.get(conn.who) === conn){ online.delete(conn.who); changed(); }
+    });
+  }
+  function letIn(p, conn){
+    const old = online.get(p.key);
+    if(old && old !== conn){ old.who = null; old.close(); }
+    conn.who = p.key; conn.req = null;
+    online.set(p.key, conn);
+    conn.send({ t: "in", key: p.key, name: p.name, room: mp.room, creatures: entryNames(p.creatures) });
+    changed();
+  }
+  function dropRequest(r){
+    const i = requests.indexOf(r);
+    if(i >= 0) requests.splice(i, 1);
+    if(r.w){ const w = r.w; r.w = null; w.close(); }
+    r.conn.req = null;
+    askNext(); changed();
+  }
+  function uniqueName(name){
+    let n = name || "Player " + (mp.players.length + 1), i = 2;
+    const taken = new Set(mp.players.map(p => p.name.toLowerCase()));
+    while(taken.has(n.toLowerCase())) n = (name || "Player") + " " + i++;
+    return n;
+  }
+  function decide(r, yes){
+    if(!requests.includes(r)) return;
+    const conn = r.conn;
+    dropRequest(r);
+    if(!yes){ conn.send({ t: "out", why: "turned" }); setTimeout(() => conn.close(), 600); return; }
+    const p = { key: makeKey(), name: uniqueName(r.name), device: r.device, creatures: [] };
+    if(r.guest) p.guest = true;
+    mp.players.push(p); saveRoom();
+    letIn(p, conn);
+    DC.toast(`${p.name} is in the room`);
+  }
+
+  // one join request at a time, in a window above everything; Escape leaves it waiting in the room window
+  function askNext(){
+    if(requests.some(r => r.w)) return;
+    const r = requests[0];
+    if(!r) return;
+    const w = r.w = DC.window.open({ part: null, className: "dc-ask dc-room-ask", label: "Join request", onCancel: () => { r.w = null; }, enter: () => decide(r, true) });
+    w.box.insertAdjacentHTML("beforeend", `<div class="dc-win-title" role="heading" aria-level="2">${esc(r.name || "A player")} asks to join</div>
+      <div class="dc-win-body"><p class="dc-room-big">On a ${esc(r.device)}${r.guest ? ", as a guest (nothing kept on their device)" : ""}.</p>
+      <p>Let them into room <b>${esc(mp.room)}</b>?</p></div>
+      <div class="dc-win-buttons"><button type="button" class="dc-win-btn primary main" data-act="in">Let in</button>
+      <button type="button" class="dc-win-btn danger" data-act="away">Turn away</button>
+      <button type="button" class="dc-win-btn" data-act="later">Decide later</button></div>`);
+    w.box.addEventListener("click", e => {
+      const act = e.target.closest("button") && e.target.closest("button").dataset.act;
+      if(act === "in") decide(r, true);
+      if(act === "away") decide(r, false);
+      if(act === "later"){ r.w = null; w.close(); }
+    });
+    w.box.querySelector("[data-act=in]").focus();
+  }
+
+  // the creatures a player controls: roster entries, one controller each
+  async function assign(p){
+    const all = DC.cf.entries();
+    if(!all) return DC.window.ask({ title: "The roster isn't read yet", message: "Open the Roster once, then try again." });
+    const ownerOf = id => mp.players.find(q => q !== p && q.creatures.includes(id));
+    const mine = new Set(p.creatures);
+    const body = document.createElement("div");
+    body.className = "dc-room-pick";
+    body.innerHTML = all.length ? all.map(e => {
+      const o = ownerOf(e.id);
+      return `<label class="dc-room-pick-row${o ? " taken" : ""}"><input type="checkbox" value="${esc(e.id)}"${mine.has(e.id) ? " checked" : ""}${o ? " disabled" : ""}>
+        <span class="dc-room-pick-name">${esc(e.name)}</span><span class="dc-room-pick-type">${esc(e.typeLabel)}${o ? ` · ${esc(o.name)}'s` : ""}</span></label>`;
+    }).join("") : `<p>The roster is empty.</p>`;
+    const ok = await DC.window.ask({ title: `Creatures ${p.name} controls`, body, className: "dc-room-pick-win",
+      buttons: [{ label: "Save", value: true, primary: true, main: true }, { label: "Cancel", value: false }] });
+    if(!ok || !mp.players.includes(p)) return;
+    const chosen = [...body.querySelectorAll("input:checked")].map(i => i.value).filter(id => !ownerOf(id));
+    const moved = [...chosen.filter(id => !mine.has(id)), ...p.creatures.filter(id => !chosen.includes(id))];
+    const turn = DC.cf.turnEntries();
+    const blocked = moved.filter(id => turn.includes(id));
+    if(blocked.length){
+      return DC.window.ask({ title: "Not during its own turn", message: `It's ${entryNames(blocked).join(", ")}'s turn now. Who controls a creature can't change during its own turn: try again once the turn has moved on.` });
+    }
+    p.creatures = chosen; saveRoom();
+    const c = online.get(p.key);
+    if(c) c.send({ t: "creatures", creatures: entryNames(p.creatures) });
+    changed();
+  }
+  async function revoke(p){
+    const yes = await DC.window.ask({ title: `Remove ${p.name} from the room?`, message: `Their key stops working: to come back they have to ask to join again, and you let them in again.`,
+      buttons: [{ label: "Remove", value: true, danger: true }, { label: "Cancel", value: false, primary: true, main: true }] });
+    if(!yes) return;
+    mp.players = mp.players.filter(q => q !== p); saveRoom();
+    const c = online.get(p.key);
+    if(c){ online.delete(p.key); c.who = null; c.send({ t: "out", why: "revoked" }); setTimeout(() => c.close(), 600); }
+    changed();
+  }
+
+  // ---------- the room window ----------
+  let win = null;
+  function qrSvg(text){
+    try{ const q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 3, scalable: true, alt: "QR code for the room's link" }); }
+    catch(e){ console.warn("room: no QR code", e); return ""; }
+  }
+  function statusText(){
+    if(!mp.open) return { text: "The room is closed. Open it to let players join.", kind: "" };
+    return {
+      starting: { text: "Opening the room…", kind: "" },
+      open: { text: `Room ${mp.room} is open: players can join.`, kind: "ok" },
+      taken: { text: "This room is already open in another window or tab of the app. Close it there; this keeps trying.", kind: "warn" },
+      network: { text: "Can't reach the internet to open the room. This keeps trying by itself.", kind: "warn" },
+      closed: { text: "Opening the room…", kind: "" },
+    }[hostState];
+  }
+  function renderWin(){
+    if(!win) return;
+    const st = statusText(), url = linkFor(mp.room);
+    const players = mp.players.map(p => {
+      const on = online.has(p.key), names = entryNames(p.creatures);
+      return `<div class="dc-room-player">
+        <div class="dc-room-player-head"><span class="dc-room-dot${on ? " on" : ""}" aria-hidden="true"></span>
+          <b>${esc(p.name)}</b><span class="dc-room-dim">${esc(p.device)}${p.guest ? ", guest" : ""} · ${on ? "online" : "offline"}</span></div>
+        <div class="dc-room-player-creatures">${names.length ? "Controls: " + esc(names.join(", ")) : "No creatures yet"}</div>
+        <div class="dc-room-player-btns"><button type="button" class="dc-win-btn" data-act="assign" data-key="${esc(p.key)}">Creatures…</button>
+          <button type="button" class="dc-win-btn danger" data-act="revoke" data-key="${esc(p.key)}">Remove</button></div></div>`;
+    }).join("");
+    const reqs = requests.map((r, i) => `<div class="dc-room-player dc-room-req">
+        <div class="dc-room-player-head"><b>${esc(r.name || "A player")}</b><span class="dc-room-dim">${esc(r.device)}${r.guest ? ", guest" : ""} · asks to join</span></div>
+        <div class="dc-room-player-btns"><button type="button" class="dc-win-btn primary" data-act="in" data-i="${i}">Let in</button>
+          <button type="button" class="dc-win-btn danger" data-act="away" data-i="${i}">Turn away</button></div></div>`).join("");
+    const body = win.box.querySelector(".dc-room-body");
+    body.innerHTML = `<p class="dc-room-status ${st.kind}">${esc(st.text)}</p>
+      ${MY.dev ? `<p class="dc-room-status warn">Your copy has changes not committed yet (version ${esc(DC.VERSION)}): players' copies may not match it exactly.</p>` : ""}
+      ${mp.open ? `<div class="dc-room-join">
+        <div class="dc-room-qr">${qrSvg(url)}</div>
+        <div class="dc-room-how">
+          <div class="dc-room-label">Room code</div><div class="dc-room-code">${esc(mp.room)}</div>
+          <div class="dc-room-label">Link</div>
+          <div class="dc-room-link"><input type="text" readonly value="${esc(url)}" aria-label="The room's link"><button type="button" class="dc-win-btn" data-act="copy">Copy</button></div>
+          <p class="dc-room-dim">Players scan the code with their phone or tablet, open the link, or open ${esc(DC.PUBLIC_URL.replace(/^https:\/\//, ""))} and type the code.</p>
+        </div></div>` : ""}
+      ${reqs ? `<h3 class="dc-room-h">Asking to join</h3>${reqs}` : ""}
+      <h3 class="dc-room-h">Players</h3>${players || `<p class="dc-room-dim">Nobody has been let in yet.</p>`}
+      ${mp.open ? "" : `<h3 class="dc-room-h">Playing in someone else's game?</h3><button type="button" class="dc-win-btn" data-act="joincode">Join a room with a code…</button>`}`;
+    win.box.querySelector("[data-act=toggle]").textContent = mp.open ? "Close room" : "Open room";
+  }
+  function openWindow(){
+    if(win) return;
+    win = DC.window.open({ part: null, className: "dc-room", label: "Room", onCancel: () => { win = null; } });
+    win.box.insertAdjacentHTML("beforeend", `<div class="dc-win-title" role="heading" aria-level="2">Room</div><div class="dc-win-body dc-room-body"></div>
+      <div class="dc-win-buttons"><button type="button" class="dc-win-btn primary" data-act="toggle"></button><button type="button" class="dc-win-btn main" data-act="close">Close</button></div>`);
+    win.box.addEventListener("click", async e => {
+      const b = e.target.closest("button"); if(!b) return;
+      const act = b.dataset.act, p = b.dataset.key && playerOf(b.dataset.key), r = b.dataset.i != null && requests[+b.dataset.i];
+      if(act === "close"){ const w = win; win = null; w.close(); }
+      if(act === "toggle"){ if(mp.open) closeRoom(); else openRoom(); }
+      if(act === "joincode" && await joinByCode() && win){ const w = win; win = null; w.close(); }
+      if(act === "copy"){ const t = win.box.querySelector(".dc-room-link input"); try{ await navigator.clipboard.writeText(t.value); DC.toast("Link copied"); }catch(err){ t.select(); } }
+      if(act === "assign" && p) assign(p);
+      if(act === "revoke" && p) revoke(p);
+      if(act === "in" && r) decide(r, true);
+      if(act === "away" && r) decide(r, false);
+    });
+    renderWin();
+    win.box.querySelector("[data-act=close]").focus();
+  }
+
+  // ======================= the player's side =======================
+  let J = null;   // { room, key, name, state, why, older, creatures, hidden, seenIn, net }
+  let joinH = null, conn = null, retryT = null, watchT = null, heard = 0;
+  const overlay = document.createElement("div");
+  overlay.className = "dc-panel dc-join"; overlay.hidden = true;
+  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.setAttribute("aria-labelledby", "dcJoinTitle");
+  document.body.appendChild(overlay);
+
+  function remember(){
+    DC.link.set(J.room, J.key);
+    if(DC.folder.where !== "guest") saveSettings({ joined: { room: J.room, key: J.key, name: J.name } });
+  }
+  function forget(){
+    if(DC.link.room) DC.link.set(null);
+    if(settings().joined) saveSettings({ joined: undefined });
+    if(J) J.key = "";
+  }
+  function stopTrying(){
+    clearTimeout(retryT); retryT = null;
+    clearInterval(watchT); watchT = null;
+    if(joinH){ joinH.close(); joinH = null; }
+    if(conn){ const c = conn; conn = null; c.close(); }
+  }
+  function connect(){
+    stopTrying();
+    if(!J) return;
+    if(!["in", "absent", "waiting"].includes(J.state)) J.state = "connecting";
+    changed();
+    joinH = DC.net.join(J.room, {
+      opened(c){
+        joinH = null; conn = c; heard = Date.now();
+        c.onMessage(m => { heard = Date.now(); hear(m); });
+        c.onClose(() => { if(conn === c){ conn = null; lost(); } });
+        c.send({ t: "hello", v: MY.v, ct: MY.ct, name: J.name, device: DC.device.kind, key: J.key || "", guest: DC.folder.where === "guest" });
+        clearInterval(watchT);
+        watchT = setInterval(() => { if(conn && Date.now() - heard > SILENT) conn.close(); }, PING);
+      },
+      failed(kind){ joinH = null; if(!J) return; J.net = kind; lost(); },
+    });
+  }
+  // the DM is gone (closed the app, closed the room, or the connection dropped): wait and try again
+  function lost(){
+    if(!J || ["version", "out", "name"].includes(J.state)) return;
+    J.state = "absent"; J.hidden = false;
+    clearTimeout(retryT); retryT = setTimeout(connect, RETRY);
+    changed();
+  }
+  function hear(m){
+    if(!J || !m || typeof m !== "object") return;
+    if(m.t === "ping"){ conn && conn.send({ t: "pong" }); return; }
+    if(m.t === "wait"){ J.state = "waiting"; J.net = ""; changed(); return; }
+    if(m.t === "in"){
+      const back = J.seenIn;
+      J.key = String(m.key || ""); J.name = String(m.name || J.name); J.creatures = Array.isArray(m.creatures) ? m.creatures : [];
+      J.state = "in"; J.net = ""; J.hidden = !!back; J.seenIn = true;
+      remember();
+      if(back) DC.toast(`Back in room ${J.room}`);
+      changed(); return;
+    }
+    if(m.t === "creatures"){ J.creatures = Array.isArray(m.creatures) ? m.creatures : []; DC.toast(J.creatures.length ? "You now control: " + J.creatures.join(", ") : "The DM took back your creatures"); changed(); return; }
+    if(m.t === "version"){ J.state = "version"; J.older = m.older === "dm" ? "dm" : "player"; J.hidden = false; stopTrying(); changed(); return; }
+    if(m.t === "out"){ J.state = "out"; J.why = m.why === "revoked" ? "revoked" : "turned"; J.hidden = false; forget(); stopTrying(); changed(); return; }
+    if(m.t === "closed"){ J.closed = true; }
+  }
+  function leave(){ stopTrying(); forget(); J = null; changed(); }
+  // a room code typed by hand (the plain address, or the room window): six letters
+  async function askCode(){
+    for(let note = "";;){
+      const typed = await DC.window.ask({ title: "Join a room", className: "dc-room-ask", html: `<p class="dc-room-big">Type the room code the DM shows (six letters).</p>${note ? `<p class="dc-room-status warn">${esc(note)}</p>` : ""}`,
+        input: { placeholder: "ABCDEF" }, buttons: [{ label: "Join", primary: true, main: true }, { label: "Cancel", value: null }] });
+      if(typed == null) return null;
+      const code = String(typed).toUpperCase().replace(/[^A-Z]/g, "");
+      if(code.length === 6) return code;
+      note = `"${typed}" isn't six letters.`;
+    }
+  }
+  async function joinByCode(){
+    const code = await askCode();
+    if(!code) return false;
+    DC.link.set(code);
+    begin();
+    return true;
+  }
+  function begin(){
+    if(J || !DC.folder.root) return;
+    const saved = settings().joined;
+    const link = DC.link.room ? { room: DC.link.room, key: DC.link.key || (saved && saved.room === DC.link.room ? saved.key : "") } : saved;
+    if(!link || !link.room || (mp.open && link.room === mp.room)) return;
+    J = { room: link.room, key: link.key || "", name: (saved && saved.name) || "", state: link.key ? "connecting" : "name", creatures: [], hidden: false };
+    if(J.key) connect(); else changed();
+  }
+
+  function joinView(){
+    if(!J || J.hidden) return null;
+    const leaveBtn = { label: "Leave the room", run: leave };
+    const net = J.net === "network" ? "Can't reach the internet right now." : "";
+    switch(J.state){
+      case "name": return { title: `Joining room ${J.room}`, message: "Type the name the DM will see.", input: true,
+        buttons: [{ label: "Join", primary: true, run: () => { J.name = cleanName(overlay.querySelector("input").value); connect(); } }, { label: "Not now", run: leave }] };
+      case "connecting": return { title: `Connecting to room ${J.room}…`, message: "Reaching the DM's app.", buttons: [leaveBtn] };
+      case "waiting": return { title: "Waiting for the DM to let you in…", message: `The DM sees your request${J.name ? `, ${J.name}` : ""}.`, buttons: [{ label: "Cancel", run: leave }] };
+      case "absent": return { title: "Waiting for the DM…", message: J.closed ? "The DM closed the room. This keeps trying by itself until it opens again." : "The DM's room isn't open right now. This keeps trying by itself every few seconds.", warning: net, buttons: [leaveBtn] };
+      case "in": return { title: `You're in, ${J.name}`, message: J.creatures.length ? `You control: ${J.creatures.join(", ")}.` : "The DM hasn't given you any creatures yet.",
+        note: "The shared encounter will show here in a later version of the app.", buttons: [{ label: "OK", primary: true, run: () => { J.hidden = true; changed(); } }, leaveBtn] };
+      case "out": return { title: J.why === "revoked" ? "The DM removed you from the room" : "The DM didn't let you in", message: J.why === "revoked" ? "To come back, ask to join again." : "You can ask again if this was a mistake.",
+        buttons: [{ label: "Ask again", primary: true, run: () => { J.state = "name"; J.seenIn = false; changed(); } }, { label: "OK", run: leave }] };
+      case "version": return J.older === "player"
+        ? { title: "Your copy of the app is older than the DM's", message: "Reload this page to get the newest one, then join again.", buttons: [{ label: "Reload", primary: true, run: () => location.reload() }, leaveBtn] }
+        : { title: "The DM's copy of the app is older than yours", message: "The DM needs to update their copy of the app first. Then try again.", buttons: [{ label: "Try again", primary: true, run: () => { J.state = "connecting"; connect(); } }, leaveBtn] };
+    }
+    return null;
+  }
+  let busy = false;
+  function renderJoin(){
+    const v = DC.folder.root ? joinView() : null;
+    document.documentElement.classList.toggle("dc-join-up", !!v);
+    if(!v){ overlay.hidden = true; overlay.innerHTML = ""; return; }
+    const keepTyped = overlay.querySelector("input") && overlay.querySelector("input").value;
+    overlay.innerHTML = `<div class="dc-panel-box">
+      <div class="dc-panel-brand">${DC.APP_NAME_HTML}</div>
+      <h1 id="dcJoinTitle">${esc(v.title)}</h1>
+      <p class="dc-panel-msg">${esc(v.message)}</p>
+      ${v.input ? `<input class="dc-join-name" type="text" maxlength="30" autocomplete="nickname" aria-label="Your name" placeholder="Your name">` : ""}
+      ${v.warning ? `<p class="dc-panel-warn">${esc(v.warning)}</p>` : ""}
+      ${v.note ? `<p class="dc-panel-note">${esc(v.note)}</p>` : ""}
+      <div class="dc-panel-btns"></div></div>`;
+    const input = overlay.querySelector("input");
+    if(input){ input.value = keepTyped || J.name || ""; input.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); overlay.querySelector(".dc-panel-btn.primary").click(); } }); }
+    const row = overlay.querySelector(".dc-panel-btns");
+    for(const b of v.buttons){
+      const el = document.createElement("button");
+      el.type = "button"; el.textContent = b.label; el.className = "dc-panel-btn" + (b.primary ? " primary" : ""); el.disabled = busy;
+      el.addEventListener("click", async () => { if(busy) return; busy = true; try{ await b.run(); }finally{ busy = false; renderJoin(); } });
+      row.appendChild(el);
+    }
+    overlay.hidden = false;
+    const first = input || row.querySelector(".primary") || row.querySelector("button");
+    if(first && !overlay.contains(document.activeElement)) first.focus();
+  }
+  // no key reaches the app behind the join screen
+  addEventListener("keydown", e => {
+    if(!overlay.hidden && !overlay.contains(e.target) && !DC.window.isOpen()){ e.stopImmediatePropagation(); e.preventDefault(); const b = overlay.querySelector("input, button"); if(b) b.focus(); }
+  }, true);
+
+  // the player's own window from the Room button: who they are, what they control, Leave
+  async function playerWindow(){
+    if(!J) return;
+    if(J.hidden && J.state === "in"){
+      const leaveIt = await DC.window.ask({ title: `Room ${J.room}`, html: `<p class="dc-room-big">You're <b>${esc(J.name)}</b>.</p><p>${J.creatures.length ? "You control: " + esc(J.creatures.join(", ")) + "." : "The DM hasn't given you any creatures yet."}</p>`,
+        buttons: [{ label: "Close", value: false, primary: true, main: true }, { label: "Leave the room", value: true, danger: true }] });
+      if(leaveIt) leave();
+      return;
+    }
+    J.hidden = false; changed();
+  }
+
+  // ======================= both =======================
+  function renderBtn(){
+    if(!btn) return;
+    const label = btn.querySelector("span");
+    if(J){
+      label.textContent = J.state === "in" ? `Room ${J.room}` : `Room ${J.room}…`;
+      btn.title = J.state === "in" ? `You're in room ${J.room} as ${J.name}` : `Joining room ${J.room}`;
+      btn.classList.toggle("dc-room-live", J.state === "in");
+    } else {
+      label.textContent = mp.open ? `Room · ${online.size}` : "Room";
+      btn.title = mp.open ? `Room ${mp.room} is open: ${online.size} player${online.size === 1 ? "" : "s"} online` : "Let players join from their own devices";
+      btn.classList.toggle("dc-room-live", mp.open && hostState === "open");
+    }
+    btn.classList.toggle("dc-room-ask-on", requests.length > 0);
+  }
+  function changed(){ renderBtn(); renderWin(); renderJoin(); }
+  if(btn) btn.addEventListener("click", () => { if(J) playerWindow(); else openWindow(); });
+
+  // the folder: the room's settings live in it; a player starts joining once their storage is ready
+  let connectedTo = null, autoGuest = false;
+  DC.folder.watch(() => {
+    // a guest refreshing the page: the key is in the address and nothing is kept, so join as a guest again by itself
+    if(!autoGuest && DC.folder.ready && DC.folder.status === "none" && DC.link.room && DC.link.key){ autoGuest = true; DC.folder.guest(); return; }
+    const root = DC.folder.status === "connected" ? DC.folder.root : null;
+    if(root === connectedTo){ renderJoin(); return; }
+    connectedTo = root;
+    if(!root){ stopHost(); stopTrying(); J = null; mp = { room: "", open: false, players: [] }; changed(); return; }
+    // the settings are read just before the parts get the folder; wait for that
+    setTimeout(() => {
+      if(DC.folder.root !== root) return;
+      const s = settings();
+      mp = { room: s.room || "", open: !!s.open, players: Array.isArray(s.players) ? s.players : [] };
+      if(DC.link.room && DC.link.room !== mp.room){ if(mp.open) mp.open = false; }   // opened as a player: don't host too
+      else if(mp.open) startHost();
+      begin();
+      changed();
+    });
+  });
+  addEventListener("hashchange", () => { if(!J && DC.link.room) begin(); });
+  addEventListener("pagehide", () => { stopTrying(); if(hostH) hostH.close(); });
+
+  return {
+    get state(){ return J ? { role: "player", room: J.room, state: J.state, name: J.name, creatures: J.creatures.slice() } : { role: "dm", room: mp.room, open: mp.open, host: hostState, online: [...online.keys()].map(k => (playerOf(k) || {}).name), requests: requests.map(r => r.name), players: mp.players.map(p => ({ name: p.name, device: p.device, creatures: entryNames(p.creatures) })) }; },
+    open: openWindow,
+    askCode,
+    joinByCode,
   };
 })();
 </script>
@@ -30760,7 +31566,7 @@ async function onFolderConnected(keep){
   await syncImages();
   renderRosterTab(); renderEncounterTab();
   DC.cf.rosterDoor({sync:cfSync,removed:cfRemoved,addToEncounter:cfAddToEncounter,creatures:cfCreatures,importFile:cfImportCreatureFile,
-    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
+    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
   DC.shortcuts.checkConflicts();
 }
 
@@ -33119,6 +33925,10 @@ async function cfEndList(){
 }
 /* ---------- casting from a sheet (EFFECTS-PLAN step E4): the encounter's creatures, a spell's effect on them, a cure ---------- */
 // the creatures a character's spell can target, or null when no encounter is running
+// the room (multiplayer step M4): every roster entry a player may be given, and the entries whose turn it is now (their
+// controller can't change during their own turn)
+function cfRosterEntries(){ return roster.map(r=>({id:r.id,name:r.name,type:r.type,typeLabel:TYPE_LABELS[r.type]||r.type,cf:!!r.cfId})); }
+function cfTurnEntries(){ if(!encounter||!encounter.currentGroupId)return []; return encounter.combatants.filter(c=>c.groupId===encounter.currentGroupId&&c.rosterId).map(c=>c.rosterId); }
 function cfEncounterCreatures(){ if(!encounter)return null; return encounter.combatants.filter(c=>!c.isEvent).map(c=>{ const r=cfEntry(c); return {id:c.id,name:cName(c),type:c.type,cfId:r?r.cfId:null}; }); }
 // the effect a character cast, on each target; tied to the caster's concentration when the spell needs it (the caster's
 // card is marked concentrating on it straight away, so the link holds before the sheet's own change arrives)
