@@ -4566,10 +4566,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-11-29.387c5cd";
+DC.VERSION = "2026-11-30.3508e37";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1795948197") || 0;
+DC.COMMIT_TIME = Number("1795964814") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -13942,7 +13942,8 @@ async function setupAutoBooks(){
   const seen = new Set(DC.compendium.get("booksSeen") || []);
   const fresh = books.filter(bk=> !seen.has(bk.src));
   if(fresh.length){
-    toast("New book"+(fresh.length > 1 ? "s" : "")+" added: "+fresh.map(bk=> bk.name+" ("+bk.date+")").join(", ")
+    // a guest (multiplayer M4) keeps nothing, so every book would be "new" on every visit: no notice for them
+    if(DC.folder.where !== "guest") toast("New book"+(fresh.length > 1 ? "s" : "")+" added: "+fresh.map(bk=> bk.name+" ("+bk.date+")").join(", ")
       +". New characters can tick "+(fresh.length > 1 ? "them" : "it")+" on the Books step.");
     DC.compendium.set("booksSeen", [...seen, ...fresh.map(bk=> bk.src)]);
   }
