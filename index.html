@@ -4344,6 +4344,18 @@ svg.dc-type-icon{ width: 64%; height: 64%; display: block; margin: auto; }
 html.dc-join-up body{ min-width: 0 !important; }
 html.dc-join-up .dc-bar, html.dc-join-up .dc-part, html.dc-join-up .dice-fab{ display: none !important; }   /* under the screen anyway; on a phone they would make the page wider than the screen */
 .dc-join .dc-join-name{ display: block; box-sizing: border-box; width: 100%; margin: 4px 0 8px; padding: 12px 14px; font: 500 22px/1.3 "Inter", system-ui, sans-serif; color: #fff; background: rgba(0, 0, 0, .4); border: 1px solid color-mix(in srgb, var(--dc-gold) 60%, transparent); border-radius: 12px; }
+/* the LIVE badge in the top bar (page.html): an open room is impossible to miss; it doesn't fold into Menu */
+.dc-live{ display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; height: 40px; padding: 0 16px; margin-right: 10px; border-radius: 999px; border: 2px solid #8dffa6;
+  background: #157a33; color: #fff; font: 800 17px/1 "Inter", system-ui, sans-serif; letter-spacing: .05em; white-space: nowrap; cursor: pointer; box-shadow: 0 0 14px rgba(70, 230, 110, .45); }
+.dc-live[hidden]{ display: none; }
+.dc-live:hover{ background: #1a8a3c; }
+.dc-live:focus-visible{ outline: 3px solid #fff; outline-offset: 2px; }
+.dc-live-dot{ width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255, 255, 255, .8); animation: dc-live-pulse 1.8s ease-out infinite; }
+.dc-live.wait{ background: #8a5800; border-color: #ffd27a; box-shadow: none; }
+.dc-live.wait .dc-live-dot{ animation: none; }
+.dc-live.ask{ box-shadow: 0 0 0 4px #ffb02e, 0 0 18px rgba(255, 176, 46, .6); }
+@keyframes dc-live-pulse{ 0%{ box-shadow: 0 0 0 0 rgba(255, 255, 255, .8); } 70%{ box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); } 100%{ box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
+@media (prefers-reduced-motion: reduce){ .dc-live-dot{ animation: none; } }
 </style>
 </head>
 <body>
@@ -4356,6 +4368,8 @@ html.dc-join-up .dc-bar, html.dc-join-up .dc-part, html.dc-join-up .dice-fab{ di
     <button class="dc-tab" type="button" role="tab" data-section="roster">Roster <kbd>3</kbd></button>
   </nav>
   <span class="dc-spacer"></span>
+  <!-- an open room (shell/js/250-room.js): stays in the bar when the tools fold into Menu -->
+  <button class="dc-live" id="dcLiveBadge" type="button" hidden><span class="dc-live-dot" aria-hidden="true"></span><span class="dc-live-text"></span></button>
   <!-- folded into the Menu button when the bar is too narrow for them (shell/js/035-bar-fold.js) -->
   <button class="dc-btn dc-menu-btn" id="dcMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dcBarTools"><i data-dc-icon="menu"></i><span>Menu</span></button>
   <div class="dc-bar-tools" id="dcBarTools">
@@ -4566,10 +4580,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-11-30.3508e37";
+DC.VERSION = "2026-12-01.0b7672e";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1795964814") || 0;
+DC.COMMIT_TIME = Number("1796116939") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -8765,12 +8779,18 @@ DC.creatureIcon = (() => {
 // The connection between devices (docs/MERGE-PLAN.md, multiplayer step M4): the one place that knows the WebRTC
 // library, so it can be swapped. PeerJS (shell/vendor/010-peerjs.js) was picked over Trystero on 2026-11-29: it
 // connected in about half a second against 1.5-3.6, adds 89 KB against 227, dials the DM directly (the DM's address
-// is the room code), and brings free relays (TURN) for a player on mobile data. The first handshake goes through
-// PeerJS's free public server, so it needs the internet; after that the devices talk to each other directly.
+// is the room code). The first handshake goes through PeerJS's free public server, so it needs the internet; after
+// that the devices talk to each other directly when they can, or through a relay (TURN) when the network between
+// them blocks that (a phone on mobile data, a Wi-Fi that keeps devices apart).
+// The relays: PeerJS's own free ones were gone by 2026-11-30 (no address), so they come from the user's free
+// Metered account (dashboard.metered.ca, "dragonforge", 500 MB a month, a hard stop: no card on the account). The
+// key below is meant to sit in a web page; the worst anyone can do with it is use up the month's allowance. Without
+// an answer from Metered the devices still connect wherever a direct path works.
 //
 //   DC.net.host(room, { opened(), connection(conn), trouble(kind) }) -> { close() }
 //     The DM listens under the room's address. It keeps trying by itself when the internet or the address is lost.
 //     kind: "taken" (the address is in use, e.g. the same room open in another window) or "network".
+//     blocked(): a device found the room but no connection came up within 15 s (the network between them blocks it).
 //   DC.net.join(room, { opened(conn), failed(kind) }) -> { close() }
 //     One try at reaching the DM. kind: "absent" (the DM isn't hosting), "network" or "timeout".
 //   conn: { send(msg), onMessage(fn), onClose(fn), close(), open }   messages are plain objects (sent as JSON)
@@ -8778,6 +8798,21 @@ DC.net = (() => {
   const PREFIX = "dragonforge-room-";
   const RETRY = 5000, JOIN_TIMEOUT = 15000;
   const available = typeof window.Peer === "function";
+  const RELAYS = "https://dragonforge.metered.live/api/v1/turn/credentials?apiKey=fc6df7e56cb7d92868e4c2e3eca1b24da315";
+  const STUN = [{ urls: "stun:stun.l.google.com:19302" }];
+  // the servers each connection may use: fetched once an hour; a failed fetch is tried again on the next connection
+  let iceP = null, iceAt = 0;
+  function iceServers(){
+    if(iceP && Date.now() - iceAt < 3600000) return iceP;
+    iceAt = Date.now();
+    const p = iceP = Promise.race([
+      fetch(RELAYS).then(r => r.ok ? r.json() : Promise.reject(new Error("status " + r.status)))
+        .then(list => Array.isArray(list) && list.length ? STUN.concat(list) : Promise.reject(new Error("no servers"))),
+      new Promise((_, no) => setTimeout(() => no(new Error("no answer in 5 s")), 5000)),
+    ]).catch(e => { console.warn("room: no relays, direct connections only:", e.message); if(iceP === p) iceP = null; return STUN; });
+    return p;
+  }
+  const newPeer = (id, ice) => id ? new window.Peer(id, { config: { iceServers: ice } }) : new window.Peer({ config: { iceServers: ice } });
 
   function wrap(c, after){
     const onMsg = [], onEnd = [];
@@ -8795,7 +8830,7 @@ DC.net = (() => {
     };
   }
 
-  function host(room, { opened, connection, trouble } = {}){
+  function host(room, { opened, connection, trouble, blocked } = {}){
     let peer = null, closed = false, timer = null;
     const again = kind => {
       if(closed) return;
@@ -8805,10 +8840,14 @@ DC.net = (() => {
     };
     function start(){
       if(closed) return;
-      const p = peer = new window.Peer(PREFIX + room);
+      iceServers().then(ice => { if(!closed) listen(ice); });
+    }
+    function listen(ice){
+      const p = peer = newPeer(PREFIX + room, ice);
       p.on("open", () => { if(!closed && p === peer && opened) opened(); });
       p.on("connection", c => {
-        c.on("open", () => { if(closed) return c.close(); connection(wrap(c)); });
+        const stuck = setTimeout(() => { if(!closed && !c.open){ try{ c.close(); }catch(e){} if(blocked) blocked(); } }, JOIN_TIMEOUT);
+        c.on("open", () => { clearTimeout(stuck); if(closed) return c.close(); connection(wrap(c)); });
       });
       // lost the public server (not the players: their connections go on); get back on it
       p.on("disconnected", () => { if(!closed && p === peer && !p.destroyed) try{ p.reconnect(); }catch(e){ again("network"); } });
@@ -8828,16 +8867,19 @@ DC.net = (() => {
     const fail = kind => { if(done) return; done = true; clearTimeout(timer); try{ peer.destroy(); }catch(e){} if(failed) failed(kind); };
     const timer = setTimeout(() => fail("timeout"), JOIN_TIMEOUT);
     if(!available){ setTimeout(() => fail("network")); return { close(){ done = true; clearTimeout(timer); } }; }
-    peer = new window.Peer();
-    peer.on("open", () => {
-      const c = peer.connect(PREFIX + room, { reliable: true, serialization: "json" });
-      c.on("open", () => {
-        if(done) return c.close();
-        done = true; clearTimeout(timer);
-        opened(wrap(c, () => { try{ peer.destroy(); }catch(e){} }));
+    iceServers().then(ice => {
+      if(done) return;
+      peer = newPeer(null, ice);
+      peer.on("open", () => {
+        const c = peer.connect(PREFIX + room, { reliable: true, serialization: "json" });
+        c.on("open", () => {
+          if(done) return c.close();
+          done = true; clearTimeout(timer);
+          opened(wrap(c, () => { try{ peer.destroy(); }catch(e){} }));
+        });
       });
+      peer.on("error", e => fail(e.type === "peer-unavailable" ? "absent" : ["network", "server-error", "socket-error", "socket-closed", "browser-incompatible"].includes(e.type) ? "network" : "absent"));
     });
-    peer.on("error", e => fail(e.type === "peer-unavailable" ? "absent" : ["network", "server-error", "socket-error", "socket-closed", "browser-incompatible"].includes(e.type) ? "network" : "absent"));
     return { close(){ if(!done){ done = true; clearTimeout(timer); } try{ peer.destroy(); }catch(e){} } };
   }
 
@@ -8888,6 +8930,7 @@ DC.room = (() => {
   const entryNames = ids => { const all = DC.cf.entries() || []; return ids.map(id => (all.find(e => e.id === id) || {}).name).filter(Boolean); };
   const saveRoom = () => saveSettings({ room: mp.room, open: !!mp.open, players: mp.players });
 
+  let blockedAt = 0;
   function startHost(){
     if(hostH || !mp.room) return;
     hostState = "starting";
@@ -8895,6 +8938,11 @@ DC.room = (() => {
       opened(){ hostState = "open"; changed(); },
       trouble(kind){ hostState = kind; changed(); },
       connection: welcome,
+      blocked(){
+        if(Date.now() - blockedAt < 60000) return;
+        blockedAt = Date.now();
+        DC.toast("A device found your room but couldn't connect: the network between the two devices blocks it.");
+      },
     });
     clearInterval(pingTimer);
     pingTimer = setInterval(pingAll, PING);
@@ -9217,7 +9265,8 @@ DC.room = (() => {
         buttons: [{ label: "Join", primary: true, run: () => { J.name = cleanName(overlay.querySelector("input").value); connect(); } }, { label: "Not now", run: leave }] };
       case "connecting": return { title: `Connecting to room ${J.room}…`, message: "Reaching the DM's app.", buttons: [leaveBtn] };
       case "waiting": return { title: "Waiting for the DM to let you in…", message: `The DM sees your request${J.name ? `, ${J.name}` : ""}.`, buttons: [{ label: "Cancel", run: leave }] };
-      case "absent": return { title: "Waiting for the DM…", message: J.closed ? "The DM closed the room. This keeps trying by itself until it opens again." : "The DM's room isn't open right now. This keeps trying by itself every few seconds.", warning: net, buttons: [leaveBtn] };
+      case "absent": if(J.net === "timeout" && !J.closed) return { title: "Can't connect to the DM's app", message: "This device can't get a connection to the DM's computer: the network between them blocks it. This keeps trying by itself every few seconds.", warning: "If you're on mobile data, try the same Wi-Fi as the DM.", buttons: [leaveBtn] };
+        return { title: "Waiting for the DM…", message: J.closed ? "The DM closed the room. This keeps trying by itself until it opens again." : "The DM's room isn't open right now. This keeps trying by itself every few seconds.", warning: net, buttons: [leaveBtn] };
       case "in": return { title: `You're in, ${J.name}`, message: J.creatures.length ? `You control: ${J.creatures.join(", ")}.` : "The DM hasn't given you any creatures yet.",
         note: "The shared encounter will show here in a later version of the app.", buttons: [{ label: "OK", primary: true, run: () => { J.hidden = true; changed(); } }, leaveBtn] };
       case "out": return { title: J.why === "revoked" ? "The DM removed you from the room" : "The DM didn't let you in", message: J.why === "revoked" ? "To come back, ask to join again." : "You can ask again if this was a mistake.",
@@ -9286,7 +9335,27 @@ DC.room = (() => {
       btn.classList.toggle("dc-room-live", mp.open && hostState === "open");
     }
     btn.classList.toggle("dc-room-ask-on", requests.length > 0);
+    renderLive();
   }
+  // the LIVE badge in the bar: green while the room is open (or the player is in), amber while it can't be reached
+  const live = document.getElementById("dcLiveBadge");
+  function renderLive(){
+    if(!live) return;
+    let text = "", kind = "";
+    if(J){ if(J.state === "in"){ text = `LIVE · Room ${J.room}`; kind = "on"; } }
+    else if(mp.open){
+      if(hostState === "open"){ text = `LIVE · ${mp.room} · ${online.size} online`; kind = "on"; }
+      else if(hostState === "starting"){ text = `Opening ${mp.room}…`; kind = "wait"; }
+      else { text = `${mp.room} offline`; kind = "wait"; }
+      if(requests.length) text += ` · ${requests.length} asking`;
+    }
+    live.hidden = !text;
+    live.querySelector(".dc-live-text").textContent = text;
+    live.classList.toggle("wait", kind === "wait");
+    live.classList.toggle("ask", !J && requests.length > 0);
+    live.title = J ? `You're in room ${J.room}` : hostState === "open" ? `Room ${mp.room} is open: click to see who's in` : "The room can't be reached right now (no internet?): it keeps trying";
+  }
+  if(live) live.addEventListener("click", () => { if(J) playerWindow(); else openWindow(); });
   function changed(){ renderBtn(); renderWin(); renderJoin(); }
   if(btn) btn.addEventListener("click", () => { if(J) playerWindow(); else openWindow(); });
 
