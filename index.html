@@ -4356,6 +4356,24 @@ html.dc-join-up .dc-bar, html.dc-join-up .dc-part, html.dc-join-up .dice-fab{ di
 .dc-live.ask{ box-shadow: 0 0 0 4px #ffb02e, 0 0 18px rgba(255, 176, 46, .6); }
 @keyframes dc-live-pulse{ 0%{ box-shadow: 0 0 0 0 rgba(255, 255, 255, .8); } 70%{ box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); } 100%{ box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
 @media (prefers-reduced-motion: reduce){ .dc-live-dot{ animation: none; } }
+/* characters across devices (js/255-room-chars.js, multiplayer step M5) */
+html.dc-in-room .dc-tab[data-section="encounter"], html.dc-in-room .dc-tab[data-section="roster"]{ display: none; }   /* put aside while in a room */
+.dc-join .dc-room-dim{ color: var(--dc-text-dim, #ddd); font-size: 16px; }
+.dc-join .dc-room-chars{ margin: 14px 0 6px; text-align: left; }
+.dc-join .dc-room-chars-h{ margin: 0 0 8px; font: 700 17px/1.3 var(--dc-serif); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--dc-gold, #d6ab52), #fff 45%); }
+.dc-join .dc-room-char{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 12px; margin: 0 0 8px;
+  border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(0, 0, 0, .25); font-size: 18px; color: #fff; }
+.dc-join .dc-room-char .dc-panel-btn{ width: auto; min-height: 44px; margin: 0; }
+.dc-room-ok{ color: #9ff0ae; font-weight: 700; font-size: 16px; }
+.dc-win .dc-room-vs{ display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; margin: 0 0 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(0, 0, 0, .25); }
+.dc-win .dc-room-who{ display: inline-block; min-width: 64px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--dc-text-dim, #ddd); }
+.dc-win .dc-room-changes{ margin: 2px 0 8px; font-size: 16px; }
+.dc-win .dc-room-changes summary{ cursor: pointer; color: #ffe3a3; padding: 4px 0; }
+.dc-win .dc-room-changes ul{ margin: 4px 0 0; padding-left: 20px; max-height: 220px; overflow: auto; }
+.dc-win .dc-room-changes li{ margin: 2px 0; }
+/* "Let in as …" a player who is offline (a guest coming back on a new page) */
+.dc-win .dc-room-as{ display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 6px 0 4px; }
+.dc-win .dc-room-as .dc-win-btn{ white-space: normal; text-align: left; height: auto; padding: 8px 16px; line-height: 1.3; }
 </style>
 </head>
 <body>
@@ -4580,10 +4598,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-12-01.0b7672e";
+DC.VERSION = "2026-12-01.8e6b620";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1796116939") || 0;
+DC.COMMIT_TIME = Number("1796126211") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -5085,6 +5103,16 @@ DC.folder = (() => {
       setup = null;
       return connect(d, "device");
     },
+    // phones and tablets, one button (user, 2026-12-01): a folder when the device can give one, else Chrome's storage.
+    // Cancelling the folder window keeps the choice open; a picker that doesn't work falls back to Chrome's storage.
+    async saveToStorage(){
+      if(can){
+        const r = await this.choose();
+        if(r.ok || r.cancelled || root) return r;
+        note = "";
+      }
+      return this.keepOnDevice();
+    },
     // a guest in a room: an empty folder in memory, gone when the page closes
     async guest(){
       const d = DC.device.memFolder();
@@ -5159,6 +5187,10 @@ DC.bar = (() => {
     || matchMedia("(prefers-reduced-motion: reduce)").matches;
   // instant: no slide (opening the app on the section open last time)
   function go(name, { instant = false } = {}){
+    // a player in someone's room: their own encounter and roster are put aside (multiplayer M5, 250-room.js)
+    if(document.documentElement.classList.contains("dc-in-room") && SECTIONS[name] && SECTIONS[name].part !== "sheet"){
+      DC.toast("You're in a room: the shared encounter comes in a later version of the app."); return;
+    }
     const s = SECTIONS[name];
     if(!s || name === current) return;
     const from = current && SECTIONS[current];
@@ -5572,14 +5604,16 @@ DC.panel = (() => {
     // phones and tablets may keep the data in Chrome's own storage; a room link also offers joining as a guest
     // (multiplayer step M4)
     const D = DC.device, room = DC.link.room;
-    const keep = { label: "Keep it on this device", run: () => F().keepOnDevice() };
+    const keep = { label: "Save to storage", primary: true, run: () => F().saveToStorage() };
     const guest = { label: "Join as a guest (nothing kept)", run: () => F().guest() };
     if(st === "none" && D.canKeep){
       v.title = "Where should " + DC.APP_NAME + " keep your data?";
+      const dev = D.kind === "computer" ? "device" : D.kind;
       v.message = F().can
-        ? `Your characters, homebrew and compendium can go in a folder you choose, or Chrome can keep them on this ${D.kind === "computer" ? "device" : D.kind}. What Chrome keeps can't be seen in the file manager, and clearing Chrome's data for this site wipes it.`
-        : `Chrome keeps your characters, homebrew and compendium on this ${D.kind === "computer" ? "device" : D.kind}. They can't be seen in the file manager, and clearing Chrome's data for this site wipes them.`;
-      v.buttons = F().can ? [...v.buttons, keep] : [{ ...keep, primary: true }];
+        ? `Your characters, homebrew and compendium are saved on this ${dev}. It asks you for a folder to keep them in; where the ${dev} can't give one, Chrome keeps them in its own storage.`
+        : `Chrome keeps your characters, homebrew and compendium on this ${dev}, in its own storage.`;
+      v.note = "What Chrome keeps can't be seen in the file manager, and clearing Chrome's data for this site wipes it.";
+      v.buttons = [keep];
     }
     // the plain address: a player can type the DM's room code instead of opening the room's link
     if(!room && (st === "none" || st === "unsupported") && DC.net && DC.net.available && DC.room)
@@ -5588,7 +5622,7 @@ DC.panel = (() => {
       v.title = "Joining room " + room;
       if(st === "none" && !D.canKeep) v.message = `Your characters, homebrew and compendium are kept as normal files in a folder on this computer. Choose the folder ${DC.APP_NAME} already uses, or an empty folder to set up.`;
       v.buttons = [...v.buttons, guest];
-      v.note = "A guest keeps nothing on this device: for playing a creature for one evening.";
+      v.note = (v.note ? v.note + " " : "") + "A guest keeps nothing on this device: for playing a creature for one evening.";
     }
     if(note && st !== "unsupported") v.warning = note;
     return v;
@@ -8844,7 +8878,8 @@ DC.net = (() => {
     }
     function listen(ice){
       const p = peer = newPeer(PREFIX + room, ice);
-      p.on("open", () => { if(!closed && p === peer && opened) opened(); });
+      let wasOpen = false;
+      p.on("open", () => { wasOpen = true; if(!closed && p === peer && opened) opened(); });
       p.on("connection", c => {
         const stuck = setTimeout(() => { if(!closed && !c.open){ try{ c.close(); }catch(e){} if(blocked) blocked(); } }, JOIN_TIMEOUT);
         c.on("open", () => { clearTimeout(stuck); if(closed) return c.close(); connection(wrap(c)); });
@@ -8853,6 +8888,13 @@ DC.net = (() => {
       p.on("disconnected", () => { if(!closed && p === peer && !p.destroyed) try{ p.reconnect(); }catch(e){ again("network"); } });
       p.on("error", e => {
         if(closed || p !== peer) return;
+        // back on the server after a drop, it may still hold this address for a minute: try again later, keeping the
+        // players' connections (they don't go through the server)
+        if(e.type === "unavailable-id" && wasOpen){
+          if(trouble) trouble("network");
+          clearTimeout(timer); timer = setTimeout(() => { if(!closed && p === peer && !p.destroyed && p.disconnected) try{ p.reconnect(); }catch(err){ again("network"); } }, RETRY);
+          return;
+        }
         if(e.type === "unavailable-id") return again("taken");
         if(["network", "server-error", "socket-error", "socket-closed"].includes(e.type)) return again("network");
         console.warn("room host:", e.type, e.message);
@@ -8903,6 +8945,8 @@ DC.net = (() => {
 //   player -> DM   hello { v, ct, name, device, key, guest }   pong
 //   DM -> player   ping   wait   in { key, name, room, creatures }   creatures { creatures }
 //                  version { older: "player" | "dm" }   out { why: "turned" | "revoked" }   closed
+// Other messages belong to later steps (255-room-chars.js for M5) and reach them through on(t, fn); those steps also
+// hear when players come and go (onEvent), send (sendTo, send), and add to the room window and the join screen.
 DC.room = (() => {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const commit = v => { const p = String(v).split("."); return (p[1] || p[0]).replace(/-dev$/, ""); };
@@ -8919,6 +8963,9 @@ DC.room = (() => {
   const saveSettings = patch => { const all = { ...settings(), ...patch }; for(const k of Object.keys(all)) if(all[k] === undefined) delete all[k]; DC.settings.set("multiplayer", all); };
 
   const btn = document.getElementById("dcRoomBtn");
+  // ---------- for later steps ----------
+  const handlers = {}, events = [], winParts = [], joinParts = [];
+  const emit = (kind, arg) => events.forEach(fn => { try{ fn(kind, arg); }catch(e){ console.error(e); } });
 
   // ======================= the DM's side =======================
   let mp = { room: "", open: false, players: [] };
@@ -8980,6 +9027,7 @@ DC.room = (() => {
     const bye = msg => { conn.send(msg); setTimeout(() => conn.close(), 600); };
     conn.onMessage(m => {
       conn.heard = Date.now();
+      if(m && typeof m === "object" && conn.who && handlers[m.t]){ const p = playerOf(conn.who); if(p) try{ handlers[m.t](m, p); }catch(e){ console.error(e); } return; }
       if(!m || typeof m !== "object" || m.t !== "hello" || conn.who || conn.req) return;
       clearTimeout(noHello);
       if(String(m.v) !== MY.v) return bye({ t: "version", older: (Number(m.ct) || 0) < MY.ct ? "player" : "dm" });
@@ -9000,7 +9048,7 @@ DC.room = (() => {
     conn.onClose(() => {
       clearTimeout(noHello);
       if(conn.req) dropRequest(conn.req);
-      if(conn.who && online.get(conn.who) === conn){ online.delete(conn.who); changed(); }
+      if(conn.who && online.get(conn.who) === conn){ online.delete(conn.who); changed(); const p = playerOf(conn.who); if(p) emit("offline", p); }
     });
   }
   function letIn(p, conn){
@@ -9010,6 +9058,7 @@ DC.room = (() => {
     online.set(p.key, conn);
     conn.send({ t: "in", key: p.key, name: p.name, room: mp.room, creatures: entryNames(p.creatures) });
     changed();
+    emit("online", p);
   }
   function dropRequest(r){
     const i = requests.indexOf(r);
@@ -9036,6 +9085,22 @@ DC.room = (() => {
     DC.toast(`${p.name} is in the room`);
   }
 
+  // a request let in as a player already in the room who is offline (a guest whose tab was closed, a phone whose storage
+  // was wiped): the new device gets that player's key, name and creatures. Only the DM's choice, never by the name typed.
+  function decideAs(r, p){
+    if(!requests.includes(r) || !mp.players.includes(p) || online.has(p.key)) return;
+    const conn = r.conn;
+    dropRequest(r);
+    p.device = r.device;
+    if(r.guest) p.guest = true; else delete p.guest;
+    saveRoom();
+    letIn(p, conn);
+    DC.toast(`${r.name || "The new device"} is in the room as ${p.name}`);
+  }
+  const offlinePlayers = () => mp.players.filter(p => !online.has(p.key));
+  const asLabel = p => { const names = entryNames(p.creatures); return `Let in as ${p.name}` + (names.length ? ` (controls ${names.join(", ")})` : ""); };
+  const asButtons = (attr) => offlinePlayers().map(p => `<button type="button" class="dc-win-btn" data-act="as" data-key="${esc(p.key)}"${attr}>${esc(asLabel(p))}</button>`).join("");
+
   // one join request at a time, in a window above everything; Escape leaves it waiting in the room window
   function askNext(){
     if(requests.some(r => r.w)) return;
@@ -9044,7 +9109,8 @@ DC.room = (() => {
     const w = r.w = DC.window.open({ part: null, className: "dc-ask dc-room-ask", label: "Join request", onCancel: () => { r.w = null; }, enter: () => decide(r, true) });
     w.box.insertAdjacentHTML("beforeend", `<div class="dc-win-title" role="heading" aria-level="2">${esc(r.name || "A player")} asks to join</div>
       <div class="dc-win-body"><p class="dc-room-big">On a ${esc(r.device)}${r.guest ? ", as a guest (nothing kept on their device)" : ""}.</p>
-      <p>Let them into room <b>${esc(mp.room)}</b>?</p></div>
+      <p>Let them into room <b>${esc(mp.room)}</b>?</p>
+      ${offlinePlayers().length ? `<p class="dc-room-dim">Someone coming back on a new device (a guest whose page was closed)? Let them in as that player: they get its creatures.</p><div class="dc-room-as">${asButtons("")}</div>` : ""}</div>
       <div class="dc-win-buttons"><button type="button" class="dc-win-btn primary main" data-act="in">Let in</button>
       <button type="button" class="dc-win-btn danger" data-act="away">Turn away</button>
       <button type="button" class="dc-win-btn" data-act="later">Decide later</button></div>`);
@@ -9052,6 +9118,7 @@ DC.room = (() => {
       const act = e.target.closest("button") && e.target.closest("button").dataset.act;
       if(act === "in") decide(r, true);
       if(act === "away") decide(r, false);
+      if(act === "as"){ const p = playerOf(e.target.closest("button").dataset.key); if(p) decideAs(r, p); }
       if(act === "later"){ r.w = null; w.close(); }
     });
     w.box.querySelector("[data-act=in]").focus();
@@ -9092,7 +9159,20 @@ DC.room = (() => {
     mp.players = mp.players.filter(q => q !== p); saveRoom();
     const c = online.get(p.key);
     if(c){ online.delete(p.key); c.who = null; c.send({ t: "out", why: "revoked" }); setTimeout(() => c.close(), 600); }
+    emit("removed", p);
     changed();
+  }
+  // a creature given to a player by a later step (a character they sent): refused during its own turn, or when
+  // another player controls it
+  function giveCreature(p, entryId){
+    if(!mp.players.includes(p) || p.creatures.includes(entryId)) return true;
+    if(mp.players.some(q => q !== p && q.creatures.includes(entryId))) return false;
+    if((DC.cf.turnEntries() || []).includes(entryId)) return false;
+    p.creatures.push(entryId); saveRoom();
+    const c = online.get(p.key);
+    if(c) c.send({ t: "creatures", creatures: entryNames(p.creatures) });
+    changed();
+    return true;
   }
 
   // ---------- the room window ----------
@@ -9120,13 +9200,14 @@ DC.room = (() => {
         <div class="dc-room-player-head"><span class="dc-room-dot${on ? " on" : ""}" aria-hidden="true"></span>
           <b>${esc(p.name)}</b><span class="dc-room-dim">${esc(p.device)}${p.guest ? ", guest" : ""} · ${on ? "online" : "offline"}</span></div>
         <div class="dc-room-player-creatures">${names.length ? "Controls: " + esc(names.join(", ")) : "No creatures yet"}</div>
+        ${winParts.map(fn => { try{ return fn(p) || ""; }catch(e){ console.error(e); return ""; } }).join("")}
         <div class="dc-room-player-btns"><button type="button" class="dc-win-btn" data-act="assign" data-key="${esc(p.key)}">Creatures…</button>
           <button type="button" class="dc-win-btn danger" data-act="revoke" data-key="${esc(p.key)}">Remove</button></div></div>`;
     }).join("");
     const reqs = requests.map((r, i) => `<div class="dc-room-player dc-room-req">
         <div class="dc-room-player-head"><b>${esc(r.name || "A player")}</b><span class="dc-room-dim">${esc(r.device)}${r.guest ? ", guest" : ""} · asks to join</span></div>
         <div class="dc-room-player-btns"><button type="button" class="dc-win-btn primary" data-act="in" data-i="${i}">Let in</button>
-          <button type="button" class="dc-win-btn danger" data-act="away" data-i="${i}">Turn away</button></div></div>`).join("");
+          <button type="button" class="dc-win-btn danger" data-act="away" data-i="${i}">Turn away</button>${asButtons(` data-i="${i}"`)}</div></div>`).join("");
     const body = win.box.querySelector(".dc-room-body");
     body.innerHTML = `<p class="dc-room-status ${st.kind}">${esc(st.text)}</p>
       ${MY.dev ? `<p class="dc-room-status warn">Your copy has changes not committed yet (version ${esc(DC.VERSION)}): players' copies may not match it exactly.</p>` : ""}
@@ -9159,6 +9240,7 @@ DC.room = (() => {
       if(act === "revoke" && p) revoke(p);
       if(act === "in" && r) decide(r, true);
       if(act === "away" && r) decide(r, false);
+      if(act === "as" && r && p) decideAs(r, p);
     });
     renderWin();
     win.box.querySelector("[data-act=close]").focus();
@@ -9174,7 +9256,8 @@ DC.room = (() => {
 
   function remember(){
     DC.link.set(J.room, J.key);
-    if(DC.folder.where !== "guest") saveSettings({ joined: { room: J.room, key: J.key, name: J.name } });
+    const prev = settings().joined || {};   // what a later step keeps with the room (sent characters) stays with that room only
+    if(DC.folder.where !== "guest") saveSettings({ joined: { ...(prev.room === J.room ? prev : {}), room: J.room, key: J.key, name: J.name } });
   }
   function forget(){
     if(DC.link.room) DC.link.set(null);
@@ -9221,14 +9304,15 @@ DC.room = (() => {
       J.state = "in"; J.net = ""; J.hidden = !!back; J.seenIn = true;
       remember();
       if(back) DC.toast(`Back in room ${J.room}`);
-      changed(); return;
+      changed(); emit("in"); return;
     }
     if(m.t === "creatures"){ J.creatures = Array.isArray(m.creatures) ? m.creatures : []; DC.toast(J.creatures.length ? "You now control: " + J.creatures.join(", ") : "The DM took back your creatures"); changed(); return; }
     if(m.t === "version"){ J.state = "version"; J.older = m.older === "dm" ? "dm" : "player"; J.hidden = false; stopTrying(); changed(); return; }
-    if(m.t === "out"){ J.state = "out"; J.why = m.why === "revoked" ? "revoked" : "turned"; J.hidden = false; forget(); stopTrying(); changed(); return; }
-    if(m.t === "closed"){ J.closed = true; }
+    if(m.t === "out"){ J.state = "out"; J.why = m.why === "revoked" ? "revoked" : "turned"; J.hidden = false; forget(); stopTrying(); changed(); emit("left"); return; }
+    if(m.t === "closed"){ J.closed = true; return; }
+    if(handlers[m.t]) try{ handlers[m.t](m); }catch(e){ console.error(e); }
   }
-  function leave(){ stopTrying(); forget(); J = null; changed(); }
+  function leave(){ stopTrying(); forget(); J = null; changed(); emit("left"); }
   // a room code typed by hand (the plain address, or the room window): six letters
   async function askCode(){
     for(let note = "";;){
@@ -9287,6 +9371,7 @@ DC.room = (() => {
       <div class="dc-panel-brand">${DC.APP_NAME_HTML}</div>
       <h1 id="dcJoinTitle">${esc(v.title)}</h1>
       <p class="dc-panel-msg">${esc(v.message)}</p>
+      ${J && J.state === "in" ? joinParts.map(fn => { try{ return fn() || ""; }catch(e){ console.error(e); return ""; } }).join("") : ""}
       ${v.input ? `<input class="dc-join-name" type="text" maxlength="30" autocomplete="nickname" aria-label="Your name" placeholder="Your name">` : ""}
       ${v.warning ? `<p class="dc-panel-warn">${esc(v.warning)}</p>` : ""}
       ${v.note ? `<p class="dc-panel-note">${esc(v.note)}</p>` : ""}
@@ -9312,12 +9397,6 @@ DC.room = (() => {
   // the player's own window from the Room button: who they are, what they control, Leave
   async function playerWindow(){
     if(!J) return;
-    if(J.hidden && J.state === "in"){
-      const leaveIt = await DC.window.ask({ title: `Room ${J.room}`, html: `<p class="dc-room-big">You're <b>${esc(J.name)}</b>.</p><p>${J.creatures.length ? "You control: " + esc(J.creatures.join(", ")) + "." : "The DM hasn't given you any creatures yet."}</p>`,
-        buttons: [{ label: "Close", value: false, primary: true, main: true }, { label: "Leave the room", value: true, danger: true }] });
-      if(leaveIt) leave();
-      return;
-    }
     J.hidden = false; changed();
   }
 
@@ -9356,7 +9435,12 @@ DC.room = (() => {
     live.title = J ? `You're in room ${J.room}` : hostState === "open" ? `Room ${mp.room} is open: click to see who's in` : "The room can't be reached right now (no internet?): it keeps trying";
   }
   if(live) live.addEventListener("click", () => { if(J) playerWindow(); else openWindow(); });
-  function changed(){ renderBtn(); renderWin(); renderJoin(); }
+  function changed(){
+    const inRoom = !!(J && J.key);
+    document.documentElement.classList.toggle("dc-in-room", inRoom);
+    if(inRoom && DC.bar && DC.bar.section !== "characters") DC.bar.go("characters", { instant: true });
+    renderBtn(); renderWin(); renderJoin();
+  }
   if(btn) btn.addEventListener("click", () => { if(J) playerWindow(); else openWindow(); });
 
   // the folder: the room's settings live in it; a player starts joining once their storage is ready
@@ -9383,11 +9467,320 @@ DC.room = (() => {
   addEventListener("pagehide", () => { stopTrying(); if(hostH) hostH.close(); });
 
   return {
+    // for later steps
+    on(t, fn){ handlers[t] = fn; },
+    onEvent(fn){ events.push(fn); },
+    addToWindow(fn){ winParts.push(fn); },
+    addToJoin(fn){ joinParts.push(fn); },
+    get role(){ return J ? "player" : mp.open || mp.players.length ? "dm" : null; },
+    get joined(){ return J && J.key ? { room: J.room, name: J.name, in: J.state === "in", guest: DC.folder.where === "guest" } : null; },
+    joinedSaved: () => settings().joined || null,
+    saveJoined(patch){ if(DC.folder.where !== "guest" && settings().joined) saveSettings({ joined: { ...settings().joined, ...patch } }); },
+    send(msg){ if(conn && J && J.state === "in") conn.send(msg); },
+    sendTo(p, msg){ const c = online.get(p.key); if(c) c.send(msg); return !!c; },
+    isOnline: p => online.has(p.key),
+    players: () => mp.players,
+    save: () => saveRoom(),
+    giveCreature,
+    redraw: () => changed(),
     get state(){ return J ? { role: "player", room: J.room, state: J.state, name: J.name, creatures: J.creatures.slice() } : { role: "dm", room: mp.room, open: mp.open, host: hostState, online: [...online.keys()].map(k => (playerOf(k) || {}).name), requests: requests.map(r => r.name), players: mp.players.map(p => ({ name: p.name, device: p.device, creatures: entryNames(p.creatures) })) }; },
     open: openWindow,
     askCode,
     joinByCode,
   };
+})();
+// Characters across devices (docs/MERGE-PLAN.md, multiplayer step M5). A player sends one of their own characters to
+// the DM; from then on every change to it, on either device, is written into the other device's copy and saved there.
+//
+// The player: the join screen lists their characters, each with "Send to the DM". A sent character is remembered
+// with the room (settings.json "multiplayer".joined.chars: [{ id, fp }]) and offered again by itself on every
+// reconnect. While in the room, the DM's sheet house rules are used (the player's own stay saved).
+// The DM: an offered character is matched by id, then by name. A new one is added (homebrew it uses comes along) and
+// its roster entry given to the player. The same one is just linked. A different one waits for the DM's choice: Keep
+// mine or Take theirs (a backup first), written on both devices. The link is kept per player
+// ("multiplayer".players[].chars: [{ pid, id, fp }]; pid is the player's id for it, id the DM's own).
+// fp: a fingerprint of the character as last synced, so a later join can say which side changed since.
+// Live: each save sends only the top-level fields that changed since the last send (portrait apart), at most every
+// 0.3 s per character; the other side writes them in. Two edits at nearly the same moment: the later one wins.
+// Sync of a character stops when either side deletes it or the DM removes the player; nothing is deleted on the other
+// device. The DM's room window lists, per player, what changed on their characters this session.
+//
+// Messages (on top of 250-room.js's):
+//   player -> DM   char { id, data, pic, hb, fp, auto }   charPatch { id, set, del }   charPic { id, pic }
+//                  (on a reconnect first just char { id, now, fp, auto }: the fingerprint of the player's copy; the
+//                  whole character only when the DM asks for it with charNeed, so an unchanged one costs a few bytes)
+//   DM -> player   charWait { id }   charOk { id, data?, pic? }   charEnd { id, why }   charNeed { id }   charPatch   charPic
+//                  rules { rules }
+//   (id is always the player's id for the character; pic: a data URL, null for none, missing to leave it)
+(() => {
+  const R = DC.room, C = () => DC.chars;
+  if(!R || !R.on) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const SEND_EVERY = 300;
+
+  // ---------- comparing ----------
+  const sorted = v => Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.keys(v).sort().reduce((o, k) => (o[k] = sorted(v[k]), o), {}) : v;
+  const stable = v => JSON.stringify(sorted(v === undefined ? null : v));
+  const SKIP = new Set(["id", "avatar"]);   // the id differs between devices; the portrait travels on its own
+  const fieldsOf = data => { const out = {}; for(const k of Object.keys(data || {})) if(!SKIP.has(k)) out[k] = stable(data[k]); return out; };
+  // values the sheet works out each time it draws a character (stale in a file until then): left out when two
+  // versions are compared, so a character only drawn on one device doesn't look changed. They still travel in patches.
+  const DERIVED = ["speed", "proficienciesText", "autoGrants", "hpAutoMax"];
+  // and a value filled in by its "auto" switch comes from the books, which two devices may have downloaded on
+  // different days
+  const AUTO = { ac: "acAuto", darkvision: "darkvisionAuto", size: "sizeAuto", hitDice: "hitDiceAuto", spellSlots: "spellSlotsAuto" };
+  const comparable = data => { const f = fieldsOf(data); DERIVED.forEach(k => delete f[k]);
+    for(const [k, sw] of Object.entries(AUTO)) if(data && data[sw]) delete f[k];
+    if(data && data.hpAuto && data.hp && typeof data.hp === "object"){ const { max, ...rest } = data.hp; f.hp = stable(rest); }
+    return f; };
+  const hash = s => { let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+  const fpOf = data => { const f = comparable(data); return hash(Object.keys(f).sort().map(k => k + "=" + f[k]).join("\n")); };
+  const sameData = (a, b) => fpOf(a) === fpOf(b);
+  // what differs, in words (the change list and the choice window)
+  const LABEL = { name: "name", hp: "HP", ac: "AC", acAuto: "AC", level: "level", classes: "classes", class: "classes", xp: "XP", inventory: "items",
+    currency: "money", spells: "spells", spellSlots: "spell slots", features: "features", featureUses: "feature uses", abilities: "ability scores",
+    savingThrows: "saving throws", skills: "skills", notes: "notes", theme: "look", avatarShape: "look", attacks: "attacks", race: "species",
+    bg: "background", background: "background", conditions: "conditions", conditionList: "conditions", activeConditions: "conditions", conditionEffects: "conditions", concentration: "concentration",
+    deathSaves: "death saves", exhaustion: "exhaustion", effects: "effects", hitDice: "Hit Dice", hitDiceUsed: "Hit Dice", inspiration: "inspiration",
+    heroicDie: "inspiration", bardicInspiration: "Bardic Inspiration", speed: "speed", otherSpeeds: "speed", customFields: "custom fields",
+    alignment: "alignment", playerName: "player name", attunement: "attunement" };
+  const words = k => LABEL[k] || String(k).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  const diffWords = (a, b) => { const fa = comparable(a), fb = comparable(b), out = new Set();
+    new Set([...Object.keys(fa), ...Object.keys(fb)]).forEach(k => { if(fa[k] !== fb[k]) out.add(words(k)); }); return [...out]; };
+  const hpOf = v => v && typeof v === "object" ? v : null;
+
+  // ======================= the player =======================
+  const mine = {};   // player's character id -> { state: "sending" | "waiting" | "linked", last: fields as synced, pic, timer }
+  const links = () => ((R.joinedSaved() || {}).chars || []).filter(l => l && l.id);
+  function saveLinks(list){ R.saveJoined({ chars: list }); }
+  function setLink(id, fp){ const list = links().filter(l => l.id !== id); if(fp !== null) list.push({ id, fp }); saveLinks(list); }
+  async function offer(id, auto, full){
+    const data = C().get(id);
+    if(!data){ if(auto) setLink(id, null); return; }
+    const link = links().find(l => l.id === id);
+    mine[id] = { ...(mine[id] || {}), state: "sending", offered: fieldsOf(data) };
+    R.redraw();
+    if(auto && !full) R.send({ t: "char", id, now: fpOf(data), fp: link ? link.fp : "", auto: true });
+    else R.send({ t: "char", id, data, pic: await C().picture(id), hb: C().homebrew(id), fp: link ? link.fp : "", auto: !!auto });
+  }
+  R.on("charNeed", m => { if(links().some(l => l.id === m.id)) offer(String(m.id), true, true); });
+  // the player's own saves
+  function playerSaved(id){
+    const s = mine[id];
+    if(!s || s.state !== "linked" || !R.joined || !R.joined.in) return;
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => sendPatch(id, s, msg => R.send({ ...msg, id }), null), SEND_EVERY);
+  }
+  R.on("charWait", m => { if(mine[m.id]){ mine[m.id].state = "waiting"; R.redraw(); } });
+  R.on("charOk", async m => {
+    const id = String(m.id || "");
+    if(!C().get(id)) return;
+    if(m.data) await C().put(id, m.data, m.pic);
+    const data = C().get(id), was = mine[id] || {};
+    // the DM has what was offered (or its own version, just written here): a change made since then goes now
+    mine[id] = { ...was, state: "linked", last: m.data || !was.offered ? fieldsOf(data) : was.offered, pic: data.avatar || "" };
+    setLink(id, fpOf(data));
+    playerSaved(id);
+    if(m.data) DC.toast(`${data.name}: the DM's version is used`);
+    R.redraw();
+  });
+  R.on("charEnd", m => {
+    const id = String(m.id || ""), data = C().get(id);
+    delete mine[id]; setLink(id, null);
+    if(data) DC.toast(`${data.name} no longer syncs with the DM` + (m.why === "deleted" ? " (the DM deleted their copy)" : ""));
+    R.redraw();
+  });
+  R.on("rules", m => C().useHouseRules(m.rules || null));
+
+  // ---------- the join screen: the player's characters ----------
+  R.addToJoin(() => {
+    if(!C() || !C().ready()) return "";
+    const list = C().list();
+    if(R.joined && R.joined.guest) return "";
+    const linked = new Set(links().map(l => l.id));
+    const rows = list.map(c => {
+      const s = mine[c.id], st = s ? s.state : linked.has(c.id) ? "sending" : "";
+      const status = st === "linked" ? `<span class="dc-room-ok">Synced with the DM</span>` : st === "waiting" ? `<span class="dc-room-dim">The DM is choosing which version to use…</span>`
+        : st === "sending" ? `<span class="dc-room-dim">Sending…</span>` : `<button type="button" class="dc-panel-btn" data-char-send="${esc(c.id)}">Send to the DM</button>`;
+      return `<div class="dc-room-char"><div><b>${esc(c.name)}</b>${c.level || c.classes ? ` <span class="dc-room-dim">${esc([c.classes, c.level ? "level " + c.level : ""].filter(Boolean).join(", "))}</span>` : ""}</div>${status}</div>`;
+    }).join("");
+    return `<div class="dc-room-chars"><h2 class="dc-room-chars-h">Your characters</h2>${rows || `<p class="dc-room-dim">You have no characters on this device yet. Make one in Character Forge, then send it here.</p>`}
+      <p class="dc-room-dim">A character you send stays the same on both devices from then on: a change on either one shows on the other.</p></div>`;
+  });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-char-send]");
+    if(!b || !R.joined || !R.joined.in) return;
+    offer(b.dataset.charSend, false);
+  });
+
+  // ======================= the DM =======================
+  const theirs = new Map();   // "playerKey|pid" -> { state: "waiting" | "linked", last, pic, timer }
+  const changes = new Map();  // player key -> [{ at, text }] (this session)
+  const choices = [];         // offers waiting for the DM's choice, one window at a time
+  let choosing = false;
+  const tk = (p, pid) => p.key + "|" + pid;
+  const charsOf = p => (p.chars = Array.isArray(p.chars) ? p.chars : []);
+  const linkOf = (p, pid) => charsOf(p).find(l => l.pid === pid);
+  const note = (p, text) => { const l = changes.get(p.key) || []; l.unshift({ at: Date.now(), text }); if(l.length > 60) l.length = 60; changes.set(p.key, l); R.redraw(); };
+  function setDmLink(p, pid, id, fp){ const list = charsOf(p).filter(l => l.pid !== pid); if(id) list.push({ pid, id, fp }); p.chars = list; R.save(); }
+
+  R.on("char", async (m, p) => {
+    const pid = String(m.id || ""), data = m.data;
+    if(!pid || !C() || !C().ready()) return;
+    const link = linkOf(p, pid);
+    if(!data && m.now){   // a reconnect: unchanged on both sides is linked at once; anything else needs the whole character
+      const cur = link && C().get(link.id);
+      if(link && !cur){ setDmLink(p, pid, null); R.sendTo(p, { t: "charEnd", id: pid, why: "deleted" }); return; }
+      if(cur && fpOf(cur) === m.now){ linked(p, pid, link.id); R.sendTo(p, { t: "charOk", id: pid }); return; }
+      R.sendTo(p, { t: "charNeed", id: pid });
+      return;
+    }
+    if(!data || typeof data !== "object") return;
+    let myId = link && C().get(link.id) ? link.id : null;
+    if(link && !myId && m.auto){ setDmLink(p, pid, null); R.sendTo(p, { t: "charEnd", id: pid, why: "deleted" }); return; }
+    if(!myId){
+      const takenBy = id => R.players().some(q => q !== p && charsOf(q).some(l => l.id === id));
+      const all = C().list().filter(c => !takenBy(c.id));
+      const hit = all.find(c => c.id === data.id) || all.find(c => c.name.trim().toLowerCase() === String(data.name || "").trim().toLowerCase());
+      myId = hit ? hit.id : null;
+    }
+    if(!myId){   // new here
+      await C().addHomebrew(m.hb);
+      const id = C().get(data.id) ? newId() : data.id;
+      await C().put(id, data, m.pic === undefined ? null : m.pic);
+      linked(p, pid, id);
+      R.sendTo(p, { t: "charOk", id: pid });
+      note(p, `${data.name}: sent to you and added to your characters`);
+      return;
+    }
+    const cur = C().get(myId);
+    if(sameData(cur, data)){ linked(p, pid, myId); R.sendTo(p, { t: "charOk", id: pid }); return; }
+    R.sendTo(p, { t: "charWait", id: pid });
+    choices.push({ p, pid, myId, m, link });
+    nextChoice();
+  });
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  function linked(p, pid, myId){
+    const data = C().get(myId);
+    setDmLink(p, pid, myId, fpOf(data));
+    theirs.set(tk(p, pid), { state: "linked", last: fieldsOf(data), pic: data.avatar || "" });
+    give(p, myId);
+    R.redraw();
+  }
+  // its roster entry, to the player (it appears a moment after the sheet publishes it)
+  function give(p, myId, tries = 0){
+    const e = (DC.cf.entries() || []).find(x => x.cfId === myId);
+    if(!e){ if(tries < 25) setTimeout(() => give(p, myId, tries + 1), 200); return; }
+    if(p.creatures.includes(e.id)) return;
+    if(!R.giveCreature(p, e.id)) DC.toast(`${e.name} wasn't given to ${p.name}: another player controls it, or it's its turn. Use Creatures… in the room window.`);
+  }
+  async function nextChoice(){
+    if(choosing || !choices.length) return;
+    choosing = true;
+    const { p, pid, myId, m, link } = choices.shift();
+    try{
+      const cur = C().get(myId);
+      if(!cur || !R.players().includes(p)) return;
+      const theirChanged = m.fp ? fpOf(m.data) !== m.fp : null, myChanged = link && link.fp ? fpOf(cur) !== link.fp : null;
+      const since = theirChanged === null && myChanged === null ? "" : `Changed since the last time: ${[myChanged ? "yours" : "", theirChanged ? "theirs" : ""].filter(Boolean).join(" and ") || "neither (they differed already)"}.`;
+      const facts = d => { const hp = hpOf(d.hp); return [d.ac != null ? "AC " + d.ac : "", hp && hp.current != null ? "HP " + hp.current : "", d.level ? "level " + d.level : ""].filter(Boolean).join(" · "); };
+      const pick = await DC.window.ask({ title: `${p.name} sent ${cur.name}: which version?`, className: "dc-room-ask",
+        html: `<p class="dc-room-big">You have ${esc(cur.name)} too, and the two versions differ. The one you pick is used and saved on both devices.</p>
+          <div class="dc-room-vs"><div><span class="dc-room-who">Yours</span> <b>${esc(cur.name)}</b> <span class="dc-room-dim">${esc(facts(cur))}</span></div>
+          <div><span class="dc-room-who">Theirs</span> <b>${esc(m.data.name)}</b> <span class="dc-room-dim">${esc(facts(m.data))}</span></div></div>
+          <p>Differs in: ${esc(diffWords(cur, m.data).join(", ") || "other details")}.</p>${since ? `<p class="dc-room-dim">${esc(since)}</p>` : ""}`,
+        buttons: [{ label: "Keep mine", value: "mine", primary: true, main: true }, { label: "Take theirs", value: "theirs" }, { label: "Decide later", value: null }] });
+      if(!R.players().includes(p)) return;
+      if(pick && !R.isOnline(p)){ DC.toast(`${p.name} went offline before your choice reached them: it asks again when they reconnect.`); return; }
+      if(!pick){ DC.toast(`${cur.name} doesn't sync until you choose: it asks again when ${p.name} reconnects.`); return; }
+      if(pick === "theirs"){
+        await DC.backups.make();
+        await C().addHomebrew(m.hb);
+        await C().put(myId, m.data, m.pic === undefined ? null : m.pic);
+        linked(p, pid, myId);
+        R.sendTo(p, { t: "charOk", id: pid });
+        note(p, `${m.data.name}: their version taken`);
+      } else {
+        linked(p, pid, myId);
+        R.sendTo(p, { t: "charOk", id: pid, data: C().get(myId), pic: await C().picture(myId) });
+        note(p, `${cur.name}: your version kept and sent`);
+      }
+    } finally { choosing = false; nextChoice(); }
+  }
+  // the DM's own saves: to the player whose character it is
+  function dmSaved(id){
+    for(const p of R.players()) for(const l of charsOf(p)){
+      if(l.id !== id) continue;
+      const s = theirs.get(tk(p, l.pid));
+      if(!s || s.state !== "linked" || !R.isOnline(p)) continue;
+      clearTimeout(s.timer);
+      s.timer = setTimeout(() => sendPatch(id, s, msg => R.sendTo(p, { ...msg, id: l.pid }), () => setDmLink(p, l.pid, id, fpOf(C().get(id)))), SEND_EVERY);
+    }
+  }
+  R.onEvent((kind, p) => {
+    if(kind === "online"){ R.sendTo(p, { t: "rules", rules: C() && C().ready() ? C().houseRules() : null }); for(const l of charsOf(p)) theirs.delete(tk(p, l.pid)); }
+    if(kind === "offline" || kind === "removed") for(const k of [...theirs.keys()]) if(k.startsWith(p.key + "|")) theirs.delete(k);
+    if(kind === "in") for(const l of links()) offer(l.id, true);
+    if(kind === "left"){ for(const k of Object.keys(mine)) delete mine[k]; if(C()) C().useHouseRules(null); }
+  });
+
+  // ======================= both: sending and receiving changes =======================
+  async function sendPatch(id, s, send, afterSent){
+    const data = C().get(id);
+    if(!data) return;
+    const now = fieldsOf(data), set = {}, del = [];
+    for(const k of Object.keys(now)) if(now[k] !== s.last[k]) set[k] = data[k];
+    for(const k of Object.keys(s.last)) if(!(k in now)) del.push(k);
+    if(Object.keys(set).length || del.length){ send({ t: "charPatch", set, del }); s.last = now; }
+    if((data.avatar || "") !== s.pic){ s.pic = data.avatar || ""; send({ t: "charPic", pic: await C().picture(id) || (String(data.avatar || "").startsWith("data:") ? data.avatar : null) }); }
+    if(R.joined) setLink(id, fpOf(data)); else if(afterSent) afterSent();
+  }
+  function receivePatch(id, s, m){
+    const set = m.set && typeof m.set === "object" ? m.set : {}, del = Array.isArray(m.del) ? m.del : [];
+    const before = C().get(id);
+    if(!before || !C().patch(id, set, del)) return null;
+    const after = C().get(id);
+    s.last = fieldsOf(after);
+    return { before, after, keys: Object.keys(set).concat(del) };
+  }
+  // the player's side receives with its own id; the DM's with the player's id, mapped to the DM's own
+  R.on("charPatch", (m, p) => {
+    if(!p){ const s = mine[m.id]; if(s && s.state === "linked" && receivePatch(m.id, s, m)) setLink(m.id, fpOf(C().get(m.id))); return; }
+    const l = linkOf(p, m.id), s = l && theirs.get(tk(p, m.id));
+    if(!l || !s || s.state !== "linked") return;
+    if(!C().get(l.id)){ setDmLink(p, m.id, null); R.sendTo(p, { t: "charEnd", id: m.id, why: "deleted" }); return; }
+    const r = receivePatch(l.id, s, m);
+    if(!r) return;
+    l.fp = fpOf(r.after); R.save();
+    const exact = {};
+    { const a = hpOf(r.before.hp) || {}, b = hpOf(r.after.hp) || {};
+      if(a.current !== b.current) exact.HP = `HP ${a.current ?? "?"} → ${b.current ?? "?"}`; else if(a.temp !== b.temp) exact.HP = `temp HP ${a.temp || 0} → ${b.temp || 0}`; }
+    if(r.before.ac !== r.after.ac) exact.AC = `AC ${r.before.ac} → ${r.after.ac}`;
+    const parts = [...new Set(r.keys.map(k => exact[words(k)] || words(k) + " changed"))];
+    note(p, `${r.after.name}: ${parts.join(", ")}`);
+  });
+  R.on("charPic", async (m, p) => {
+    if(!p){ const s = mine[m.id]; if(s && s.state === "linked"){ await C().setPicture(m.id, m.pic || null); s.pic = (C().get(m.id) || {}).avatar || ""; } return; }
+    const l = linkOf(p, m.id), s = l && theirs.get(tk(p, m.id));
+    if(!l || !s || s.state !== "linked") return;
+    await C().setPicture(l.id, m.pic || null);
+    s.pic = (C().get(l.id) || {}).avatar || "";
+    note(p, `${(C().get(l.id) || {}).name}: portrait changed`);
+  });
+
+  // every save of a character on this device
+  let hooked = false;
+  const hook = () => { if(hooked || !DC.chars) return; hooked = true; DC.chars.onSaved(id => { if(R.joined) playerSaved(id); else dmSaved(id); }); };
+  hook(); addEventListener("DOMContentLoaded", hook);
+
+  // ---------- the DM's room window: per player, their characters and this session's changes ----------
+  R.addToWindow(p => {
+    const list = charsOf(p).map(l => (C() && C().get(l.id) || {}).name).filter(Boolean);
+    const lines = changes.get(p.key) || [];
+    const time = at => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return (list.length ? `<div class="dc-room-player-creatures">Their characters: ${esc(list.join(", "))}</div>` : "")
+      + (lines.length ? `<details class="dc-room-changes"><summary>Changes this session (${lines.length})</summary><ul>${lines.map(x => `<li><span class="dc-room-dim">${time(x.at)}</span> ${esc(x.text)}</li>`).join("")}</ul></details>` : "");
+  });
 })();
 </script>
 <script>
@@ -10874,7 +11267,7 @@ async function loadAppSettings(){ return DC.settings.get("sheet"); }
 function saveAppSettings(){
   if(!dirHandle || !store) return;
   DC.settings.set("sheet", {activeId:store.activeId, editMode:store.editMode, activeTab:store.activeTab,
-                            actionFilter:store.actionFilter, houseRules});
+                            actionFilter:store.actionFilter, houseRules: roomHouseRulesOwn || houseRules});
 }
 // Character Forge only works against a connected folder — this loads (or
 // initializes) everything that folder holds: settings, characters, and a
@@ -10969,6 +11362,8 @@ const KNOWN_FORMULA_PRESETS = {
 };
 // The campaign's rules are live out of the box; "Clear all" in the Rules
 // popover puts everything back on the 2024 tables.
+// while in someone's room (multiplayer M5) their house rules are used; the user's own wait here, and are the ones saved
+let roomHouseRulesOwn = null;
 let houseRules = {
   preparedFormulas: Object.assign({}, PREPARED_FORMULA_PRESETS),
   knownFormulas: Object.assign({}, KNOWN_FORMULA_PRESETS)
@@ -13889,6 +14284,7 @@ function queueCharacterWrite(c){
   if(!dirHandle || !c || c.placeholder) return;   // the welcome screen's stand-in is never saved
   writeCharacterFile(dirHandle, c);
   cfPublishSoon(c);   // its roster entry follows (635-roster-link.js)
+  if(DC.chars) DC.chars.saved(c.id);   // and its copy on another device, in a room (638-room-chars.js)
 }
 async function deleteCharacterFile(root, character){
   const name = characterFileNames.get(character.id) || characterFileName(character, store ? store.characters : [character]);
@@ -30976,6 +31372,106 @@ function booksScreenEnd(){
   host.classList.remove("cf-loading-on");
   updateBooksProgress();
 }
+/* ---------- characters across devices (docs/MERGE-PLAN.md, multiplayer step M5) ----------
+   The sheet's side of shell/js/255-room-chars.js: a player sends a character to the DM, and from then on every
+   change on either device is written into the other device's copy. This door gives the shell whole characters,
+   their portraits and homebrew, takes whole characters and changed fields back, and tells it about every save. A
+   change that came from the other device is written into the same object (as undo does, so open windows stay
+   right) and isn't an undo step on this device. */
+const roomCharWatchers = [];
+const roomCharFind = id=> store && store.characters.find(c=> c.id === id && !c.placeholder) || null;
+const roomBlobToUrl = blob=> new Promise((ok, no)=>{ const r = new FileReader(); r.onload = ()=> ok(r.result); r.onerror = ()=> no(r.error); r.readAsDataURL(blob); });
+// pic: a data URL (that picture), null (no portrait), undefined (leave the portrait as it is)
+async function roomCharPortrait(c, pic, data){
+  if(pic === undefined) return;
+  await deleteAvatarFileIfAny(c).catch(()=>{});
+  if(pic) c.avatar = await saveAvatarFile(c, await (await fetch(pic)).blob());
+  else c.avatar = data && String(data.avatar || "").startsWith("data:") ? data.avatar : "";
+}
+function roomCharRedraw(c, {header = false, theme = false} = {}){
+  if(store.activeId !== c.id){ if(header) renderHeader(); return; }
+  if(theme) applyTheme(c.theme || DEFAULT_THEME);
+  if(header) renderHeader();
+  render();
+}
+DC.chars = {
+  ready: ()=> !!store,
+  list: ()=> store ? store.characters.filter(c=> !c.placeholder).map(c=> ({id:c.id, name:c.name || "Unnamed",
+    level:(c.classes||[]).reduce((n, cl)=> n + (+cl.level || 0), 0) || c.level || "", classes:(c.classes||[]).map(cl=> cl.name).filter(Boolean).join(" / ")})) : [],
+  // a copy with the values the sheet works out when it draws (AC, attacks, darkvision ...) filled in, as drawing would:
+  // a character drawn on one device only would otherwise look changed there
+  get(id){
+    const c = roomCharFind(id); if(!c) return null;
+    const d = JSON.parse(JSON.stringify(c));
+    try{ syncAutoAttacks(d, buildContext(d)); }catch(e){ console.warn("room: couldn't work out", c.name, e); }
+    return d;
+  },
+  // the portrait as a data URL when it is a file (a pasted one is inside the character already)
+  async picture(id){
+    const c = roomCharFind(id);
+    if(!c || !c.avatar || String(c.avatar).startsWith("data:")) return null;
+    try{ return await roomBlobToUrl(await (await avatarFileHandle(c.avatar)).getFile()); }catch(e){ return null; }
+  },
+  homebrew(id){ const c = roomCharFind(id); const used = c ? shareHomebrewOf(c) : []; return used.length ? hbExportData(used) : null; },
+  // homebrew a character uses: entries this device doesn't have are added; one with the same name stays as it is here
+  async addHomebrew(hb){ if(hb) await hbImport(hb, {quiet:true, decide:()=> "skip"}); },
+  // a whole character under this id: added, or written over the one here
+  async put(id, data, pic){
+    if(!store) return;
+    const c = JSON.parse(JSON.stringify(data));
+    c.id = id; migrateCharacter(c);
+    const old = roomCharFind(id);
+    if(!old){
+      c.name = uniqueCharacterName(c.name, store.characters, id);
+      c.avatar = ""; await roomCharPortrait(c, pic === undefined ? null : pic, data);
+      store.characters.push(c);
+      queueCharacterWrite(c);
+      save(); renderHeader(); render();
+      await cfPublishAll();
+      return;
+    }
+    c.name = uniqueCharacterName(c.name, store.characters, id);
+    c.avatar = old.avatar;
+    await roomCharPortrait(c, pic, data);
+    Object.keys(old).forEach(k=>{ if(!(k in c)) delete old[k]; });
+    Object.assign(old, c);
+    h0Settle(old);
+    queueCharacterWrite(old);
+    save();
+    roomCharRedraw(old, {header:true, theme:true});
+  },
+  // fields that changed on the other device
+  patch(id, set, del){
+    const c = roomCharFind(id); if(!c) return false;
+    Object.assign(c, set || {});
+    (del || []).forEach(k=>{ if(k !== "id") delete c[k]; });
+    c.id = id;
+    if(set && "name" in set) c.name = uniqueCharacterName(c.name, store.characters, id);
+    h0Settle(c);
+    queueCharacterWrite(c);
+    roomCharRedraw(c, {header: !!(set && ("name" in set || "classes" in set)), theme: !!(set && "theme" in set)});
+    return true;
+  },
+  async setPicture(id, pic){
+    const c = roomCharFind(id); if(!c) return;
+    await roomCharPortrait(c, pic || null, null);
+    h0Settle(c);
+    queueCharacterWrite(c);
+    roomCharRedraw(c, {header:true});
+  },
+  saved(id){ roomCharWatchers.forEach(fn=>{ try{ fn(id); }catch(e){ console.error(e); } }); },
+  onSaved(fn){ roomCharWatchers.push(fn); },
+  // the DM's house rules, used while in their room (null: back to this device's own)
+  houseRules: ()=> JSON.parse(JSON.stringify(roomHouseRulesOwn || houseRules)),
+  useHouseRules(r){
+    if(r && typeof r === "object"){
+      if(!roomHouseRulesOwn) roomHouseRulesOwn = houseRules;
+      houseRules = Object.assign({preparedFormulas:{}, knownFormulas:{}}, JSON.parse(JSON.stringify(r)));
+    } else if(roomHouseRulesOwn){ houseRules = roomHouseRulesOwn; roomHouseRulesOwn = null; }
+    else return;
+    if(store) render();
+  },
+};
 /* ---------- init ---------- */
 let popoversInitialized = false;
 function ensurePopoversInitialized(){
@@ -33997,7 +34493,7 @@ async function cfEndList(){
 // the creatures a character's spell can target, or null when no encounter is running
 // the room (multiplayer step M4): every roster entry a player may be given, and the entries whose turn it is now (their
 // controller can't change during their own turn)
-function cfRosterEntries(){ return roster.map(r=>({id:r.id,name:r.name,type:r.type,typeLabel:TYPE_LABELS[r.type]||r.type,cf:!!r.cfId})); }
+function cfRosterEntries(){ return roster.map(r=>({id:r.id,name:r.name,type:r.type,typeLabel:TYPE_LABELS[r.type]||r.type,cf:!!r.cfId,cfId:r.cfId||null})); }
 function cfTurnEntries(){ if(!encounter||!encounter.currentGroupId)return []; return encounter.combatants.filter(c=>c.groupId===encounter.currentGroupId&&c.rosterId).map(c=>c.rosterId); }
 function cfEncounterCreatures(){ if(!encounter)return null; return encounter.combatants.filter(c=>!c.isEvent).map(c=>{ const r=cfEntry(c); return {id:c.id,name:cName(c),type:c.type,cfId:r?r.cfId:null}; }); }
 // the effect a character cast, on each target; tied to the caster's concentration when the spell needs it (the caster's
