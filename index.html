@@ -3138,6 +3138,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .cond-line .eff-save-btns{ display:inline-flex; gap:6px; margin-left:auto; margin-right:10px; align-self:center; }
 .turn-banner .eff-save-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; }
 .turn-banner .eff-save-row > span{ flex:1 1 auto; }
+/* What players see of a creature (js/225-room-fight.js, multiplayer step M6): the DM's controls in the creature's panel
+   and the mark in the initiative strip. Shown only while the room has players. */
+.rf-ctl{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(0, 0, 0, .22); font-size: 15px; }
+.rf-ctl-one{ margin: 6px 0 8px; padding: 6px 10px; font-size: 14px; }
+.rf-ctl-lab{ display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text); }
+.rf-ctl-lab svg, .rf-hide svg, .rf-mark svg{ width: 16px; height: 16px; }
+.rf-ctl .rf-name{ flex: 1 1 180px; min-width: 140px; max-width: 320px; font-size: 15px; }
+.rf-ctl label.rf-hide{ display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.rf-hide input{ width: 18px; height: 18px; }
+.rf-note{ flex-basis: 100%; color: var(--muted); font-size: 14px; }
+.rf-mark{ display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--amber);
+  color: var(--amber); font-size: 12px; font-weight: 700; }
 
 }
 </style>
@@ -3625,6 +3638,14 @@ body{ margin: 0; }
 :root.dc-bare .dc-bar{ display: none; }
 
 @media print{ .dc-bar{ display: none; } }
+/* a phone (035-bar-fold.js): short labels so the bar fits without the page scrolling sideways */
+.dc-bar.dc-folded-tight{ gap: 8px; padding: 0 8px; }
+.dc-bar.dc-folded-tight .dc-tab kbd, .dc-bar.dc-folded-tight .dc-menu-btn span{ display: none; }
+.dc-bar.dc-folded-tight .dc-tab{ font-size: 0; padding: 0 10px; }
+.dc-bar.dc-folded-tight .dc-tab::before{ content: attr(data-short); font-size: 14px; }
+.dc-bar.dc-folded-tight .dc-live{ padding: 0 12px; margin-right: 0; }
+.dc-bar.dc-folded-tight .dc-live-text{ display: none; }
+.dc-bar.dc-folded-tight .dc-live::after{ content: attr(data-short); }
 
 /* a narrow screen (shell/js/035-bar-fold.js): the right-hand buttons fold into the Menu button, a large list under it */
 .dc-bar-tools{ display: flex; align-items: center; gap: 20px; }
@@ -4357,7 +4378,7 @@ html.dc-join-up .dc-bar, html.dc-join-up .dc-part, html.dc-join-up .dice-fab{ di
 @keyframes dc-live-pulse{ 0%{ box-shadow: 0 0 0 0 rgba(255, 255, 255, .8); } 70%{ box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); } 100%{ box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } }
 @media (prefers-reduced-motion: reduce){ .dc-live-dot{ animation: none; } }
 /* characters across devices (js/255-room-chars.js, multiplayer step M5) */
-html.dc-in-room .dc-tab[data-section="encounter"], html.dc-in-room .dc-tab[data-section="roster"]{ display: none; }   /* put aside while in a room */
+html.dc-in-room .dc-tab[data-section="roster"]{ display: none; }   /* put aside while in a room (Encounter shows the room's fight) */
 .dc-join .dc-room-dim{ color: var(--dc-text-dim, #ddd); font-size: 16px; }
 .dc-join .dc-room-chars{ margin: 14px 0 6px; text-align: left; }
 .dc-join .dc-room-chars-h{ margin: 0 0 8px; font: 700 17px/1.3 var(--dc-serif); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--dc-gold, #d6ab52), #fff 45%); }
@@ -4374,6 +4395,71 @@ html.dc-in-room .dc-tab[data-section="encounter"], html.dc-in-room .dc-tab[data-
 /* "Let in as …" a player who is offline (a guest coming back on a new page) */
 .dc-win .dc-room-as{ display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 6px 0 4px; }
 .dc-win .dc-room-as .dc-win-btn{ white-space: normal; text-align: left; height: auto; padding: 8px 16px; line-height: 1.3; }
+/* A player's view of the room's fight (js/260-room-fight.js, multiplayer step M6): read across a table, often on a
+   phone, by someone who may not see well: large text, strong contrast, one column on a phone. */
+.dc-fight{ min-height: calc(100vh - var(--dc-bar-h)); background-color: #120e0a; color: var(--dc-ink, #f6ecd6); }
+.dcf{ box-sizing: border-box; max-width: 980px; margin: 0 auto; padding: 18px 18px 120px; font: 400 18px/1.45 "Inter", system-ui, sans-serif; }
+.dcf-head{ display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+.dcf-title{ margin: 0; font: 700 28px/1.2 var(--dc-serif, Georgia, serif); letter-spacing: .04em; color: var(--dc-gold-hi, #f3dca2); }
+.dcf-round-badge{ padding: 6px 14px; border-radius: 999px; border: 2px solid var(--dc-gold, #d6ab52); font-weight: 800; font-size: 19px; color: #fff; background: rgba(0, 0, 0, .45); }
+.dcf-spacer{ flex: 1; }
+.dcf-btn{ display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+  font: 600 17px/1 "Inter", system-ui, sans-serif; color: var(--dc-ink, #f6ecd6); background: rgba(0, 0, 0, .55); border: 1px solid color-mix(in srgb, var(--dc-gold, #d6ab52) 70%, transparent); }
+.dcf-btn:hover{ border-color: var(--dc-gold-hi, #f3dca2); }
+.dcf-btn:focus-visible{ outline: 3px solid var(--dc-gold-hi, #f3dca2); outline-offset: 3px; }
+.dcf-btn.primary{ color: #1c1208; border-color: var(--dc-gold-hi, #f3dca2); background: linear-gradient(180deg, #ecd393, var(--dc-gold, #d6ab52) 50%, #b08a3f); }
+.dcf-btn svg{ width: 20px; height: 20px; }
+.dcf-empty{ margin: 30px 0; padding: 22px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .55); font-size: 21px; text-align: center; color: #fff; }
+.dcf-list{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.dcf-card{ padding: 14px 16px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .16); background: rgba(10, 8, 6, .82); }
+.dcf-card.mine{ border-color: #7cc0ff; }
+.dcf-card.next{ border-color: #e8c25a; }
+.dcf-card.now{ border-color: #ffd96a; box-shadow: 0 0 0 3px rgba(255, 217, 106, .35), 0 0 22px rgba(255, 200, 80, .3); background: rgba(40, 30, 10, .9); }
+.dcf-top{ display: flex; align-items: center; gap: 14px; }
+.dcf-pic{ flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #aaa; object-fit: cover; background: #000; box-sizing: border-box; }
+.dcf-pic-letter{ display: inline-flex; align-items: center; justify-content: center; font: 800 28px/1 "Inter", system-ui, sans-serif; }
+.dcf-id{ flex: 1 1 auto; min-width: 0; }
+.dcf-name{ font: 700 23px/1.25 "Inter", system-ui, sans-serif; color: #fff; overflow-wrap: anywhere; }
+.dcf-you{ margin-left: 6px; padding: 2px 9px; border-radius: 999px; background: #1d4f7a; border: 1px solid #7cc0ff; font-size: 14px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; vertical-align: middle; }
+.dcf-sub{ font-size: 17px; color: #e6dccb; }
+.dcf-tag{ font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: 15px; }
+.dcf-mark{ flex: 0 0 auto; padding: 6px 12px; border-radius: 10px; font-weight: 800; font-size: 17px; letter-spacing: .04em; text-transform: uppercase; }
+.dcf-mark.now{ background: #ffd96a; color: #1c1208; }
+.dcf-mark.next{ border: 2px solid #e8c25a; color: #ffe39a; }
+.dcf-member{ margin-top: 10px; }
+.dcf-member + .dcf-member{ padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.dcf-mname{ font-weight: 700; font-size: 19px; color: #fff; margin-bottom: 4px; }
+.dcf-bar{ height: 16px; border-radius: 8px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3); overflow: hidden; margin: 6px 0; }
+.dcf-bar i{ display: block; height: 100%; border-radius: 8px; transition: width .4s ease; }
+@media (prefers-reduced-motion: reduce){ .dcf-bar i{ transition: none; } }
+.dcf-stats{ display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 20px; color: #fff; }
+.dcf-lab{ font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #e6dccb; }
+.dcf-temp{ color: #8fd0ff; font-weight: 700; }
+.dcf-dim{ color: #d9cfbf; font-size: 16px; }
+.dcf-chips{ display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
+.dcf-chip{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 2px solid; background: rgba(0, 0, 0, .5); font-weight: 700; font-size: 16px; }
+.dcf-chip svg{ width: 17px; height: 17px; }
+.dcf-conc{ color: #c9b7ff; border-color: #c9b7ff; }
+.dcf-down{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #6b1010; border: 2px solid #ff6b6b; color: #fff; font-weight: 800; font-size: 16px; }
+.dcf-down svg{ width: 17px; height: 17px; }
+.dcf-effects{ margin: 8px 0 0; padding-left: 20px; font-size: 17px; color: #fff; }
+.dcf-effects li{ margin: 4px 0; }
+.dcf-round{ text-align: center; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 15px; color: #e8c25a; padding: 2px 0; border-top: 2px dashed rgba(232, 194, 90, .6); }
+@media (max-width: 520px){
+  .dcf{ padding: 12px 10px 120px; font-size: 17px; }
+  .dcf-title{ font-size: 24px; }
+  .dcf-pic{ width: 54px; height: 54px; }
+  .dcf-name{ font-size: 21px; }
+}
+/* "Your turn" / "Up next" right under the top bar, on every tab; "The DM started a fight" at the bottom */
+.dcf-banner, .dcf-ask{ position: fixed; left: 0; right: 0; z-index: 47; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px;
+  padding: 10px 16px; font: 700 19px/1.3 "Inter", system-ui, sans-serif; color: #fff; }
+.dcf-banner[hidden], .dcf-ask[hidden]{ display: none; }
+.dcf-banner{ top: var(--dc-bar-h); background: #3a2c08; border-bottom: 2px solid #e8c25a; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.dcf-banner.now{ padding: 16px; font-size: 28px; background: linear-gradient(180deg, #7a5a0c, #4a3606); border-bottom: 3px solid #ffd96a; }
+.dcf-banner-text{ text-align: center; }
+.dcf-ask{ bottom: 0; background: #1d1710; border-top: 2px solid var(--dc-gold, #d6ab52); box-shadow: 0 -6px 18px rgba(0, 0, 0, .5); }
+html.dc-join-up .dcf-banner, html.dc-join-up .dcf-ask{ display: none; }
 </style>
 </head>
 <body>
@@ -4381,9 +4467,9 @@ html.dc-in-room .dc-tab[data-section="encounter"], html.dc-in-room .dc-tab[data-
   <!-- filled from DC.APP_NAME_HTML (shell/js/010-parts.js) -->
   <span class="dc-brand"></span>
   <nav class="dc-tabs" role="tablist" aria-label="Sections">
-    <button class="dc-tab" type="button" role="tab" data-section="characters">Character Forge <kbd>1</kbd></button>
-    <button class="dc-tab" type="button" role="tab" data-section="encounter">Encounter <kbd>2</kbd></button>
-    <button class="dc-tab" type="button" role="tab" data-section="roster">Roster <kbd>3</kbd></button>
+    <button class="dc-tab" type="button" role="tab" data-section="characters" data-short="Sheet">Character Forge <kbd>1</kbd></button>
+    <button class="dc-tab" type="button" role="tab" data-section="encounter" data-short="Encounter">Encounter <kbd>2</kbd></button>
+    <button class="dc-tab" type="button" role="tab" data-section="roster" data-short="Roster">Roster <kbd>3</kbd></button>
   </nav>
   <span class="dc-spacer"></span>
   <!-- an open room (shell/js/250-room.js): stays in the bar when the tools fold into Menu -->
@@ -4484,6 +4570,8 @@ html.dc-in-room .dc-tab[data-section="encounter"], html.dc-in-room .dc-tab[data-
 <div id="gate-root"></div>
 
 </div></div>
+<!-- a player's view of the room's fight (js/260-room-fight.js, multiplayer step M6): shown by the Encounter tab in a room -->
+<div class="dc-part dc-p-fight" data-dc-part="fight" hidden><div class="dc-fight"></div></div>
 <script>
 // PeerJS 1.5.5 (https://peerjs.com), MIT licence: Copyright (c) 2015 Michelle Bu and Eric Zhang.
 // Bundled with its dependencies by esbuild (minified) for DragonForge's multiplayer connection (shell/js/245-net.js):
@@ -4598,10 +4686,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-12-01.8e6b620";
+DC.VERSION = "2026-12-02.5888748";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1796126211") || 0;
+DC.COMMIT_TIME = Number("1796206545") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -5187,15 +5275,15 @@ DC.bar = (() => {
     || matchMedia("(prefers-reduced-motion: reduce)").matches;
   // instant: no slide (opening the app on the section open last time)
   function go(name, { instant = false } = {}){
-    // a player in someone's room: their own encounter and roster are put aside (multiplayer M5, 250-room.js)
-    if(document.documentElement.classList.contains("dc-in-room") && SECTIONS[name] && SECTIONS[name].part !== "sheet"){
-      DC.toast("You're in a room: the shared encounter comes in a later version of the app."); return;
-    }
-    const s = SECTIONS[name];
-    if(!s || name === current) return;
-    const from = current && SECTIONS[current];
+    // a player in someone's room: their own roster is put aside, and Encounter shows the room's fight instead of their
+    // own (multiplayer M5/M6, 250-room.js and 260-room-fight.js)
+    const room = document.documentElement.classList.contains("dc-in-room");
+    if(room && name === "roster"){ DC.toast("You're in a room: your own roster is put aside until you leave it."); return; }
+    const s = room && name === "encounter" ? { part: "fight" } : SECTIONS[name];
+    if(!s || (name === current && DC.active === s.part)) return;
+    const from = current && DC.active;
     // between the tracker's two views the tracker slides its own pages, as it did alone (its tab click does it)
-    if(from && from.part === s.part){
+    if(from && from === s.part && s.view){
       tracker().querySelector(`.tabs .tab[data-tab="${s.view}"]`).click();
       mark(name);
       return;
@@ -5292,17 +5380,19 @@ DC.bar = (() => {
 })();
 // The top bar on a narrow screen (a laptop): when Compendium, Shortcuts, Theme and the folder button don't fit beside
 // the section tabs, they fold into one large "Menu" button that opens them as a list (user, 2026-11-15); the tabs keep
-// their full size. If even that doesn't fit, the app's name steps aside too. On a wide screen nothing changes.
+// their full size. If even that doesn't fit, the app's name steps aside too, and on a phone the labels get short (no
+// key hints, Menu as an icon, LIVE without the room code). On a wide screen nothing changes.
 // It also keeps the bar as wide as the window (--dc-view-w, see shell/css/020-bar.css).
 DC.barFold = (() => {
   const bar = document.getElementById("dcBar"), tools = document.getElementById("dcBarTools"), menuBtn = document.getElementById("dcMenuBtn");
   const fits = () => bar.scrollWidth <= bar.clientWidth + 1;
   function measure(){
     document.documentElement.style.setProperty("--dc-view-w", document.documentElement.clientWidth + "px");
-    bar.classList.remove("dc-folded", "dc-folded-brand");
+    bar.classList.remove("dc-folded", "dc-folded-brand", "dc-folded-tight");
     if(fits()){ close(); return; }
     bar.classList.add("dc-folded");
     if(!fits()) bar.classList.add("dc-folded-brand");
+    if(!fits()) bar.classList.add("dc-folded-tight");   // a phone (a player in a room, M6): short labels
   }
   function open(){ tools.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); const f = tools.querySelector("button"); if(f) f.focus(); }
   function close(){ if(!tools.classList.contains("open")) return; tools.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
@@ -7808,6 +7898,7 @@ DC.cf = (() => {
   let roster = null, sheet = null;
   let waiting = null, waitingFull = false;   // published before the roster was ready: id -> the newest summary
   let changeTimer = null;
+  const fightWatchers = [];
   const send = (list, full) => {
     if(roster) return roster.sync(list, { full });
     if(full){ waiting = new Map(); waitingFull = true; }
@@ -7841,6 +7932,12 @@ DC.cf = (() => {
     turnEntries(){ return roster && roster.turnEntries ? roster.turnEntries() : []; },
     placeEffect(ids, effect, casterId, spell){ return roster && roster.placeEffect ? roster.placeEffect(ids, effect, casterId, spell) : 0; },
     cure(id, cureKey){ return roster && roster.cure ? roster.cure(id, cureKey) : null; },
+    // the players' view (multiplayer M6): the encounter as plain data (null when none runs), a picture by its key, and
+    // a notice after every change of the encounter (shell/js/260-room-fight.js listens)
+    fight(){ return roster && roster.fight ? roster.fight() : null; },
+    fightPic(key){ return roster && roster.fightPic ? roster.fightPic(key) : null; },
+    onFight(fn){ fightWatchers.push(fn); },
+    fightChanged(){ fightWatchers.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }); },
     // the roster was saved: the sheet reads its creatures again (a burst of saves is one notice)
     rosterChanged(){ clearTimeout(changeTimer); changeTimer = setTimeout(() => { if(sheet && sheet.rosterChanged) sheet.rosterChanged(); }, 250); },
   };
@@ -8928,7 +9025,8 @@ DC.net = (() => {
   return { available, host, join };
 })();
 // Rooms (docs/MERGE-PLAN.md, multiplayer step M4): the DM opens a room, players join it from their own devices, the DM
-// lets each one in (or turns them away) and gives them creatures. Nothing about the encounter is sent yet (M5-M9).
+// lets each one in (or turns them away) and gives them creatures. Characters travel in 255-room-chars.js (M5), the
+// players' view of the encounter in 260-room-fight.js (M6).
 //
 // The DM's side, kept in settings.json under "multiplayer": { room, open, players: [{ key, name, device, creatures }] }
 //   - the room code (six letters, no I or O) is made once and stays the same across restarts, so players reconnect;
@@ -9150,6 +9248,7 @@ DC.room = (() => {
     p.creatures = chosen; saveRoom();
     const c = online.get(p.key);
     if(c) c.send({ t: "creatures", creatures: entryNames(p.creatures) });
+    emit("creatures", p);
     changed();
   }
   async function revoke(p){
@@ -9171,6 +9270,7 @@ DC.room = (() => {
     p.creatures.push(entryId); saveRoom();
     const c = online.get(p.key);
     if(c) c.send({ t: "creatures", creatures: entryNames(p.creatures) });
+    emit("creatures", p);
     changed();
     return true;
   }
@@ -9352,7 +9452,7 @@ DC.room = (() => {
       case "absent": if(J.net === "timeout" && !J.closed) return { title: "Can't connect to the DM's app", message: "This device can't get a connection to the DM's computer: the network between them blocks it. This keeps trying by itself every few seconds.", warning: "If you're on mobile data, try the same Wi-Fi as the DM.", buttons: [leaveBtn] };
         return { title: "Waiting for the DM…", message: J.closed ? "The DM closed the room. This keeps trying by itself until it opens again." : "The DM's room isn't open right now. This keeps trying by itself every few seconds.", warning: net, buttons: [leaveBtn] };
       case "in": return { title: `You're in, ${J.name}`, message: J.creatures.length ? `You control: ${J.creatures.join(", ")}.` : "The DM hasn't given you any creatures yet.",
-        note: "The shared encounter will show here in a later version of the app.", buttons: [{ label: "OK", primary: true, run: () => { J.hidden = true; changed(); } }, leaveBtn] };
+        note: "The fight shows in the Encounter tab (key 2).", buttons: [{ label: "OK", primary: true, run: () => { J.hidden = true; changed(); } }, leaveBtn] };
       case "out": return { title: J.why === "revoked" ? "The DM removed you from the room" : "The DM didn't let you in", message: J.why === "revoked" ? "To come back, ask to join again." : "You can ask again if this was a mistake.",
         buttons: [{ label: "Ask again", primary: true, run: () => { J.state = "name"; J.seenIn = false; changed(); } }, { label: "OK", run: leave }] };
       case "version": return J.older === "player"
@@ -9430,6 +9530,7 @@ DC.room = (() => {
     }
     live.hidden = !text;
     live.querySelector(".dc-live-text").textContent = text;
+    live.dataset.short = kind === "on" ? "LIVE" : "…";   // a phone's bar (035-bar-fold.js)
     live.classList.toggle("wait", kind === "wait");
     live.classList.toggle("ask", !J && requests.length > 0);
     live.title = J ? `You're in room ${J.room}` : hostState === "open" ? `Room ${mp.room} is open: click to see who's in` : "The room can't be reached right now (no internet?): it keeps trying";
@@ -9438,7 +9539,11 @@ DC.room = (() => {
   function changed(){
     const inRoom = !!(J && J.key);
     document.documentElement.classList.toggle("dc-in-room", inRoom);
-    if(inRoom && DC.bar && DC.bar.section !== "characters") DC.bar.go("characters", { instant: true });
+    // in a room the Encounter tab shows the room's fight (260-room-fight.js); the player's own roster is put aside
+    if(DC.bar){
+      if(inRoom && DC.bar.section === "roster") DC.bar.go("characters", { instant: true });
+      else if(DC.bar.section === "encounter" && inRoom !== DC.isActive("fight")) DC.bar.go("encounter", { instant: true });
+    }
     renderBtn(); renderWin(); renderJoin();
   }
   if(btn) btn.addEventListener("click", () => { if(J) playerWindow(); else openWindow(); });
@@ -9781,6 +9886,245 @@ DC.room = (() => {
     return (list.length ? `<div class="dc-room-player-creatures">Their characters: ${esc(list.join(", "))}</div>` : "")
       + (lines.length ? `<details class="dc-room-changes"><summary>Changes this session (${lines.length})</summary><ul>${lines.map(x => `<li><span class="dc-room-dim">${time(x.at)}</span> ${esc(x.text)}</li>`).join("")}</ul></details>` : "");
   });
+})();
+// The player's encounter view (docs/MERGE-PLAN.md, multiplayer step M6): read-only for now (M8 lets players act).
+//
+// The DM's side: after every change of the encounter (DC.cf.onFight, one notice per burst) the app builds each online
+// player's own view from the tracker's data (DC.cf.fight, tracker/js/225-room-fight.js) and sends it only when it
+// differs from the last one sent. What a player may not see is left out here, before sending, never hidden on their
+// screen: hidden creatures and those added mid-fight before their turn, event markers, initiative numbers; and for
+// creatures they don't control, also AC, temp HP, death saves, effects other than conditions, how long anything lasts,
+// HP as numbers (a bar in 5% steps instead), the real name when the DM gave another one. Pictures go once per
+// connection, shrunk to 128 px.
+//   DM -> player   fight { v }   pics { pics: { key: dataURL } }
+// The player's side: the Encounter tab (key 2) shows the fight while in a room (its own part, "fight", so nothing of
+// the player's own tracker is touched); "Your turn" / "Up next" banners on every tab, with a short sound for "Your
+// turn"; a fight starting asks, in a bar at the bottom, whether to open it now or later.
+DC.roomFight = (() => {
+  const R = DC.room;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  // ======================= the DM's side =======================
+  const sent = new Map();   // player key -> { json, pics: Set }
+  const shrunk = new Map();  // picture key -> Promise<data URL | "">
+  let timer = null, running = false, again = false;
+  const soon = () => { clearTimeout(timer); timer = setTimeout(sendAll, 200); };
+  DC.cf.onFight(soon);
+  R.onEvent((kind, p) => {
+    if(kind === "online"){ sent.set(p.key, { json: "", pics: new Set() }); soon(); }   // a new connection keeps nothing
+    if(kind === "offline" || kind === "removed") sent.delete(p.key);
+    if(kind === "creatures") soon();
+  });
+
+  function shrink(key){
+    if(shrunk.has(key)) return shrunk.get(key);
+    const src = DC.cf.fightPic(key);
+    const job = !src ? Promise.resolve("") : new Promise(done => {
+      const img = new Image();
+      img.onload = () => {
+        try{
+          const k = Math.min(1, 128 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          let url = c.toDataURL("image/webp", .82);
+          if(!url.startsWith("data:image/webp")) url = c.toDataURL("image/jpeg", .85);
+          done(url);
+        }catch(e){ done(""); }
+      };
+      img.onerror = () => done("");
+      img.src = src;
+    });
+    shrunk.set(key, job);
+    return job;
+  }
+
+  const shownName = m => m.pName || ((m.pBase || m.base) + (m.idx ? " " + m.idx : ""));
+  const barOf = m => !m.trackHP || !(m.max > 0) ? null : m.hp <= 0 ? 0 : Math.min(100, Math.max(5, Math.round(m.hp / m.max * 20) * 5));
+  function other(m){
+    return { name: shownName(m), type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.type === "player" ? m.alignment : "",
+      pic: m.pic, conc: !!m.conc, down: m.trackHP && m.hp <= 0, bar: barOf(m),
+      conds: m.effects.filter(e => e.cond).map(e => ({ name: e.name, color: e.color })) };
+  }
+  function own(m){
+    return { mine: true, name: m.name, type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.alignment, pic: m.pic,
+      conc: m.conc, down: m.trackHP && m.hp <= 0, bar: m.trackHP && m.max > 0 ? Math.max(0, Math.min(100, m.hp / m.max * 100)) : null,
+      trackHP: m.trackHP, hp: m.hp, max: m.max, temp: m.temp, ac: m.ac, acNote: m.acNote, deathSaves: m.deathSaves,
+      conds: m.effects.filter(e => e.cond).map(e => ({ name: e.name, color: e.color, short: e.short, ends: e.ends, what: e.what, source: e.source })),
+      effects: m.effects.filter(e => !e.cond).map(e => ({ name: e.name, short: e.short, ends: e.ends, what: e.what, source: e.source })) };
+  }
+  // one player's view: the turn order from the current turn on, what they may see of each creature
+  function viewFor(data, p){
+    if(!data) return { on: false };
+    const mine = new Set(p.creatures || []);
+    const ci = Math.max(0, data.groups.findIndex(g => g.id === data.current));
+    const order = data.groups.slice(ci).concat(data.groups.slice(0, ci)), wrap = data.groups.length - ci;
+    const groups = [];
+    let wrapAt = -1;
+    order.forEach((g, i) => {
+      if(g.isEvent) return;
+      const ms = g.members.filter(m => mine.has(m.entry) || (!m.hidden && !m.late));
+      if(!ms.length) return;
+      if(i >= wrap && wrapAt < 0) wrapAt = groups.length;
+      const isMine = mine.has(ms[0].entry);
+      const name = ms.length === 1 ? (isMine ? ms[0].name : shownName(ms[0])) : `${isMine ? ms[0].base : ms[0].pBase || ms[0].base} ×${ms.length}`;
+      groups.push({ id: g.id, now: i === 0, mine: isMine, name, members: ms.map(m => isMine ? own(m) : other(m)) });
+    });
+    return { on: true, round: data.round, wrapAt, groups };
+  }
+  async function sendAll(){
+    if(running){ again = true; return; }
+    running = true;
+    try{
+      if(R.role !== "dm") return;
+      const data = DC.cf.fight();
+      for(const p of R.players()){
+        if(!R.isOnline(p)) continue;
+        const st = sent.get(p.key) || { json: "", pics: new Set() };
+        sent.set(p.key, st);
+        const v = viewFor(data, p), json = JSON.stringify(v);
+        if(json === st.json) continue;
+        const keys = [...new Set((v.groups || []).flatMap(g => g.members.map(m => m.pic)).filter(k => k && !st.pics.has(k)))];
+        if(keys.length){
+          const urls = await Promise.all(keys.map(shrink)), pics = {};
+          keys.forEach((k, i) => { if(urls[i]) pics[k] = urls[i]; st.pics.add(k); });
+          if(Object.keys(pics).length) R.sendTo(p, { t: "pics", pics });
+        }
+        if(R.sendTo(p, { t: "fight", v })) st.json = json;
+      }
+    } finally {
+      running = false;
+      if(again){ again = false; soon(); }
+    }
+  }
+
+  // ======================= the player's side =======================
+  const part = DC.parts.fight;
+  const host = part && part.body;
+  let view = null, pics = {}, soundOn = true, asked = "", dismissed = "";
+  R.on("fight", m => { const was = view; view = m.v && typeof m.v === "object" ? m.v : { on: false }; render(); turns(was); });
+  R.on("pics", m => { if(m.pics && typeof m.pics === "object") for(const [k, u] of Object.entries(m.pics)) if(/^data:image\/(webp|jpeg|png);base64,/.test(u)) pics[k] = u; render(); });
+  R.onEvent(kind => {
+    if(kind === "in"){ const s = R.joinedSaved(); soundOn = !(s && s.sound === false); render(); }
+    if(kind === "left"){ view = null; pics = {}; asked = dismissed = ""; render(); turns(null); }
+  });
+
+  // the theme: the sheet's colours and backdrop, so the fight looks like the rest of the app
+  const BOX = ["background-color", "background-image", "background-position", "background-size", "background-repeat", "background-attachment"];
+  function skin(){
+    if(!part) return;
+    const from = DC.parts.sheet.html.style, to = part.html.style;
+    for(const n of Array.from(from)) if(n.startsWith("--") && to.getPropertyValue(n) !== from.getPropertyValue(n)) to.setProperty(n, from.getPropertyValue(n));
+    const cs = getComputedStyle(DC.parts.sheet.body);
+    for(const n of BOX){ const v = cs.getPropertyValue(n); if(v && host.style.getPropertyValue(n) !== v) host.style.setProperty(n, v); }
+  }
+
+  // ---------- the sound: two short notes made by the browser; it may only start after a tap or a key ----------
+  let audio = null;
+  const wake = () => { try{ if(!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); else if(audio.state === "suspended") audio.resume(); }catch(e){} };
+  addEventListener("pointerdown", wake, true);
+  addEventListener("keydown", wake, true);
+  function chime(){
+    if(!audio || !soundOn) return;
+    try{
+      const t = audio.currentTime + .02;
+      [[660, 0], [990, .18]].forEach(([f, d]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.3, t + d + .03); g.gain.exponentialRampToValueAtTime(.0001, t + d + .45);
+        o.connect(g); g.connect(audio.destination); o.start(t + d); o.stop(t + d + .5);
+      });
+    }catch(e){}
+  }
+  function setSound(on){ soundOn = on; R.saveJoined({ sound: on }); if(on){ wake(); chime(); } render(); }
+
+  // ---------- banners: "Your turn" / "Up next" across the top; "A fight started" at the bottom ----------
+  const banner = document.createElement("div");
+  banner.className = "dcf-banner"; banner.hidden = true; banner.setAttribute("role", "status"); banner.setAttribute("aria-live", "assertive");
+  const ask = document.createElement("div");
+  ask.className = "dcf-ask"; ask.hidden = true; ask.setAttribute("role", "status");
+  document.body.append(banner, ask);
+  const onFight = () => DC.active === "fight";
+  const openFight = () => { ask.hidden = true; DC.bar.go("encounter"); };
+  const mineIn = g => g && g.mine ? g.name : "";
+  function turnOf(v){
+    if(!v || !v.on || !v.groups.length) return { now: "", next: "", key: "" };
+    const first = v.groups[0], nextG = first.now ? v.groups[1] : first;   // the current turn hidden: the first one shown is next
+    return { now: first.now ? mineIn(first) : "", next: mineIn(nextG), key: `${v.round}:${first.id}` };
+  }
+  function turns(was){
+    const t = turnOf(view), before = turnOf(was);
+    // the fight started (or was already on when the player came in): ask, never jump
+    if(view && view.on && !(was && was.on) && !onFight() && asked !== "on"){
+      asked = "on";
+      ask.innerHTML = `<span class="dcf-ask-text">The DM started a fight.</span><button type="button" class="dcf-btn primary" data-a="open">Open the fight</button><button type="button" class="dcf-btn" data-a="later">Later</button>`;
+      ask.hidden = false;
+    }
+    if(!view || !view.on){ asked = ""; ask.hidden = true; }
+    if(t.now && (t.now !== before.now || t.key !== before.key)){ chime(); dismissed = ""; }
+    if(t.key !== before.key) dismissed = "";
+    const showNow = t.now && dismissed !== t.key, showNext = !t.now && t.next && dismissed !== t.key;
+    banner.hidden = !(showNow || showNext);
+    banner.classList.toggle("now", !!showNow);
+    banner.innerHTML = showNow ? `<span class="dcf-banner-text">Your turn, ${esc(t.now)}</span>${onFight() ? "" : `<button type="button" class="dcf-btn" data-a="open">Open the fight</button>`}<button type="button" class="dcf-btn" data-a="ok">OK</button>`
+      : showNext ? `<span class="dcf-banner-text">Up next: ${esc(t.next)}</span><button type="button" class="dcf-btn" data-a="ok">OK</button>` : "";
+    banner.dataset.key = t.key;
+  }
+  banner.addEventListener("click", e => { const a = e.target.closest("button") && e.target.closest("button").dataset.a; if(a === "ok"){ dismissed = banner.dataset.key; banner.hidden = true; } if(a === "open"){ openFight(); turns(view); } });
+  ask.addEventListener("click", e => { const a = e.target.closest("button") && e.target.closest("button").dataset.a; if(a === "open") openFight(); if(a === "later") ask.hidden = true; });
+  DC.bar.watch(() => setTimeout(() => { if(onFight()){ ask.hidden = true; } turns(view); skin(); }));
+
+  // ---------- the fight view ----------
+  const TYPE_COLOR = { player: "#7cc0ff", ally: "#6fe0c8", npc: "#8fe07a", beast: "#e0b36f", monster: "#ffb347", bigbad: "#ff6b6b" };
+  const hpColor = p => p > 50 ? "#4cd46a" : p > 20 ? "#f2b638" : "#ff5a4e";
+  const sizeLine = c => [c.size, c.ctype].filter(Boolean).join(" ") + (c.align ? `, ${c.align}` : "");
+  function pic(c){
+    const u = c.pic && pics[c.pic];
+    const ring = TYPE_COLOR[c.type] || "#aaa";
+    return u ? `<img class="dcf-pic" src="${u}" alt="" style="border-color:${ring}">` : `<span class="dcf-pic dcf-pic-letter" style="border-color:${ring};color:${ring}" aria-hidden="true">${esc((c.name || "?").trim().charAt(0).toUpperCase())}</span>`;
+  }
+  function chip(cd, own){
+    const rule = DC.rules.condition && DC.rules.condition(cd.name);
+    const color = cd.color || (rule && rule.color) || "#c9b7ff";
+    const icon = rule && rule.icon ? DC.iconHtml(rule.icon) : "";
+    return `<span class="dcf-chip" style="color:${color};border-color:${color}">${icon}${esc(cd.name)}${own && cd.short ? ` (${esc(cd.short)})` : ""}</span>`;
+  }
+  const bar = b => b == null ? "" : `<div class="dcf-bar" role="img" aria-label="${b <= 0 ? "Down" : "Health"}"><i style="width:${b}%;background:${hpColor(b)}"></i></div>`;
+  function memberHtml(c, inGroup){
+    const head = inGroup ? `<div class="dcf-mname">${esc(c.name)}</div>` : "";
+    const down = c.down ? `<span class="dcf-down">${DC.iconHtml("skull")} Down</span>` : "";
+    const conc = c.conc ? `<span class="dcf-chip dcf-conc">Concentrating${c.mine && c.conc.source ? ": " + esc(c.conc.source) : ""}${c.mine && c.conc.left ? ` (${esc(c.conc.left)})` : ""}</span>` : "";
+    const chips = (c.conds || []).map(cd => chip(cd, c.mine)).join("");
+    if(!c.mine) return `<div class="dcf-member">${head}${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}</div>`;
+    const hp = c.trackHP ? `<span class="dcf-stat"><span class="dcf-lab">HP</span> <b style="color:${hpColor(c.bar)}">${c.hp}</b> / ${c.max}${c.temp ? ` <span class="dcf-temp">+${c.temp} temp</span>` : ""}</span>` : "";
+    const ac = `<span class="dcf-stat"><span class="dcf-lab">AC</span> <b>${esc(c.ac)}</b>${c.acNote ? ` <span class="dcf-dim">(${esc(c.acNote)})</span>` : ""}</span>`;
+    const ds = c.down && c.deathSaves ? `<span class="dcf-stat"><span class="dcf-lab">Death saves</span> ${c.deathSaves.success} saved · ${c.deathSaves.fail} failed</span>` : "";
+    const lines = [...(c.conds || []), ...(c.effects || [])].map(e => `<li><b>${esc(e.name)}</b>${e.source ? ` <span class="dcf-dim">from ${esc(e.source)}</span>` : ""}<div class="dcf-dim">${esc(e.ends)}${e.what ? " · " + esc(e.what) : ""}</div></li>`).join("");
+    return `<div class="dcf-member">${head}<div class="dcf-stats">${hp}${ac}${ds}</div>${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}${lines ? `<ul class="dcf-effects">${lines}</ul>` : ""}</div>`;
+  }
+  function cardHtml(g, i){
+    const isNext = !g.now && ((view.groups[0].now && i === 1) || (!view.groups[0].now && i === 0));
+    const one = g.members.length === 1, rep = g.members[0];
+    const mark = g.now ? `<span class="dcf-mark now">Now</span>` : isNext ? `<span class="dcf-mark next">Up next</span>` : "";
+    return `<li class="dcf-card${g.now ? " now" : ""}${isNext ? " next" : ""}${g.mine ? " mine" : ""}">
+      <div class="dcf-top">${pic(rep)}<div class="dcf-id"><div class="dcf-name">${esc(g.name)}${g.mine ? ` <span class="dcf-you">yours</span>` : ""}</div>
+        <div class="dcf-sub"><span class="dcf-tag" style="color:${TYPE_COLOR[rep.type] || "#ddd"}">${esc(rep.typeLabel)}</span>${sizeLine(rep) ? " " + esc(sizeLine(rep)) : ""}</div></div>${mark}</div>
+      ${g.members.map(m => memberHtml(m, !one)).join("")}</li>`;
+  }
+  function render(){
+    if(!host) return;
+    skin();
+    let body;
+    if(!view) body = `<p class="dcf-empty">Not connected to the DM right now.</p>`;
+    else if(!view.on || !view.groups.length) body = `<p class="dcf-empty">No fight right now. When the DM starts one, it shows here.</p>`;
+    else body = `<ol class="dcf-list">${view.groups.map((g, i) => (i === view.wrapAt && i > 0 ? `<li class="dcf-round">Round ${view.round + 1} starts here</li>` : "") + cardHtml(g, i)).join("")}</ol>`;
+    const round = view && view.on && view.groups.length ? `<span class="dcf-round-badge">Round ${view.round}</span>` : "";
+    host.innerHTML = `<div class="dcf"><div class="dcf-head"><h1 class="dcf-title">The fight</h1>${round}<span class="dcf-spacer"></span>
+      <button type="button" class="dcf-btn" data-a="sound" aria-pressed="${soundOn}">${DC.iconHtml(soundOn ? "thunder" : "volumeX")} Turn sound: ${soundOn ? "on" : "off"}</button></div>${body}</div>`;
+  }
+  if(host) host.addEventListener("click", e => { const b = e.target.closest("button"); if(b && b.dataset.a === "sound") setSound(!soundOn); });
+  render();
+
+  return { get view(){ return view; }, viewFor };
 })();
 </script>
 <script>
@@ -32132,7 +32476,7 @@ async function onFolderConnected(keep){
   await syncImages();
   renderRosterTab(); renderEncounterTab();
   DC.cf.rosterDoor({sync:cfSync,removed:cfRemoved,addToEncounter:cfAddToEncounter,creatures:cfCreatures,importFile:cfImportCreatureFile,
-    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
+    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries,fight:rfData,fightPic:rfPic});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
   DC.shortcuts.checkConflicts();
 }
 
@@ -32152,7 +32496,7 @@ let showCustomDamage=true;
 
 function saveRoster(){ queueSave(ROSTER_FILE,rosterJson()); DC.cf.rosterChanged(); }   // characters' roster creatures follow (layer 1c step 4)
 function saveCustomDamage(){ DC.rules.setCustomDamage(customDamage,showCustomDamage); }
-function saveEncounter(){ effSweepLinks(); queueSave(ACTIVE_FILE,encounter?JSON.stringify(encounter):null); cfEncounterChanged(); }   // characters' HP to their sheets (215)
+function saveEncounter(){ effSweepLinks(); queueSave(ACTIVE_FILE,encounter?JSON.stringify(encounter):null); cfEncounterChanged(); DC.cf.fightChanged(); }   // and players' view of it (225-room-fight.js)   // characters' HP to their sheets (215)
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function nextSeq(){ return ++seqCounter; }
 function addLog(m){ if(!encounter)return; encounter.log.unshift({t:Date.now(),msg:m}); }
@@ -33014,7 +33358,7 @@ function renderTrackCard(g,current){
     const cls=`tt-card ${isCur?'current':''} ${isSel&&!aoeActive?'selected':''} ${marked?'aoe-marked':''}`;
     const styleStr=`${dead?'opacity:.6;':''}${selBorderStyle(hs,pct,isSel&&!aoeActive,isCur)}`;
     const clickFn=aoeActive?`toggleAOECardSelect('${c.id}')`:`selectGroup('${g.id}')`;
-    return `<div class="${cls}" style="${styleStr}" onclick="${clickFn}">${marked?'<div class="aoe-badge">✓</div>':''}<div class="tt-head">${tokenHtml(c,36,condNames)}<div class="tt-name" title="${esc(cName(c))}" style="color:${TYPE_RING[c.type]}">${dead?'<span style="color:var(--blood)">'+ico('skull')+'</span> ':''}${esc(cName(c))}${cfMark(c)}${cfOpenBtn(c,true)}</div></div><div class="tt-meta"><span>INIT ${c.initiative}</span>${cr}</div>
+    return `<div class="${cls}" style="${styleStr}" onclick="${clickFn}">${marked?'<div class="aoe-badge">✓</div>':''}<div class="tt-head">${tokenHtml(c,36,condNames)}<div class="tt-name" title="${esc(cName(c))}" style="color:${TYPE_RING[c.type]}">${dead?'<span style="color:var(--blood)">'+ico('skull')+'</span> ':''}${esc(cName(c))}${cfMark(c)}${cfOpenBtn(c,true)}</div></div><div class="tt-meta"><span>INIT ${c.initiative}</span>${cr}</div>${rfTrackMark(g)}
       <div class="tt-primary"><div class="stat-box ${hs?'':'solo'}"><div class="lab">AC</div><div class="val">${acCardVal(c)}</div></div>${hs?`<div class="stat-box"><div class="lab">HP</div><div class="val" style="color:${hpColor(pct)}">${c.currentHP}${c.tempHP?`<span style="color:var(--steel);font-size:12px;">+${c.tempHP}</span>`:''}</div></div>`:''}</div>
       ${hs?`<div class="hp-bar"><div class="hp-bar-fill" data-hpk="t:${c.id}" style="width:${pct}%;background:${hpColor(pct)}"></div></div>`:''}<div class="tt-passives">Per ${c.passivePerception} · Inv ${c.passiveInvestigation} · Ins ${c.passiveInsight}</div></div>`; }
   const alive=g.members.filter(m=>!(hpShown(m)&&m.trackHP&&m.currentHP<=0)).length;
@@ -33025,7 +33369,7 @@ function renderTrackCard(g,current){
   const gStyleStr=selBorderStyle(groupHs,groupPct,isSel&&!aoeActive,isCur);
   const gCls=`tt-card wide ${isCur?'current':''} ${isSel&&!aoeActive?'selected':''} ${aoeAll?'aoe-marked':''}`;
   const gClickFn=aoeActive?`toggleAOEGroupSelect('${g.id}')`:`selectGroup('${g.id}')`;
-  return `<div class="${gCls}" style="${gStyleStr}" onclick="${gClickFn}">${aoeCount>0?aoeBadgeHtml(aoeCount):''}<div class="tt-head">${tokenHtml(rep,36,condNames)}<div class="tt-name" title="${esc(groupBaseName(g))}" style="color:${TYPE_RING[rep.type]}">${esc(groupBaseName(g))}</div></div><div class="tt-meta"><span>INIT ${rep.initiative}</span>${cr}</div><div class="tt-primary"><div class="stat-box"><div class="lab">AC</div><div class="val">${acCardVal(rep)}</div></div><div class="stat-box"><div class="lab">Alive</div><div class="val">${alive}/${g.members.length}</div></div></div>${mini}</div>`;
+  return `<div class="${gCls}" style="${gStyleStr}" onclick="${gClickFn}">${aoeCount>0?aoeBadgeHtml(aoeCount):''}<div class="tt-head">${tokenHtml(rep,36,condNames)}<div class="tt-name" title="${esc(groupBaseName(g))}" style="color:${TYPE_RING[rep.type]}">${esc(groupBaseName(g))}</div></div><div class="tt-meta"><span>INIT ${rep.initiative}</span>${cr}</div>${rfTrackMark(g)}<div class="tt-primary"><div class="stat-box"><div class="lab">AC</div><div class="val">${acCardVal(rep)}</div></div><div class="stat-box"><div class="lab">Alive</div><div class="val">${alive}/${g.members.length}</div></div></div>${mini}</div>`;
 }
 
 function selectDmgChip(el,val){ const wrap=el.parentElement; if(selectedDmgType===val){ selectedDmgType=null; el.classList.remove('on'); } else { selectedDmgType=val; wrap.querySelectorAll('.tchip').forEach(c=>c.classList.remove('on')); el.classList.add('on'); } const memberId=wrap.id.startsWith('dt-')?wrap.id.slice(3):''; const inp=memberId?document.getElementById('harm-'+memberId):null; if(inp)inp.focus(); }
@@ -33203,7 +33547,7 @@ function renderGroupDetail(g,current){
   const rep=g.members[0]; const isGroup=g.members.length>1; const src=rosterOf(rep); const showSB=statblockShown(rep); const sbImg=showSB&&src&&sbImgSrc(src); const sb=showSB&&src&&src.statblock;
   const groupThumb=(isGroup&&sbImg)?`<img src="${sbImg}" onclick="showImage('${sbImg}')" title="Stat block" style="height:52px;border-radius:7px;border:1px solid var(--line);cursor:zoom-in;object-fit:cover;">`:'';
   const detailFullName=isGroup?groupBaseName(g):cName(rep);
-  let main=`<div class="detail-head"><div class="detail-id">${tokenHtml(rep,52,null,true)}<div style="min-width:0;"><div class="detail-title"><span class="tag tag-${rep.type}">${TYPE_LABELS[rep.type]}</span><span class="name-text" title="${esc(detailFullName)}">${esc(detailFullName)}</span>${cfMark(rep)} ${g.id===current.id?'<span style="color:var(--amber);font-size:13px;">— current turn</span>':''}</div>${sizeTypeAlignLine(rep)}<div class="detail-passives">Passives: Perception <b>${rep.passivePerception}</b>, Investigation <b>${rep.passiveInvestigation}</b>, Insight <b>${rep.passiveInsight}</b>${crOrLevelLabel(rep)?` &nbsp;·&nbsp; <b>${crOrLevelLabel(rep)}</b>`:''}</div></div></div><div class="btn-row">${cfOpenBtn(rep)}${groupThumb}<div class="init-edit"><span class="mini-label">Init</span><input type="number" value="${rep.initiative}" onchange="setGroupInitiative('${g.id}',this.value)"></div>${isGroup?`<button class="btn btn-sm" onclick="addToGroup('${g.id}')" title="Add another ${esc(rep.baseName)} to this initiative">Add 1 more of this creature</button>`:''}<button class="btn btn-sm btn-danger" onclick="removeGroup('${g.id}')">Remove ${isGroup?'all':''}</button></div></div>`;
+  let main=`<div class="detail-head"><div class="detail-id">${tokenHtml(rep,52,null,true)}<div style="min-width:0;"><div class="detail-title"><span class="tag tag-${rep.type}">${TYPE_LABELS[rep.type]}</span><span class="name-text" title="${esc(detailFullName)}">${esc(detailFullName)}</span>${cfMark(rep)} ${g.id===current.id?'<span style="color:var(--amber);font-size:13px;">— current turn</span>':''}</div>${sizeTypeAlignLine(rep)}<div class="detail-passives">Passives: Perception <b>${rep.passivePerception}</b>, Investigation <b>${rep.passiveInvestigation}</b>, Insight <b>${rep.passiveInsight}</b>${crOrLevelLabel(rep)?` &nbsp;·&nbsp; <b>${crOrLevelLabel(rep)}</b>`:''}</div></div></div><div class="btn-row">${cfOpenBtn(rep)}${groupThumb}<div class="init-edit"><span class="mini-label">Init</span><input type="number" value="${rep.initiative}" onchange="setGroupInitiative('${g.id}',this.value)"></div>${isGroup?`<button class="btn btn-sm" onclick="addToGroup('${g.id}')" title="Add another ${esc(rep.baseName)} to this initiative">Add 1 more of this creature</button>`:''}<button class="btn btn-sm btn-danger" onclick="removeGroup('${g.id}')">Remove ${isGroup?'all':''}</button></div></div>`+rfGroupControls(g);   // what players see (225-room-fight.js)
   const adv=(rep.advDis||[]).filter(a=>a.mode==='adv'), dis=(rep.advDis||[]).filter(a=>a.mode==='dis'); const saveDCs=rep.saveDCs||[];
   const hasDmgRows=rep.resistances.length||rep.immunities.length||rep.vulnerabilities.length||rep.conditionImmunities.length||adv.length||dis.length||saveDCs.length;
   main+=`<div class="detail-defense-row"><div class="detail-defense"><div class="big-stat"><div class="lab">Armor Class</div><div class="val" ${effAC(rep)!==rep.ac?'style="color:var(--steel)"':''}>${SHIELD} ${effAC(rep)}</div>${acCalcText(rep)?`<div class="calc">${acCalcText(rep)}</div>`:''}</div>${g.members.some(effHasACChange)?`<button class="btn btn-sm" onclick="restoreAC('${g.id}')" title="${isGroup?'Restore AC for every creature in this group':'Restore this creature only'}">Restore AC${isGroup?' (all)':''}</button>`:''}</div>`;
@@ -33245,7 +33589,7 @@ function renderMember(m,g,current,compact){
   const isSelectedMember=isGroupMember&&selectedMemberId===m.id;
   let html=`<div class="member ${compact?'compact':''} ${down?'down':''} ${g.id===current.id?'current':''} ${isGroupMember?'selectable':''} ${isSelectedMember?'selected':''}" ${isGroupMember?`onclick="if(event.target.closest('button,input,select,textarea,label,a,[onclick]:not(.member)'))return;selectMember('${g.id}','${m.id}')"`:''}>`;
   if(effAll(m).length||m.concentrating){ const concMeta=condMeta('Concentrating'); html+=`<div class="cond-strip">${m.concentrating?`<span class="cbadge big conc" style="color:${concMeta.c};border-color:${concMeta.c}66;background:${concMeta.c}26" onclick="toggleConcentration('${m.id}')" title="Click to stop concentrating"><span>${concMeta.s}</span>Concentrating${m.concSource?': '+esc(m.concSource):''}${m.concDuration&&m.concDuration.type==='rounds'?` (${durShort(m.concDuration)})`:''}</span>`:''}${effAll(m).map(e=>effChipHtml(m,e)).join("")}</div>`; }
-  html+=`<div class="member-top"><div class="member-name">${g.members.length>1?esc(cName(m)):`<span style="color:var(--muted);font-weight:600;font-size:13px;">Status</span>`}${down?'<span class="down-flag">'+ico('skull')+' Down · 0 HP</span>':''}</div><div class="btn-row"><button class="btn btn-sm" onclick="openConditionModal('${m.id}')">+ Condition</button><button class="btn btn-sm" onclick="effOpenForm(['${m.id}'])">+ Effect</button><button class="btn btn-sm" onclick="effCure('${m.id}')" title="Greater Restoration, Lesser Restoration, Remove Curse, Heal, Dispel Magic">Cure</button><button class="btn btn-sm btn-danger" onclick="markDead('${m.id}')">Mark dead</button></div></div>`;
+  html+=`<div class="member-top"><div class="member-name">${g.members.length>1?esc(cName(m)):`<span style="color:var(--muted);font-weight:600;font-size:13px;">Status</span>`}${down?'<span class="down-flag">'+ico('skull')+' Down · 0 HP</span>':''}</div><div class="btn-row"><button class="btn btn-sm" onclick="openConditionModal('${m.id}')">+ Condition</button><button class="btn btn-sm" onclick="effOpenForm(['${m.id}'])">+ Effect</button><button class="btn btn-sm" onclick="effCure('${m.id}')" title="Greater Restoration, Lesser Restoration, Remove Curse, Heal, Dispel Magic">Cure</button><button class="btn btn-sm btn-danger" onclick="markDead('${m.id}')">Mark dead</button></div></div>`+rfMemberControls(m,g);
   if(!m.trackHP)html+=`<p class="hint" style="margin-top:0;">No Max HP set for this creature — add one in the roster to track HP.</p>`;
   else if(hv)html+=`<div class="member-hpline"><div class="hp-bar"><div class="hp-bar-fill" data-hpk="d:${m.id}" style="width:${pct}%;background:${hpColor(pct)}"></div></div><span class="hpnum" style="color:${hpColor(pct)}">${m.currentHP}${m.tempHP?`<span class="temp"> +${m.tempHP}</span>`:''}<span style="color:var(--faint)">/${m.maxHP}</span></span></div>`;
   else html+=`<p class="hint" style="margin-top:0;">HP hidden — turn on Full player view.</p>`;
@@ -33700,10 +34044,10 @@ let compReplaceId=null, compPrefillSb=null;
 
 function findMember(id){ return encounter.combatants.find(c=>c.id===id); }
 function noPopupOpen(){ const d=document.getElementById('dialog-root'), m=document.getElementById('modal-root'); return !(d&&d.innerHTML)&&!(m&&m.innerHTML)&&!DC.window.isOpen(); }
-function nextTurn(){ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); const leaving=gs[idx]; if(leaving&&!leaving.isEvent)leaving.members.forEach(effTurnEnd); if(idx===gs.length-1){idx=0;encounter.round++;addLog(`— Round ${encounter.round} —`);} else idx++; const g=gs[idx]; encounter.currentGroupId=g.id; if(!g.isEvent)g.members.forEach(m=>{tickConditions(m);effTurnStart(m);}); selectedGroupId=g.id;
+function nextTurn(){ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); const leaving=gs[idx]; if(leaving&&!leaving.isEvent)leaving.members.forEach(effTurnEnd); if(idx===gs.length-1){idx=0;encounter.round++;addLog(`— Round ${encounter.round} —`);} else idx++; const g=gs[idx]; encounter.currentGroupId=g.id; rfSeen(g); if(!g.isEvent)g.members.forEach(m=>{tickConditions(m);effTurnStart(m);}); selectedGroupId=g.id;
   if(leaving&&leaving.isEvent&&leaving.members[0].recurring===false){ encounter.combatants=encounter.combatants.filter(c=>c.groupId!==leaving.id); addLog(`Event "${leaving.members[0].name}" removed (one-time).`); }
   saveEncounter(); renderEncounterTab(); }
-function prevTurn(){ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); if(idx<=0){idx=gs.length-1;if(encounter.round>1)encounter.round--;} else idx--; encounter.currentGroupId=gs[idx].id; selectedGroupId=gs[idx].id; saveEncounter(); renderEncounterTab(); }
+function prevTurn(){ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); if(idx<=0){idx=gs.length-1;if(encounter.round>1)encounter.round--;} else idx--; encounter.currentGroupId=gs[idx].id; rfSeen(gs[idx]); selectedGroupId=gs[idx].id; saveEncounter(); renderEncounterTab(); }
 // concentration's own rounds; conditions and other effects count down in effTurnStart (195-effects.js)
 function tickConditions(c){ if(c.concentrating&&c.concDuration&&c.concDuration.type==='rounds'){ c.concDuration.value-=1; if(c.concDuration.value<=0){ c.concentrating=false; c.concDuration=null; addLog(`${cName(c)}'s concentration ended (duration over).`); } } }
 
@@ -33718,7 +34062,7 @@ function addToGroup(gid){
   const newSize=g.members.length+1;
   const newIdx=nextIdxForRoster(r.id)+1;
   g.members.forEach(m=>{ m.groupSize=newSize; });
-  const newMember=makeCombatant(r,newIdx,rep.initiative,gid,newSize);
+  const newMember=rfLate(rfLike(makeCombatant(r,newIdx,rep.initiative,gid,newSize),g.members));   // players see it at its turn (225-room-fight.js)
   encounter.combatants.push(newMember);
   addLog(`Added another ${r.name} to the initiative (now ${newSize}).`);
   saveEncounter(); renderEncounterTab();
@@ -33737,7 +34081,7 @@ async function endEncounter(skip){ if(!encounter)return; await cfEndList(); let 
       queueSave(ACTIVE_FILE,null);
     }
   }
-  encounter=null; turnUndo=[]; renderEncounterTab();
+  encounter=null; turnUndo=[]; renderEncounterTab(); DC.cf.fightChanged();
   if(dirHandle)DC.backups.make(); /* a copy of the data at each encounter's end (docs/CORE-FOLDER-PLAN.md) */ }
 
 function refreshFightList(){ const b=document.getElementById('af-list'); if(b)b.innerHTML=addToFightListHtml(); }
@@ -33754,7 +34098,7 @@ async function addRosterToFight(){
   batch.sort((a,b)=>compareJoiners(joinDexKey(a.r),joinDexKey(b.r)));
   batch.forEach(({r,qty,init})=>{
     const base=nextIdxForRoster(r.id); const willNumber=base>0||qty>1; const gid=uid();
-    for(let i=1;i<=qty;i++){ const idx=willNumber?base+i:0; encounter.combatants.push(makeCombatant(r,idx,init,gid,qty)); }
+    for(let i=1;i<=qty;i++){ const idx=willNumber?base+i:0; encounter.combatants.push(rfLate(makeCombatant(r,idx,init,gid,qty))); }
     addLog(`${qty}× ${r.name} joined at initiative ${init}.`);
   });
   closeModal(); saveEncounter(); renderEncounterTab();
@@ -34356,7 +34700,7 @@ function cfAddToEncounter(charId,initiative){
   const fresh=!encounter;
   if(fresh)encounter={round:1,currentGroupId:null,combatants:[],log:[],fullPlayerView:false,intensityMode:0};
   const gid=uid();
-  encounter.combatants.push(makeCombatant(r,0,init,gid,1));
+  encounter.combatants.push(fresh?makeCombatant(r,0,init,gid,1):rfLate(makeCombatant(r,0,init,gid,1)));
   if(fresh){ fullPlayerView=false; intensityMode=0; encounter.currentGroupId=gid; selectedGroupId=gid; turnUndo=[]; addLog('Encounter begins — Round 1.'); }
   addLog(`${r.name} joined at initiative ${init}.`);
   saveEncounter(); renderEncounterTab(); renderRosterTab();
@@ -34584,6 +34928,71 @@ DC.share.rosterDoor({
     await syncImages(); renderRosterTab(); renderEncounterTab();
   },
 });
+/* ===================== The players' view of the encounter (docs/MERGE-PLAN.md, multiplayer step M6) =====================
+   The tracker's side: the encounter as plain data for the room (shell/js/260-room-fight.js builds each player's own view
+   from it and leaves out what that player may not see), and the DM's controls for it:
+   - the name players see: c.pBase for the whole group ("Goblin" ×4 shown as "Shadow" ×4), c.pName for one creature;
+   - "Hidden from players": c.pHide, set for the group or for one creature;
+   - a creature added after the fight began has c.late until its group's turn first comes: players don't see it before.
+   The controls and marks show only while the room has players, so without a room the DM's screen is unchanged. */
+function rfRoomOn(){ return !!(DC.room&&DC.room.role==='dm'&&DC.room.players().length); }
+function rfControllers(rosterId){ return rfRoomOn()?DC.room.players().filter(p=>(p.creatures||[]).includes(rosterId)).map(p=>p.name):[]; }
+// a creature's turn has come: from now on players see it
+function rfSeen(g){ if(g&&!g.isEvent)g.members.forEach(m=>{ delete m.late; }); }
+// one more of a group: the name players see and the hidden switch come with it
+function rfLike(c,ms){ if(ms[0].pBase)c.pBase=ms[0].pBase; if(ms.every(m=>m.pHide))c.pHide=true; return c; }
+function rfLate(c){ if(c&&encounter&&c.groupId!==encounter.currentGroupId)c.late=true; return c; }
+
+// ---------- the data the room filters ----------
+function rfPicKey(m){ return m.imgFile?'f:'+m.imgFile:(m.img?'r:'+m.rosterId:''); }
+function rfPic(key){ if(!encounter||!key)return null; const m=encounter.combatants.find(c=>rfPicKey(c)===key); return m?imgSrc(m):null; }
+function rfEffect(m,e){
+  const cond=DC.effects.conditionOf(e), meta=cond?condMeta(cond,m):null;   // names only: the player's app draws its own icons
+  return {name:cond||e.name,cond:!!cond,color:meta&&/^#[0-9a-f]{3,8}$/i.test(meta.c||'')?meta.c:'',short:DC.effects.shortEnd(e),ends:DC.effects.endsText(e),
+    what:cond?(meta.t||''):DC.effects.changesText(e),source:e.source||''};
+}
+function rfMember(m){
+  return {id:m.id,entry:m.rosterId,name:cName(m),base:m.baseName,idx:m.idx||0,pBase:m.pBase||'',pName:m.pName||'',hidden:!!m.pHide,late:!!m.late,
+    type:m.type,typeLabel:TYPE_LABELS[m.type]||m.type,size:m.size||'',creatureType:m.creatureType||'',alignment:m.alignment||'',pic:rfPicKey(m),
+    trackHP:!!m.trackHP,hp:Number(m.currentHP)||0,max:Number(m.maxHP)||0,temp:Number(m.tempHP)||0,ac:effAC(m),acNote:acCalcText(m),
+    conc:m.concentrating?{source:m.concSource||'',left:m.concDuration&&m.concDuration.type==='rounds'?durShort(m.concDuration):''}:null,
+    deathSaves:{success:(m.deathSaves&&m.deathSaves.success)||0,fail:(m.deathSaves&&m.deathSaves.fail)||0},
+    effects:effAll(m).map(e=>rfEffect(m,e))};
+}
+function rfData(){
+  if(!encounter||!encounter.combatants.length)return null;
+  const gs=getGroups(), cur=gs.find(g=>g.id===encounter.currentGroupId)||gs[0];
+  return {round:encounter.round,current:cur.id,groups:gs.map(g=>({id:g.id,isEvent:g.isEvent,members:g.isEvent?[]:g.members.map(rfMember)}))};
+}
+
+// ---------- the DM's controls (the creature's panel) and marks (the initiative strip) ----------
+function rfGroupControls(g){
+  if(!rfRoomOn()||g.isEvent)return '';
+  const rep=g.members[0], isGroup=g.members.length>1;
+  const hidden=g.members.filter(m=>m.pHide).length, late=g.members.some(m=>m.late);
+  const who=rfControllers(rep.rosterId);
+  const note=[who.length?`Controlled by ${esc(who.join(', '))}`:'',late?'Players see it when its turn comes':'',isGroup&&hidden&&hidden<g.members.length?`${hidden} of ${g.members.length} hidden`:''].filter(Boolean).join(' · ');
+  return `<div class="rf-ctl"><span class="rf-ctl-lab">${ico('users')} Players see ${isGroup?'this group':'it'} as</span><input type="text" class="rf-name" value="${esc(rep.pBase||'')}" placeholder="${esc(rep.baseName)}" aria-label="The name players see" onchange="rfSetGroupName('${g.id}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}">
+    <label class="rf-hide"><input type="checkbox" ${hidden===g.members.length?'checked':''} onchange="rfSetGroupHidden('${g.id}',this.checked)"> ${ico('eyeOff')} Hidden from players${isGroup?' (all)':''}</label>${note?`<span class="rf-note">${note}</span>`:''}</div>`;
+}
+function rfMemberControls(m,g){
+  if(!rfRoomOn()||g.members.length<2)return '';
+  return `<div class="rf-ctl rf-ctl-one"><span class="rf-ctl-lab">Players see</span><input type="text" class="rf-name" value="${esc(m.pName||'')}" placeholder="${esc(rfShownName(m))}" aria-label="The name players see for ${esc(cName(m))}" onchange="rfSetMemberName('${m.id}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.blur();}">
+    <label class="rf-hide"><input type="checkbox" ${m.pHide?'checked':''} onchange="rfSetMemberHidden('${m.id}',this.checked)"> Hidden</label></div>`;
+}
+function rfShownName(m){ const base=m.pBase||m.baseName; return m.idx?`${base} ${m.idx}`:base; }
+function rfTrackMark(g){
+  if(!rfRoomOn()||g.isEvent)return '';
+  const n=g.members.length, hid=g.members.filter(m=>m.pHide).length, late=g.members.filter(m=>m.late&&!m.pHide).length;
+  const parts=[hid?(hid===n?'hidden':`${hid} hidden`):'',late?(late===n?'at its turn':`${late} at its turn`):''].filter(Boolean);
+  return parts.length?`<span class="rf-mark" title="Players don't see ${hid===n?'it':'all of it'}: hidden, or added during the fight and shown when its turn comes">${ico('eyeOff')} ${parts.join(' · ')}</span>`:'';
+}
+const rfClean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,40);
+function rfSave(){ saveEncounter(); renderEncounterTab(); }
+function rfSetGroupName(gid,v){ v=rfClean(v); encounter.combatants.forEach(m=>{ if(m.groupId!==gid)return; if(v&&v!==m.baseName)m.pBase=v; else delete m.pBase; delete m.pName; }); rfSave(); }
+function rfSetGroupHidden(gid,on){ encounter.combatants.forEach(m=>{ if(m.groupId!==gid)return; if(on)m.pHide=true; else delete m.pHide; }); rfSave(); }
+function rfSetMemberName(id,v){ const m=findMember(id); if(!m)return; v=rfClean(v); if(v&&v!==rfShownName(m))m.pName=v; else delete m.pName; rfSave(); }
+function rfSetMemberHidden(id,on){ const m=findMember(id); if(!m)return; if(on)m.pHide=true; else delete m.pHide; rfSave(); }
 </script>
 </body>
 </html>
