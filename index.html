@@ -4460,6 +4460,69 @@ html.dc-in-room .dc-tab[data-section="roster"]{ display: none; }   /* put aside 
 .dcf-banner-text{ text-align: center; }
 .dcf-ask{ bottom: 0; background: #1d1710; border-top: 2px solid var(--dc-gold, #d6ab52); box-shadow: 0 -6px 18px rgba(0, 0, 0, .5); }
 html.dc-join-up .dcf-banner, html.dc-join-up .dcf-ask{ display: none; }
+/* Players acting on their own creatures (multiplayer M8, shell/js/265-room-act.js): the controls in the player's fight
+   view, the windows they open, and the DM's short notices. Large text, high contrast. */
+.dcf-btn[disabled]{ opacity: .45; cursor: not-allowed; }
+.dcf-tools{ display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.dcf-offline{ margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; border: 2px solid #ff9d5c; background: #3a1d08; color: #fff; font-size: 19px; font-weight: 700; }
+.dcf-acts{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dcf-act{ min-height: 48px; font-size: 18px; }
+.dcf-act.dcf-hurt{ border-color: #ff7a6e; }
+.dcf-act.dcf-mend{ border-color: #4cd46a; }
+.dcf-effects{ list-style: none; padding-left: 0; }
+.dcf-effects li{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .1); }
+.dcf-eff-text{ flex: 1 1 220px; min-width: 0; }
+.dcf-eff-btns{ display: flex; flex-wrap: wrap; gap: 6px; }
+.dcf-eff-btns .dcf-btn{ min-height: 44px; padding: 0 14px; }
+.dcf-death{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 2px solid #ff6b6b; background: rgba(60, 10, 10, .6); }
+.dcf-ds-set{ display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.dcf-ds{ width: 40px; height: 40px; border-radius: 50%; border: 3px solid; background: transparent; cursor: pointer; }
+.dcf-ds.success{ border-color: #4cd46a; }
+.dcf-ds.fail{ border-color: #ff5a4e; }
+.dcf-ds.success.on{ background: #4cd46a; }
+.dcf-ds.fail.on{ background: #ff5a4e; }
+.dcf-ds:focus-visible{ outline: 3px solid #f3dca2; outline-offset: 2px; }
+.dcf-ds[disabled]{ opacity: .45; cursor: not-allowed; }
+
+/* the windows (both sides) */
+.dc-win.dcr-win .dc-win-title, .dc-win.dcr-ask .dc-win-title{ font-size: 24px; }
+.dc-win.dcr-win .dc-win-body, .dc-win.dcr-ask .dc-win-body{ font-size: 19px; line-height: 1.45; }
+.dc-win.dcr-win .dc-win-btn, .dc-win.dcr-ask .dc-win-btn{ min-height: 50px; font-size: 18px; padding: 0 20px; }
+.dcr-q{ margin: 0 0 8px; }
+.dcr-note{ margin: 8px 0 0; color: #ffd98a; font-weight: 700; }
+.dcr-form{ display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
+.dcr-lab{ display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 17px; }
+.dcr-num, .dcr-text, .dcr-sel{ font: 600 22px/1.2 "Inter", system-ui, sans-serif; padding: 10px 12px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .35); background: #0d0a07; color: #fff; }
+.dcr-num{ max-width: 180px; }
+.dcr-num.bad{ border-color: #ff5a4e; }
+.dcr-row{ display: flex; flex-wrap: wrap; gap: 12px; }
+.dcr-check{ display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.dcr-check input{ width: 24px; height: 24px; }
+.dcr-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.dcr-chips.bad{ outline: 2px solid #ff5a4e; outline-offset: 4px; border-radius: 8px; }
+.dcr-chip{ display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid; background: rgba(0, 0, 0, .5); font: 700 17px/1 "Inter", system-ui, sans-serif; cursor: pointer; }
+.dcr-chip svg{ width: 18px; height: 18px; }
+.dcr-chip.on{ background: #f3dca2; color: #1c1208 !important; border-color: #fff !important; box-shadow: 0 0 0 3px rgba(243, 220, 162, .45); }
+.dcr-chip:focus-visible{ outline: 3px solid #f3dca2; outline-offset: 2px; }
+.dcr-more summary{ cursor: pointer; font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+.dcr-roll{ display: flex; align-items: center; gap: 14px; font-size: 22px; }
+
+/* the DM's notices: name and signs, a few seconds each */
+.dcr-flashes{ position: fixed; right: 16px; top: calc(var(--dc-bar-h, 56px) + 12px); z-index: 5600; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.dcr-flash{ display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; border: 2px solid #d6ab52; background: rgba(14, 10, 6, .95);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .55); font: 800 24px/1.1 "Inter", system-ui, sans-serif; color: #fff; transition: opacity .5s ease; }
+.dcr-flash.out{ opacity: 0; }
+.dcr-who{ font-weight: 700; font-size: 21px; }
+.dcr-dmg{ color: #ff6b5e; }
+.dcr-heal{ color: #5fe07a; }
+.dcr-temp{ color: #8fd0ff; font-size: 20px; }
+.dcr-ic{ position: relative; display: inline-flex; align-items: center; transition: opacity .6s ease; }
+.dcr-ic svg{ width: 28px; height: 28px; }
+.dcr-ended{ color: #8a8a8a !important; opacity: .7; }
+.dcr-ended::after{ content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; background: #ddd; transform: rotate(-35deg); }
+.dcr-ended.out{ opacity: 0; }
+.dcr-gone-mark{ color: #ff6b6b; }
+@media (prefers-reduced-motion: reduce){ .dcr-flash, .dcr-ic{ transition: none; } }
 </style>
 </head>
 <body>
@@ -4686,10 +4749,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-12-02.5888748";
+DC.VERSION = "2026-12-06.a28c13e";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1796206545") || 0;
+DC.COMMIT_TIME = Number("1796557343") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -7936,6 +7999,8 @@ DC.cf = (() => {
     // a notice after every change of the encounter (shell/js/260-room-fight.js listens)
     fight(){ return roster && roster.fight ? roster.fight() : null; },
     fightPic(key){ return roster && roster.fightPic ? roster.fightPic(key) : null; },
+    // a player's change to their own creature (M8, shell/js/265-room-act.js): Promise of {ok, flash} or {why}
+    playerAct(key, kind, args){ return roster && roster.playerAct ? roster.playerAct(key, kind, args) : Promise.resolve({ why: "The DM's tracker isn't open yet." }); },
     onFight(fn){ fightWatchers.push(fn); },
     fightChanged(){ fightWatchers.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }); },
     // the roster was saved: the sheet reads its creatures again (a burst of saves is one notice)
@@ -9545,6 +9610,7 @@ DC.room = (() => {
       else if(DC.bar.section === "encounter" && inRoom !== DC.isActive("fight")) DC.bar.go("encounter", { instant: true });
     }
     renderBtn(); renderWin(); renderJoin();
+    emit("state");   // the player's fight view greys its controls while not connected (260-room-fight.js)
   }
   if(btn) btn.addEventListener("click", () => { if(J) playerWindow(); else openWindow(); });
 
@@ -9887,7 +9953,8 @@ DC.room = (() => {
       + (lines.length ? `<details class="dc-room-changes"><summary>Changes this session (${lines.length})</summary><ul>${lines.map(x => `<li><span class="dc-room-dim">${time(x.at)}</span> ${esc(x.text)}</li>`).join("")}</ul></details>` : "");
   });
 })();
-// The player's encounter view (docs/MERGE-PLAN.md, multiplayer step M6): read-only for now (M8 lets players act).
+// The player's encounter view (docs/MERGE-PLAN.md, multiplayer step M6), with the controls for their own creatures (M8:
+// each sends a change through 265-room-act.js; the DM's app checks it and the new view comes back as usual).
 //
 // The DM's side: after every change of the encounter (DC.cf.onFight, one notice per burst) the app builds each online
 // player's own view from the tracker's data (DC.cf.fight, tracker/js/225-room-fight.js) and sends it only when it
@@ -9941,16 +10008,16 @@ DC.roomFight = (() => {
   const shownName = m => m.pName || ((m.pBase || m.base) + (m.idx ? " " + m.idx : ""));
   const barOf = m => !m.trackHP || !(m.max > 0) ? null : m.hp <= 0 ? 0 : Math.min(100, Math.max(5, Math.round(m.hp / m.max * 20) * 5));
   function other(m){
-    return { name: shownName(m), type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.type === "player" ? m.alignment : "",
+    return { id: m.id, name: shownName(m), type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.type === "player" ? m.alignment : "",
       pic: m.pic, conc: !!m.conc, down: m.trackHP && m.hp <= 0, bar: barOf(m),
       conds: m.effects.filter(e => e.cond).map(e => ({ name: e.name, color: e.color })) };
   }
   function own(m){
-    return { mine: true, name: m.name, type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.alignment, pic: m.pic,
+    return { mine: true, id: m.id, name: m.name, type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.alignment, pic: m.pic,
       conc: m.conc, down: m.trackHP && m.hp <= 0, bar: m.trackHP && m.max > 0 ? Math.max(0, Math.min(100, m.hp / m.max * 100)) : null,
       trackHP: m.trackHP, hp: m.hp, max: m.max, temp: m.temp, ac: m.ac, acNote: m.acNote, deathSaves: m.deathSaves,
-      conds: m.effects.filter(e => e.cond).map(e => ({ name: e.name, color: e.color, short: e.short, ends: e.ends, what: e.what, source: e.source })),
-      effects: m.effects.filter(e => !e.cond).map(e => ({ name: e.name, short: e.short, ends: e.ends, what: e.what, source: e.source })) };
+      conds: m.effects.filter(e => e.cond).map(e => ({ id: e.id, save: e.save, name: e.name, color: e.color, short: e.short, ends: e.ends, what: e.what, source: e.source })),
+      effects: m.effects.filter(e => !e.cond).map(e => ({ id: e.id, save: e.save, name: e.name, short: e.short, ends: e.ends, what: e.what, source: e.source })) };
   }
   // one player's view: the turn order from the current turn on, what they may see of each creature
   function viewFor(data, p){
@@ -10006,7 +10073,9 @@ DC.roomFight = (() => {
   R.onEvent(kind => {
     if(kind === "in"){ const s = R.joinedSaved(); soundOn = !(s && s.sound === false); render(); }
     if(kind === "left"){ view = null; pics = {}; asked = dismissed = ""; render(); turns(null); }
+    if(kind === "state" && R.role === "player"){ const on = !!(R.joined && R.joined.in); if(on !== wasOn){ wasOn = on; render(); turns(view); } }
   });
+  let wasOn = false;
 
   // the theme: the sheet's colours and backdrop, so the fight looks like the rest of the app
   const BOX = ["background-color", "background-image", "background-position", "background-size", "background-repeat", "background-attachment"];
@@ -10065,11 +10134,11 @@ DC.roomFight = (() => {
     const showNow = t.now && dismissed !== t.key, showNext = !t.now && t.next && dismissed !== t.key;
     banner.hidden = !(showNow || showNext);
     banner.classList.toggle("now", !!showNow);
-    banner.innerHTML = showNow ? `<span class="dcf-banner-text">Your turn, ${esc(t.now)}</span>${onFight() ? "" : `<button type="button" class="dcf-btn" data-a="open">Open the fight</button>`}<button type="button" class="dcf-btn" data-a="ok">OK</button>`
+    banner.innerHTML = showNow ? `<span class="dcf-banner-text">Your turn, ${esc(t.now)}</span>${onFight() ? "" : `<button type="button" class="dcf-btn" data-a="open">Open the fight</button>`}<button type="button" class="dcf-btn" data-a="endTurn"${wasOn ? "" : " disabled"}>End my turn</button><button type="button" class="dcf-btn" data-a="ok">OK</button>`
       : showNext ? `<span class="dcf-banner-text">Up next: ${esc(t.next)}</span><button type="button" class="dcf-btn" data-a="ok">OK</button>` : "";
     banner.dataset.key = t.key;
   }
-  banner.addEventListener("click", e => { const a = e.target.closest("button") && e.target.closest("button").dataset.a; if(a === "ok"){ dismissed = banner.dataset.key; banner.hidden = true; } if(a === "open"){ openFight(); turns(view); } });
+  banner.addEventListener("click", e => { const a = e.target.closest("button") && e.target.closest("button").dataset.a; if(a === "ok"){ dismissed = banner.dataset.key; banner.hidden = true; } if(a === "open"){ openFight(); turns(view); } if(a === "endTurn" && DC.roomAct) DC.roomAct.control("endTurn"); });
   ask.addEventListener("click", e => { const a = e.target.closest("button") && e.target.closest("button").dataset.a; if(a === "open") openFight(); if(a === "later") ask.hidden = true; });
   DC.bar.watch(() => setTimeout(() => { if(onFight()){ ask.hidden = true; } turns(view); skin(); }));
 
@@ -10098,8 +10167,18 @@ DC.roomFight = (() => {
     const hp = c.trackHP ? `<span class="dcf-stat"><span class="dcf-lab">HP</span> <b style="color:${hpColor(c.bar)}">${c.hp}</b> / ${c.max}${c.temp ? ` <span class="dcf-temp">+${c.temp} temp</span>` : ""}</span>` : "";
     const ac = `<span class="dcf-stat"><span class="dcf-lab">AC</span> <b>${esc(c.ac)}</b>${c.acNote ? ` <span class="dcf-dim">(${esc(c.acNote)})</span>` : ""}</span>`;
     const ds = c.down && c.deathSaves ? `<span class="dcf-stat"><span class="dcf-lab">Death saves</span> ${c.deathSaves.success} saved · ${c.deathSaves.fail} failed</span>` : "";
-    const lines = [...(c.conds || []), ...(c.effects || [])].map(e => `<li><b>${esc(e.name)}</b>${e.source ? ` <span class="dcf-dim">from ${esc(e.source)}</span>` : ""}<div class="dcf-dim">${esc(e.ends)}${e.what ? " · " + esc(e.what) : ""}</div></li>`).join("");
-    return `<div class="dcf-member">${head}<div class="dcf-stats">${hp}${ac}${ds}</div>${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}${lines ? `<ul class="dcf-effects">${lines}</ul>` : ""}</div>`;
+    const off = wasOn ? "" : " disabled";
+    const b = (a, label, extra = "", cls = "") => `<button type="button" class="dcf-btn dcf-act${cls}" data-a="${a}" data-id="${esc(c.id)}"${extra}${off}>${label}</button>`;
+    const lines = [...(c.conds || []), ...(c.effects || [])].map(e => `<li><div class="dcf-eff-text"><b>${esc(e.name)}</b>${e.source ? ` <span class="dcf-dim">from ${esc(e.source)}</span>` : ""}<div class="dcf-dim">${esc(e.ends)}${e.what ? " · " + esc(e.what) : ""}</div></div>
+      <div class="dcf-eff-btns">${e.save ? b("saved", "Saved", ` data-eid="${esc(e.id)}"`) + b("failed", "Failed", ` data-eid="${esc(e.id)}"`) + b("saveRoll", `${DC.iconHtml("dice")} Roll`, ` data-eid="${esc(e.id)}"`) : ""}${b("end", "End", ` data-eid="${esc(e.id)}" aria-label="End ${esc(e.name)}"`)}</div></li>`).join("");
+    const box = (type, n, on) => `<button type="button" class="dcf-ds ${type}${on ? " on" : ""}" data-a="ds" data-id="${esc(c.id)}" data-type="${type}" data-n="${n}" aria-label="${type === "success" ? "Success" : "Failure"} ${n}" aria-pressed="${on}"${off}></button>`;
+    const dsc = c.deathSaves || { success: 0, fail: 0 };
+    const deathRow = c.trackHP && c.down ? `<div class="dcf-death"><span class="dcf-ds-set"><span class="dcf-lab">Saved</span>${[1, 2, 3].map(n => box("success", n, dsc.success >= n)).join("")}</span>
+      <span class="dcf-ds-set"><span class="dcf-lab">Failed</span>${[1, 2, 3].map(n => box("fail", n, dsc.fail >= n)).join("")}</span>
+      ${b("dsRoll", `${DC.iconHtml("dice")} Roll for me`)}${b("dsDie", "I rolled my own die")}</div>` : "";
+    const acts = `<div class="dcf-acts">${c.trackHP ? b("harm", `${DC.iconHtml("sword")} Damage`, "", " dcf-hurt") + b("heal", `${DC.iconHtml("heart")} Heal`, "", " dcf-mend") + b("temp", `${DC.iconHtml("shield")} Temp HP`) + b("setHP", "Set HP") : ""}
+      ${b("cond", "+ Condition")}${b("effect", "+ Effect")}${b("conc", c.conc ? "Stop concentrating" : "Concentrating")}</div>`;
+    return `<div class="dcf-member">${head}<div class="dcf-stats">${hp}${ac}${ds}</div>${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}${deathRow}${acts}${lines ? `<ul class="dcf-effects">${lines}</ul>` : ""}</div>`;
   }
   function cardHtml(g, i){
     const isNext = !g.now && ((view.groups[0].now && i === 1) || (!view.groups[0].now && i === 0));
@@ -10118,13 +10197,262 @@ DC.roomFight = (() => {
     else if(!view.on || !view.groups.length) body = `<p class="dcf-empty">No fight right now. When the DM starts one, it shows here.</p>`;
     else body = `<ol class="dcf-list">${view.groups.map((g, i) => (i === view.wrapAt && i > 0 ? `<li class="dcf-round">Round ${view.round + 1} starts here</li>` : "") + cardHtml(g, i)).join("")}</ol>`;
     const round = view && view.on && view.groups.length ? `<span class="dcf-round-badge">Round ${view.round}</span>` : "";
+    const live = view && view.on && view.groups.length, anyMine = live && view.groups.some(g => g.mine);
+    const myTurn = live && view.groups[0].now && view.groups[0].mine;
+    const tools = anyMine ? `<div class="dcf-tools">${myTurn ? `<button type="button" class="dcf-btn primary" data-a="endTurn"${wasOn ? "" : " disabled"}>End my turn</button>` : ""}<button type="button" class="dcf-btn" data-a="undo"${wasOn ? "" : " disabled"}>Undo my last change</button></div>` : "";
+    const offline = view && !wasOn ? `<p class="dcf-offline" role="status">The DM's app isn't connected: changes can't be made now.</p>` : "";
     host.innerHTML = `<div class="dcf"><div class="dcf-head"><h1 class="dcf-title">The fight</h1>${round}<span class="dcf-spacer"></span>
-      <button type="button" class="dcf-btn" data-a="sound" aria-pressed="${soundOn}">${DC.iconHtml(soundOn ? "thunder" : "volumeX")} Turn sound: ${soundOn ? "on" : "off"}</button></div>${body}</div>`;
+      <button type="button" class="dcf-btn" data-a="sound" aria-pressed="${soundOn}">${DC.iconHtml(soundOn ? "thunder" : "volumeX")} Turn sound: ${soundOn ? "on" : "off"}</button></div>${offline}${tools}${body}</div>`;
   }
-  if(host) host.addEventListener("click", e => { const b = e.target.closest("button"); if(b && b.dataset.a === "sound") setSound(!soundOn); });
+  if(host) host.addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b || b.disabled) return;
+    const a = b.dataset.a;
+    if(a === "sound") setSound(!soundOn);
+    else if(a && DC.roomAct) DC.roomAct.control(a, b.dataset.id, { eid: b.dataset.eid, type: b.dataset.type, n: Number(b.dataset.n) });
+  });
   render();
 
   return { get view(){ return view; }, viewFor };
+})();
+// Players acting on their own creatures (docs/MERGE-PLAN.md, multiplayer step M8).
+//
+// The DM's side: a player's change arrives as "act"; requests are handled one at a time, in the order they arrive, by the
+// tracker (DC.cf.playerAct, tracker/js/230-room-act.js), which checks the permission table and runs the change. The
+// answer goes back as actOk / actNo with the reason in plain words. Each change shows on the DM's screen as a short
+// notice in signs: the creature's name, "−7" or "+5", a condition's icon, an ended one greyed and struck through.
+// A question about a player's creature (the concentration check, "mark dead?") goes to that player (ask); meanwhile the
+// DM sees "Waiting for Yamato" with the same answers, so they can answer for them at any time. A notice (tell) goes to
+// the player whose change caused it.
+//   player -> DM   act { rid, kind, args }   answer { qid, yes }
+//   DM -> player   actOk { rid }   actNo { rid, why }   ask { qid, title, message, ok, cancel, danger }   askDone { qid }
+//                  tell { title, message }
+// The player's side: DC.roomAct.control(what, id, extra) from the buttons of the fight view (260-room-fight.js) opens
+// the window that asks what is needed (an amount, a condition, an effect) and sends the change.
+DC.roomAct = (() => {
+  const R = DC.room;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const isDM = p => R.role === "dm" && !!p;
+  const isPlayer = p => R.role === "player" && !p;
+  // a window's content, after the frame the window code drew (its shape stays)
+  const fill = (w, html) => { const t = document.createElement("template"); t.innerHTML = html; w.box.appendChild(t.content); };
+
+  // ======================= the DM's side =======================
+  const queue = [];
+  let busy = false;
+  R.on("act", (m, p) => { if(!isDM(p)) return; queue.push({ m, p }); pump(); });
+  async function pump(){
+    if(busy) return;
+    busy = true;
+    try{
+      while(queue.length){
+        const { m, p } = queue.shift();
+        let r;
+        try{ r = await DC.cf.playerAct(p.key, String(m.kind || ""), m.args); }
+        catch(e){ console.error(e); r = { why: "Something went wrong on the DM's side, so nothing was changed." }; }
+        r = r || { why: "Nothing was changed." };
+        R.sendTo(p, r.ok ? { t: "actOk", rid: m.rid } : { t: "actNo", rid: m.rid, why: String(r.why || "") });
+        if(r.ok && r.flash && r.flash.length) flash(r.flash);
+      }
+    } finally { busy = false; }
+  }
+
+  // ---------- the DM's notice: signs, not words ----------
+  const flashes = document.createElement("div");
+  flashes.className = "dcr-flashes"; flashes.setAttribute("aria-live", "polite");
+  document.body.appendChild(flashes);
+  function iconOf(name){
+    const r = name === "Concentrating" ? DC.rules.CONCENTRATING : DC.rules.condition(name) || (/^Exhaustion/.test(name) ? { icon: "bed", color: "#c9a0ff" } : null);
+    return `<span class="dcr-ic" style="color:${(r && r.color) || "#c9b7ff"}" title="${esc(name)}">${r && r.icon ? DC.iconHtml(r.icon) : esc(name)}</span>`;
+  }
+  const signed = n => (n < 0 ? "−" : "+") + Math.abs(n);
+  function flash(list){
+    for(const f of list){
+      const el = document.createElement("div");
+      el.className = "dcr-flash";
+      el.innerHTML = `<b class="dcr-who">${esc(f.name)}</b>` +
+        (f.gone ? `<span class="dcr-ic dcr-gone-mark">${DC.iconHtml("skull")}</span>` : "") +
+        (f.hp ? `<span class="${f.hp < 0 ? "dcr-dmg" : "dcr-heal"}">${signed(f.hp)}</span>` : "") +
+        (f.temp ? `<span class="dcr-temp">${signed(f.temp)} temp</span>` : "") +
+        (f.add || []).map(iconOf).join("") +
+        (f.end || []).map(n => iconOf(n).replace('class="dcr-ic"', 'class="dcr-ic dcr-ended"')).join("");
+      flashes.appendChild(el);
+      setTimeout(() => el.querySelectorAll(".dcr-ended").forEach(x => x.classList.add("out")), 1800);
+      setTimeout(() => el.querySelectorAll(".dcr-ended").forEach(x => x.remove()), 2400);
+      setTimeout(() => el.classList.add("out"), 4200);
+      setTimeout(() => el.remove(), 4700);
+    }
+  }
+
+  // ---------- questions for a player, with the DM able to answer for them ----------
+  const asks = new Map();   // qid -> { p, msg, finish, w, note }
+  function ask(p, message, o){
+    o = o || {};
+    return new Promise(resolve => {
+      const qid = newId();
+      const msg = { t: "ask", qid, title: String(o.title || "Question"), message: String(message || ""), ok: String(o.okText || "Yes"), cancel: String(o.cancelText || "No"), danger: !!o.danger };
+      const q = { p, msg };
+      q.finish = yes => {
+        if(!asks.has(qid)) return;
+        asks.delete(qid);
+        q.w.close();
+        R.sendTo(p, { t: "askDone", qid });
+        resolve(!!yes);
+      };
+      asks.set(qid, q);
+      // the DM's window: waiting, with the answers
+      q.w = DC.window.open({ className: "dcr-win", label: `Waiting for ${p.name}`, onCancel: () => {} });
+      fill(q.w, `<div class="dc-win-title" role="heading" aria-level="2">Waiting for ${esc(p.name)}: ${esc(msg.title)}</div>
+        <div class="dc-win-body"><p class="dcr-q">${esc(msg.message)}</p><p class="dcr-note" data-note></p></div>
+        <div class="dc-win-buttons"><button type="button" class="dc-win-btn${msg.danger ? " danger" : ""}" data-yes="1">${esc(msg.ok)}</button><button type="button" class="dc-win-btn" data-yes="0">${esc(msg.cancel)}</button></div>`);
+      q.note = q.w.box.querySelector("[data-note]");
+      q.w.box.addEventListener("click", e => { const b = e.target.closest("button[data-yes]"); if(b) q.finish(b.dataset.yes === "1"); });
+      noteFor(q);
+      R.sendTo(p, msg);
+    });
+  }
+  function noteFor(q){ q.note.textContent = R.isOnline(q.p) ? `${q.p.name} is asked on their screen. You can answer for them.` : `${q.p.name} is offline. Answer for them.`; }
+  R.on("answer", (m, p) => { if(!isDM(p)) return; const q = asks.get(m.qid); if(q && q.p === p) q.finish(!!m.yes); });
+  R.onEvent((kind, p) => {
+    if(R.role !== "dm" || !p) return;
+    for(const q of asks.values()) if(q.p.key === p.key){
+      q.p = p;
+      noteFor(q);
+      if(kind === "online") R.sendTo(p, q.msg);   // came back: asked again
+    }
+  });
+  function tell(p, message, title){ R.sendTo(p, { t: "tell", title: String(title || ""), message: String(message || "") }); return Promise.resolve(); }
+
+  // ======================= the player's side =======================
+  const pending = new Map();   // rid -> what was asked
+  const connected = () => !!(R.joined && R.joined.in);
+  function notice(title, message){ return DC.window.ask({ title, message, className: "dcr-ask", buttons: [{ label: "OK", value: true, main: true }] }); }
+  function send(kind, args){
+    if(!connected()){ notice("Not connected", "The DM's app isn't connected: changes can't be made now."); return false; }
+    const rid = newId();
+    pending.set(rid, kind);
+    R.send({ t: "act", rid, kind, args });
+    return true;
+  }
+  R.on("actOk", (m, p) => { if(isPlayer(p)) pending.delete(m.rid); });
+  R.on("actNo", (m, p) => { if(!isPlayer(p)) return; pending.delete(m.rid); notice("Not done", String(m.why || "The DM's app refused it.")); });
+  R.on("tell", (m, p) => { if(isPlayer(p)) notice(String(m.title || "From the DM's app"), String(m.message || "")); });
+  const mine = new Map();   // qid -> window
+  R.on("ask", (m, p) => {
+    if(!isPlayer(p) || mine.has(m.qid)) return;
+    const w = DC.window.open({ className: "dcr-win", label: String(m.title || "Question"), onCancel: () => {} });
+    fill(w, `<div class="dc-win-title" role="heading" aria-level="2">${esc(m.title)}</div>
+      <div class="dc-win-body"><p class="dcr-q">${esc(m.message)}</p></div>
+      <div class="dc-win-buttons"><button type="button" class="dc-win-btn primary${m.danger ? " danger" : ""}" data-yes="1">${esc(m.ok)}</button><button type="button" class="dc-win-btn" data-yes="0">${esc(m.cancel)}</button></div>`);
+    w.box.addEventListener("click", e => { const b = e.target.closest("button[data-yes]"); if(!b) return; R.send({ t: "answer", qid: m.qid, yes: b.dataset.yes === "1" }); mine.delete(m.qid); w.close(); });
+    mine.set(m.qid, w);
+    const b = w.box.querySelector("button"); if(b) b.focus();
+  });
+  R.on("askDone", (m, p) => { if(!isPlayer(p)) return; const w = mine.get(m.qid); if(w){ mine.delete(m.qid); w.close(); } });
+  R.onEvent(kind => { if(kind === "left"){ pending.clear(); for(const w of mine.values()) w.close(); mine.clear(); } });
+
+  // ---------- the windows that ask what is needed ----------
+  // a window with its own fields; Enter in a field is OK too. Resolves with read(box) or null.
+  function form({ title, html, ok = "OK", read }){
+    return new Promise(resolve => {
+      let done = false;
+      const finish = v => { if(done) return; done = true; w.close(); resolve(v); };
+      const go = () => { const v = read(w.box); if(v != null) finish(v); };
+      const w = DC.window.open({ className: "dcr-win", label: title, onCancel: () => finish(null), enter: go, enterInFields: true });
+      fill(w, `<div class="dc-win-title" role="heading" aria-level="2">${esc(title)}</div><div class="dc-win-body dcr-form">${html}</div>
+        <div class="dc-win-buttons"><button type="button" class="dc-win-btn" data-b="no">Cancel</button><button type="button" class="dc-win-btn primary main" data-b="ok">${esc(ok)}</button></div>`);
+      w.box.addEventListener("click", e => {
+        const pick = e.target.closest("[data-pick]");
+        if(pick){ const set = pick.closest("[data-set]"); const was = pick.classList.contains("on"); (set.dataset.set === "one" ? w.box : set).querySelectorAll(set.dataset.set === "one" ? '[data-set="one"] [data-pick]' : "[data-pick]").forEach(x => x.classList.remove("on")); if(!(was && set.dataset.set === "toggle")) pick.classList.add("on"); }
+        const b = e.target.closest("[data-b]");
+        if(b) b.dataset.b === "ok" ? go() : finish(null);
+      });
+      const f = w.box.querySelector("input, button[data-pick]"); if(f) f.focus();
+    });
+  }
+  const numberField = (label, value = "", min = 0, max = 9999) => `<label class="dcr-lab">${esc(label)}<input class="dcr-num" type="number" inputmode="numeric" min="${min}" max="${max}" value="${esc(value)}" data-f="n"></label>`;
+  const readNumber = (box, min, max) => { const i = box.querySelector('[data-f="n"]'), n = Math.round(Number(i.value)); if(i.value === "" || !Number.isFinite(n) || n < min || n > max){ i.classList.add("bad"); i.focus(); return null; } return n; };
+  const picked = (box, set) => { const b = box.querySelector(`[data-set="${set}"] [data-pick].on`); return b ? b.dataset.pick : null; };
+
+  function damageWindow(c){
+    const types = DC.rules.DAMAGE_TYPES.map(d => `<button type="button" class="dcr-chip" data-pick="${esc(d.name)}" style="color:${d.color};border-color:${d.color}">${d.icon ? DC.iconHtml(d.icon) : ""}${esc(d.name)}</button>`).join("");
+    return form({ title: `Damage to ${c.name}`, ok: "Take damage",
+      html: numberField("How much damage?", "", 1) + `<div class="dcr-lab">Damage type (if it matters)</div><div class="dcr-chips" data-set="toggle">${types}</div>`,
+      read: box => { const amount = readNumber(box, 1, 9999); return amount == null ? null : { amount, dtype: picked(box, "toggle") }; } });
+  }
+  const one = (title, label, ok, value, min, max) => form({ title, ok, html: numberField(label, value, min, max), read: box => readNumber(box, min, max) });
+
+  function conditionWindow(c){
+    const has = new Set((c.conds || []).map(x => x.name));
+    const chip = (name, color, icon) => `<button type="button" class="dcr-chip" data-pick="${esc(name)}" style="color:${color};border-color:${color}"${has.has(name) ? ' title="Already has it: picking it again refreshes it"' : ""}>${icon ? DC.iconHtml(icon) : ""}${esc(name)}</button>`;
+    const conds = DC.rules.CONDITIONS.map(d => chip(d.name, d.color, d.icon)).join("");
+    const exh = [1, 2, 3, 4, 5, 6].map(n => chip("Exhaustion " + n, "#c9a0ff", "bed")).join("");
+    const abil = ["", ...DC.rules.ABILITIES.map(a => a.name || a)].map(a => `<option value="${esc(a)}">${esc(a || "Any")}</option>`).join("");
+    return form({ title: `Add a condition to ${c.name}`, ok: "Add it",
+      html: `<div class="dcr-chips" data-set="one">${conds}</div>
+        <details class="dcr-more"><summary>Exhaustion</summary><div class="dcr-chips" data-set="one">${exh}</div></details>
+        <label class="dcr-lab">How many rounds? (empty: until removed)<input class="dcr-num" type="number" inputmode="numeric" min="1" max="1000" data-f="rounds"></label>
+        <label class="dcr-lab">Caused by (optional)<input class="dcr-text" type="text" maxlength="60" data-f="source"></label>
+        <label class="dcr-check"><input type="checkbox" data-f="repeat"> A save at each of its turns can end it</label>
+        <div class="dcr-row"><label class="dcr-lab">When<select class="dcr-sel" data-f="timing"><option value="start">Start of its turn</option><option value="end">End of its turn</option></select></label>
+        <label class="dcr-lab">Save<select class="dcr-sel" data-f="ability">${abil}</select></label></div>`,
+      read: box => {
+        const name = [...box.querySelectorAll("[data-pick].on")].map(b => b.dataset.pick)[0];
+        if(!name){ box.querySelector(".dcr-chips").classList.add("bad"); return null; }
+        const v = f => box.querySelector(`[data-f="${f}"]`);
+        const n = Math.round(Number(v("rounds").value));
+        return { name, duration: v("rounds").value && n >= 1 ? { type: "rounds", value: n } : { type: "manual" },
+          repeat: { on: v("repeat").checked, timing: v("timing").value, ability: v("ability").value }, source: v("source").value };
+      } });
+  }
+  async function effectWindow(c){
+    const v = DC.roomFight && DC.roomFight.view;
+    const all = v && v.on ? v.groups.flatMap(g => g.members) : [];
+    const proto = await DC.effects.form({ title: `Add an effect to ${c.name}`, creatures: all.filter(m => m.id).map(m => ({ id: m.id, name: m.name })),
+      casters: all.filter(m => m.mine && m.conc).map(m => ({ id: m.id, name: m.name, spell: (m.conc && m.conc.source) || "" })) });
+    return proto && (proto.effect || proto);
+  }
+  function rollWindow(title, text, buttons){
+    return DC.window.ask({ title, html: `<div class="dcr-roll">${DC.dice.dieHtml ? DC.dice.dieHtml(20, 40) : ""}<b>${esc(text)}</b></div>`, className: "dcr-ask", buttons });
+  }
+
+  // ---------- the controls ----------
+  const memberOf = id => { const v = DC.roomFight && DC.roomFight.view; return v && v.on ? v.groups.flatMap(g => g.members).find(m => m.mine && m.id === id) || null : null; };
+  async function control(what, id, extra){
+    if(what === "endTurn") return send("endTurn", {});
+    if(what === "undo") return send("undo", {});
+    if(!connected()) return send(what, {});   // says why not
+    const c = memberOf(id); if(!c) return;
+    const effect = extra && extra.eid ? [...(c.conds || []), ...(c.effects || [])].find(e => e.id === extra.eid) : null;
+    switch(what){
+      case "harm": { const r = await damageWindow(c); if(r) send("harm", { id, ...r }); return; }
+      case "heal": { const n = await one(`Heal ${c.name}`, "How much healing?", "Heal", "", 1, 9999); if(n != null) send("heal", { id, amount: n }); return; }
+      case "temp": { const n = await one(`Temporary HP for ${c.name}`, "Temporary HP (0 removes them)", "Set", c.temp || "", 0, 9999); if(n != null) send("tempHP", { id, value: n }); return; }
+      case "setHP": { const n = await one(`Set ${c.name}'s HP`, `HP now (0 to ${c.max})`, "Set", c.hp, 0, c.max > 0 ? c.max : 9999); if(n != null) send("setHP", { id, value: n }); return; }
+      case "cond": { const r = await conditionWindow(c); if(r) send("condition", { id, ...r }); return; }
+      case "conc": return send("toggleConc", { id });
+      case "effect": { const e = await effectWindow(c); if(e) send("addEffect", { id, effect: e }); return; }
+      case "end": { if(!effect) return; if(await DC.window.ask({ title: `End ${effect.name}?`, message: `End ${effect.name} on ${c.name}?`, className: "dcr-ask", buttons: [{ label: "Keep it", value: false }, { label: "End it", value: true, primary: true, main: true }] })) send("endEffect", { id, eid: effect.id }); return; }
+      case "saved": case "failed": if(effect) send("saveResult", { id, eid: effect.id, saved: what === "saved" }); return;
+      case "saveRoll": {
+        if(!effect) return;
+        const roll = DC.dice.roll(20);
+        const r = await rollWindow(`${effect.name}: the save`, `You rolled ${roll}. Add your save bonus: did it succeed?`, [{ label: "Failed", value: "no" }, { label: "Saved", value: "yes", primary: true, main: true }]);
+        if(r === "yes" || r === "no") send("saveResult", { id, eid: effect.id, saved: r === "yes" });
+        return;
+      }
+      case "ds": return send("deathSave", { id, type: extra.type, n: extra.n });
+      case "dsRoll": {
+        const roll = DC.dice.roll(20);
+        const means = roll === 20 ? "a natural 20: you regain 1 HP" : roll === 1 ? "a natural 1: two failures" : roll >= 10 ? "a success" : "a failure";
+        await rollWindow("Death save", `You rolled ${roll}: ${means}.`, [{ label: "OK", value: true, main: true }]);
+        return send("deathRoll", { id, roll });
+      }
+      case "dsDie": { const n = await one("Death save", "What did your die show? (1 to 20)", "Use it", "", 1, 20); if(n != null) send("deathRoll", { id, roll: n }); return; }
+    }
+  }
+
+  return { ask, tell, control, get connected(){ return connected(); } };
 })();
 </script>
 <script>
@@ -32476,7 +32804,7 @@ async function onFolderConnected(keep){
   await syncImages();
   renderRosterTab(); renderEncounterTab();
   DC.cf.rosterDoor({sync:cfSync,removed:cfRemoved,addToEncounter:cfAddToEncounter,creatures:cfCreatures,importFile:cfImportCreatureFile,
-    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries,fight:rfData,fightPic:rfPic});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
+    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries,fight:rfData,fightPic:rfPic,playerAct:rfPlayerAct});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
   DC.shortcuts.checkConflicts();
 }
 
@@ -32550,6 +32878,44 @@ function processTokenFile(f){ if(!f)return; const rd=new FileReader(); rd.onload
 function handleTokenUpload(input){ processTokenFile(input.files[0]); }
 function clearToken(){ formTokenData=null; renderFormToken(); }
 
+/* ===================== One action pipeline (docs/MERGE-PLAN.md, multiplayer step M7) =====================
+   Every change to the running encounter goes through act(kind, args, opt): the DM's clicks now, players' requests from
+   step M8 on, so all of them get the same undo, log, saving and redraw. An action (defAction) changes the encounter
+   from plain arguments only, never from the page, and:
+   - asks its questions through ctx.ask (confirm / alert, as appConfirm / appAlert); a confirm names the creature it is
+     about (o.about), or o.who 'dm' when only the DM knows the answer, so it reaches whoever knows it (230-room-act.js);
+   - keeps its undo with ctx.undo(desc, snaps) (snaps from snapMembers, taken before the change);
+   - sets ctx.save=false when it must not be saved here (the last creature died, so the encounter is ending), and puts
+     what follows the change onto ctx.after (a question such as "failed 3 death saves?", the AOE windows);
+   - returns false when act has nothing more to do: nothing changed, or an action it ran inside already saved.
+   act then runs opt.ui (the clicker's own page: closing its window, clearing a picked damage type), saves and redraws
+   once, runs ctx.after in order, and gives back the action's own value (a promise when anything waits).
+   The buttons keep the page's own state: their functions (applyHarm, applyCondition ...) read the inputs and call act.
+   An action run from inside another passes its ctx as opt, so it asks the same person.
+   Outside the pipeline, as they are not changes a player can ask for: starting, loading and ending a fight, the
+   characters' sheets flowing in (215-roster-link.js), roster edits reaching the fight (060), the 3-minute safety save. */
+const ACTIONS={};
+// opt.start: may run with no encounter (it starts one)
+function defAction(kind,run,opt){ ACTIONS[kind]={run,start:!!(opt&&opt.start)}; }
+const DM_ASK={confirm:(m,o)=>appConfirm(m,o),alert:(m,t)=>appAlert(m,t)};
+function act(kind,args,opt){
+  const a=ACTIONS[kind]; if(!a)throw new Error(`no action "${kind}"`);
+  if(!encounter&&!a.start)return;
+  opt=opt||{};
+  const by=opt.by||'dm', pushed=[];
+  const ctx={kind,by,ask:opt.ask||rfAsk(by),save:true,after:[],undo:(desc,snaps)=>{ const u=pushUndo(desc,snaps,by); if(u)pushed.push(u); }};
+  const finish=v=>{
+    if(encounter)pushed.forEach(rfMarkAfter);   // how its creatures were left, so a player's undo can tell a later change
+    if(v===false)return v;
+    if(opt.ui)opt.ui();
+    if(ctx.save&&encounter){ saveEncounter(); renderEncounterTab(); }
+    let p;
+    for(const f of ctx.after)p=p&&typeof p.then==='function'?p.then(f):f();
+    return p&&typeof p.then==='function'?p.then(()=>v):v;
+  };
+  const r=a.run(args||{},ctx);
+  return r&&typeof r.then==='function'?r.then(finish):finish(r);
+}
 /* ===================== Token cropper (drag to reposition, zoom, pick what shows in the circle) ===================== */
 let cropImg=null, cropScale=1, cropMinScale=1, cropOffsetX=0, cropOffsetY=0, cropDragActive=false, cropDragStartX=0, cropDragStartY=0, cropOffsetStartX=0, cropOffsetStartY=0;
 const CROP_SIZE=260;
@@ -33397,9 +33763,12 @@ let pendingAOELethal=[];
 async function applyAOEHarm(){
   if(aoeSelected.size===0){ await appAlert("Mark at least one creature on the cards first."); return; }
   const amount=parseInt(document.getElementById('aoe-harm-amt').value)||0; if(amount<=0)return;
-  const dtype=aoeSelectedDmgType;
-  const lethal=[]; const concChecks=[]; const deathFail3=[]; const snap=snapMembers([...aoeSelected]);
-  aoeSelected.forEach(id=>{ const c=findMember(id); if(!c)return;
+  return act('aoeHarm',{ids:[...aoeSelected],amount,dtype:aoeSelectedDmgType},{ui:()=>{ aoeSelectedDmgType=null; }});
+}
+// the hits past the massive-damage threshold and the concentration checks are asked afterwards, in the DM's two windows
+defAction('aoeHarm',({ids,amount,dtype},ctx)=>{
+  const lethal=[]; const concChecks=[]; const deathFail3=[]; const snap=snapMembers(ids);
+  ids.forEach(id=>{ const c=findMember(id); if(!c)return;
     const wasDown=c.trackHP&&c.currentHP<=0;
     let final=amount,note=""; if(dtype&&effHasDefense(c,'immune',dtype)){final=0;note=` (immune to ${dtype})`;} else if(dtype&&effHasDefense(c,'vulnerable',dtype)){final=amount*2;note=` (vulnerable — doubled)`;} else if(dtype&&effHasDefense(c,'resist',dtype)){final=Math.floor(amount/2);note=` (resistant — halved)`;}
     let dmg=final,tnote="",tempAfter=c.tempHP; if(c.tempHP>0){ const ab=Math.min(c.tempHP,dmg); tempAfter=c.tempHP-ab; dmg-=ab; if(ab>0)tnote=` (${ab} absorbed by temp HP)`; }
@@ -33413,13 +33782,14 @@ async function applyAOEHarm(){
       else if(final>0){ concChecks.push({id,final,dc:DC.rules.concentrationDC(final)}); }
     }
   });
-  pushUndo(`AOE ${amount}${dtype?' '+dtype:''} damage to ${snap.length} creature${snap.length===1?'':'s'}`,snap);
-  aoeSelectedDmgType=null; saveEncounter(); renderEncounterTab();
-  for(const id of deathFail3){ if(encounter)await checkDeathFail(findMember(id)); }
-  if(!encounter)return;
-  if(lethal.length)openAOEMassiveDamageModal(lethal,concChecks);
-  else if(concChecks.length)openConcentrationChecksModal(concChecks);
-}
+  ctx.undo(`AOE ${amount}${dtype?' '+dtype:''} damage to ${snap.length} creature${snap.length===1?'':'s'}`,snap);
+  ctx.after.push(async()=>{
+    for(const id of deathFail3){ if(encounter)await checkDeathFail(findMember(id),ctx); }
+    if(!encounter)return;
+    if(lethal.length)openAOEMassiveDamageModal(lethal,concChecks);
+    else if(concChecks.length)openConcentrationChecksModal(concChecks);
+  });
+});
 function openAOEMassiveDamageModal(lethal,concChecks){
   pendingAOELethal=lethal; pendingAOEConcChecks=concChecks||[];
   const rows=lethal.map(l=>{ const c=findMember(l.id); if(!c)return ''; return `<div class="checkbox-row" style="margin-bottom:8px;"><input type="checkbox" id="amd-${l.id}" checked><label for="amd-${l.id}" style="margin:0;text-transform:none;">${esc(cName(c))} — ${l.final}${l.dtype?' '+esc(l.dtype):''} dmg, would drop to ${l.newHP} HP</label></div>`; }).join("");
@@ -33431,19 +33801,21 @@ function openAOEMassiveDamageModal(lethal,concChecks){
   </div></div>`;
   modalEnterAction=()=>aoeMassiveDamageConfirm();
 }
-function aoeMassiveDamageConfirm(){
-  pendingAOELethal.forEach(l=>{ const c=findMember(l.id); if(!c)return; const chk=document.getElementById('amd-'+l.id); const kill=chk?chk.checked:true;
-    if(kill){ addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE) — dies.`); killMember(l.id); }
+function aoeMassiveDamageConfirm(){ aoeMassiveDamageDone(pendingAOELethal.map(l=>{ const chk=document.getElementById('amd-'+l.id); return {...l,kill:chk?chk.checked:true}; })); }
+function aoeMassiveDamageDropAll(){ aoeMassiveDamageDone(pendingAOELethal.map(l=>({...l,kill:false}))); }
+function aoeMassiveDamageDone(list){
+  act('aoeLethal',{list},{ui:()=>{ pendingAOELethal=[]; closeModal(); }});
+  if(pendingAOEConcChecks.length){ const cc=pendingAOEConcChecks; pendingAOEConcChecks=[]; openConcentrationChecksModal(cc); }
+}
+// list: the massive-damage window's answers ({id, kill, final, dtype, note, tnote, tempAfter})
+defAction('aoeLethal',({list},ctx)=>{
+  let killed=false;
+  list.forEach(l=>{ const c=findMember(l.id); if(!c)return;
+    if(l.kill){ addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE) — dies.`); act('kill',{id:l.id},ctx); killed=true; }
     else { c.tempHP=l.tempAfter; c.currentHP=0; addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE). (0/${c.maxHP})`); }
   });
-  pendingAOELethal=[]; closeModal(); if(encounter&&encounter.combatants.length>0){ saveEncounter(); renderEncounterTab(); }
-  if(pendingAOEConcChecks.length){ const cc=pendingAOEConcChecks; pendingAOEConcChecks=[]; openConcentrationChecksModal(cc); }
-}
-function aoeMassiveDamageDropAll(){
-  pendingAOELethal.forEach(l=>{ const c=findMember(l.id); if(!c)return; c.tempHP=l.tempAfter; c.currentHP=0; addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE). (0/${c.maxHP})`); });
-  pendingAOELethal=[]; closeModal(); saveEncounter(); renderEncounterTab();
-  if(pendingAOEConcChecks.length){ const cc=pendingAOEConcChecks; pendingAOEConcChecks=[]; openConcentrationChecksModal(cc); }
-}
+  if(killed&&!(encounter&&encounter.combatants.length>0))ctx.save=false;   // the last one died: the encounter is ending
+});
 let pendingAOEConcChecks=[], pendingConcChecks=[];
 function openConcentrationChecksModal(list){
   const valid=list.filter(x=>{ const c=findMember(x.id); return c&&c.concentrating&&c.currentHP>0; });
@@ -33459,18 +33831,24 @@ function openConcentrationChecksModal(list){
   modalEnterAction=()=>concentrationChecksApply();
 }
 function concentrationChecksApply(){
-  pendingConcChecks.forEach(x=>{ const c=findMember(x.id); if(!c)return; const chk=document.getElementById('cc-'+x.id); const maintained=chk?chk.checked:true;
-    if(maintained){ addLog(`${cName(c)} maintains concentration (DC ${x.dc}).`); } else { c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${x.dc}).`); }
-  });
-  pendingConcChecks=[]; closeModal(); saveEncounter(); renderEncounterTab();
+  const list=pendingConcChecks.map(x=>{ const chk=document.getElementById('cc-'+x.id); return {...x,maintained:chk?chk.checked:true}; });
+  return act('concChecks',{list},{ui:()=>{ pendingConcChecks=[]; closeModal(); }});
 }
+// list: the concentration window's answers ({id, dc, maintained})
+defAction('concChecks',({list})=>{
+  list.forEach(x=>{ const c=findMember(x.id); if(!c)return;
+    if(x.maintained){ addLog(`${cName(c)} maintains concentration (DC ${x.dc}).`); } else { c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${x.dc}).`); }
+  });
+});
 async function applyAOEHeal(){
   if(aoeSelected.size===0){ await appAlert("Mark at least one creature on the cards first."); return; }
   const amount=parseInt(document.getElementById('aoe-heal-amt').value)||0; if(amount<=0)return;
-  pushUndo(`AOE heal ${amount} to ${aoeSelected.size} creature${aoeSelected.size===1?'':'s'}`,snapMembers([...aoeSelected]));
-  aoeSelected.forEach(id=>{ const c=findMember(id); if(!c)return; c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount} (AOE). (${c.currentHP}/${c.maxHP})`); if(c.currentHP>0)resetDeathSaves(c); });
-  saveEncounter(); renderEncounterTab();
+  return act('aoeHeal',{ids:[...aoeSelected],amount});
 }
+defAction('aoeHeal',({ids,amount},ctx)=>{
+  ctx.undo(`AOE heal ${amount} to ${ids.length} creature${ids.length===1?'':'s'}`,snapMembers(ids));
+  ids.forEach(id=>{ const c=findMember(id); if(!c)return; c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount} (AOE). (${c.currentHP}/${c.maxHP})`); if(c.currentHP>0)resetDeathSaves(c); });
+});
 async function openAOEConditionModal(){
   if(aoeSelected.size===0){ await appAlert("Mark at least one creature on the cards first."); return; }
   const targets=Array.from(aoeSelected).map(id=>findMember(id)).filter(Boolean);
@@ -33481,19 +33859,15 @@ async function openAOEConditionModal(){
   document.getElementById("modal-root").innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>AOE Condition — ${targets.length} creature${targets.length===1?'':'s'} selected</h3><div class="field"><label>Condition</label><div class="chip-select" id="cond-chips">${baseChips}</div><div class="conc-sep"><div class="sub-label">Concentration</div><div class="chip-select" id="cond-chips-conc">${concChipHtml()}</div></div><p class="hint" id="cond-hint">${CONDITIONS[condModalSelected].t}</p></div><details style="margin-bottom:14px;"><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600;">Exhaustion (rarer — expand)</summary><div class="chip-select" id="cond-chips-exh" style="margin-top:10px;">${exhChips}</div></details><div class="grid2"><div class="field"><label>Duration</label><div class="seg" id="cm-dur"><button class="on" data-dur="rounds" onclick="setDurType('rounds')">Rounds</button><button data-dur="minutes" onclick="setDurType('minutes')">Minutes</button><button data-dur="manual" onclick="setDurType('manual')">Until removed</button></div></div><div class="field" id="cm-rounds-field"><label id="cm-rounds-label">Number of rounds</label><input id="cm-rounds" type="number" value="1" min="1" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();applyAOECondition();}"></div></div><div class="modal-section" id="cm-repeat-section" style="margin-top:4px;"><div class="checkbox-row" style="margin-bottom:12px;"><input type="checkbox" id="cm-repeat" onchange="document.getElementById('cm-repeat-opts').style.display=this.checked?'block':'none'"><label for="cm-repeat">Repeating save to end it</label></div><div id="cm-repeat-opts" style="display:none;"><div class="grid2"><div class="field"><label>Save timing</label><div class="seg" id="cm-timing"><button class="on" data-tm="start" onclick="setTiming('start')">Start of turn</button><button data-tm="end" onclick="setTiming('end')">End of turn</button></div></div><div class="field"><label>Save ability</label><select id="cm-saveability"><option value="">— none —</option>${ABIL.map(a=>`<option value="${ABIL_FULL[a]}">${ABIL_FULL[a]}</option>`).join("")}</select></div></div></div></div><div class="field"><label id="cm-source-label">Inflicted by</label><input id="cm-source" list="cm-src" placeholder="Who caused this?" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();applyAOECondition();}"><datalist id="cm-src">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="applyAOECondition()">Apply to Selected</button></div></div></div>`;
   modalEnterAction=()=>applyAOECondition();
 }
-async function applyAOECondition(){
-  const name=condModalSelected;
-  const duration=readCondDuration();
-  const repeatOn=document.getElementById("cm-repeat").checked;
-  const repeat={on:repeatOn,timing:saveTiming,ability:repeatOn?document.getElementById("cm-saveability").value.trim():''};
-  const source=document.getElementById("cm-source").value.trim()||"Unknown";
+function applyAOECondition(){ return act('conditionMany',{ids:[...aoeSelected],aoe:true,...readCondForm()},{ui:closeModal}); }
+// one condition on several creatures: the AOE targets (aoe) or the ticked members of a group
+defAction('conditionMany',({ids,aoe,name,duration,repeat,source},ctx)=>{
   let applied=0,skipped=0;
-  aoeSelected.forEach(id=>{ const c=findMember(id); if(!c)return; if(name==='Concentrating'){ const bad=startConcentration(c,duration,source); if(bad)addLog(`${cName(c)} can't concentrate — ${bad}.`); else applied++; return; } if(c.conditionImmunities.includes(name)){ skipped++; return; }
-    effAdd(c,condFormEffect(name,duration,repeat,source),' (AOE)'); applied++; });
-  if(skipped>0)addLog(`AOE: ${skipped} target${skipped===1?'':'s'} immune to ${name} — skipped.`);
-  closeModal(); saveEncounter(); renderEncounterTab();
-  if(applied===0&&skipped>0)await appAlert(`All selected creatures are immune to ${name} — nothing applied.`);
-}
+  ids.forEach(id=>{ const c=findMember(id); if(!c)return; if(name==='Concentrating'){ const bad=startConcentration(c,duration,source); if(bad)addLog(`${cName(c)} can't concentrate — ${bad}.`); else applied++; return; } if(c.conditionImmunities.includes(name)){ skipped++; return; }
+    if(aoe)effAdd(c,condFormEffect(name,duration,repeat,source),' (AOE)'); else effAdd(c,condFormEffect(name,duration,repeat,source)); applied++; });
+  if(skipped>0)addLog(aoe?`AOE: ${skipped} target${skipped===1?'':'s'} immune to ${name} — skipped.`:`${skipped} target${skipped===1?'':'s'} immune to ${name} — skipped.`);
+  if(applied===0&&skipped>0)ctx.after.push(()=>ctx.ask.alert(`All ${aoe?'selected':'ticked'} creatures are immune to ${name} — nothing applied.`));
+});
 /* Shift+C: apply a condition to whatever is currently selected — a single creature, an individually-picked group member, or (with a checklist) a whole group. */
 function openSelectedConditionModal(){
   if(!encounter||!selectedGroupId)return;
@@ -33526,17 +33900,7 @@ async function applyGroupCondition(gid){
   const g=getGroups().find(x=>x.id===gid); if(!g)return;
   const ids=g.members.filter(m=>{ const chk=document.getElementById('gcm-'+m.id); return chk?chk.checked:false; }).map(m=>m.id);
   if(ids.length===0){ await appAlert("Tick at least one creature to apply the condition to."); return; }
-  const name=condModalSelected;
-  const duration=readCondDuration();
-  const repeatOn=document.getElementById("cm-repeat").checked;
-  const repeat={on:repeatOn,timing:saveTiming,ability:repeatOn?document.getElementById("cm-saveability").value.trim():''};
-  const source=document.getElementById("cm-source").value.trim()||"Unknown";
-  let applied=0,skipped=0;
-  ids.forEach(id=>{ const c=findMember(id); if(!c)return; if(name==='Concentrating'){ const bad=startConcentration(c,duration,source); if(bad)addLog(`${cName(c)} can't concentrate — ${bad}.`); else applied++; return; } if(c.conditionImmunities.includes(name)){ skipped++; return; }
-    effAdd(c,condFormEffect(name,duration,repeat,source)); applied++; });
-  if(skipped>0)addLog(`${skipped} target${skipped===1?'':'s'} immune to ${name} — skipped.`);
-  closeModal(); saveEncounter(); renderEncounterTab();
-  if(applied===0&&skipped>0)await appAlert(`All ticked creatures are immune to ${name} — nothing applied.`);
+  return act('conditionMany',{ids,aoe:false,...readCondForm()},{ui:closeModal});
 }
 function onHarmInput(id){ const v=document.getElementById('harm-'+id).value; const dt=document.getElementById('dt-'+id); if(dt)dt.style.display=(v&&v.trim()!=='')?'flex':'none'; }
 function symbolizeDmg(list){ return list.map(t=>`${dmgSym(t)} ${t}`).join(", "); }
@@ -33632,22 +33996,31 @@ function exitMemberSelection(){
   selectedMemberId=null;
   renderEncounterTab();
 }
-function toggleFullPlayerView(){ fullPlayerView=!fullPlayerView; encounter.fullPlayerView=fullPlayerView; saveEncounter(); renderEncounterTab(); }
-function cycleIntensityMode(){ intensityMode=(intensityMode+1)%3; encounter.intensityMode=intensityMode; saveEncounter(); renderEncounterTab(); }
-function setGroupInitiative(gid,val){ const v=parseInt(val)||0; encounter.combatants.forEach(c=>{ if(c.groupId===gid)c.initiative=v; }); addLog(`Group initiative set to ${v}.`); saveEncounter(); renderEncounterTab(); }
-function applyTempHP(id){ const c=findMember(id); const v=Math.max(0,parseInt(document.getElementById('thp-'+id).value)||0); pushUndo(`${cName(c)} temp HP set to ${v}`,snapMembers([id])); c.tempHP=v; addLog(`${cName(c)} temp HP set to ${v}.`); saveEncounter(); renderEncounterTab(); }
-function applySetHP(id){ const c=findMember(id); const raw=document.getElementById('sethp-'+id).value; if(raw==='')return; let v=parseInt(raw); if(isNaN(v))return; v=Math.max(0,v); pushUndo(`${cName(c)} HP set to ${v}`,snapMembers([id])); c.currentHP=v; addLog(`${cName(c)} HP set to ${c.currentHP}${c.maxHP?'/'+c.maxHP:''}.`); if(c.currentHP>0)resetDeathSaves(c); saveEncounter(); renderEncounterTab(); }
+function toggleFullPlayerView(){ return act('playerView'); }
+function cycleIntensityMode(){ return act('intensity'); }
+function setGroupInitiative(gid,val){ return act('groupInit',{gid,value:parseInt(val)||0}); }
+function applyTempHP(id){ const v=Math.max(0,parseInt(document.getElementById('thp-'+id).value)||0); return act('tempHP',{id,value:v}); }
+function applySetHP(id){ const raw=document.getElementById('sethp-'+id).value; if(raw==='')return; let v=parseInt(raw); if(isNaN(v))return; return act('setHP',{id,value:Math.max(0,v)}); }
+// the DM's own view of the fight, kept with it
+defAction('playerView',()=>{ fullPlayerView=!fullPlayerView; encounter.fullPlayerView=fullPlayerView; });
+defAction('intensity',()=>{ intensityMode=(intensityMode+1)%3; encounter.intensityMode=intensityMode; });
+defAction('groupInit',({gid,value})=>{ encounter.combatants.forEach(c=>{ if(c.groupId===gid)c.initiative=value; }); addLog(`Group initiative set to ${value}.`); });
+defAction('tempHP',({id,value},ctx)=>{ const c=findMember(id); if(!c)return false; ctx.undo(`${cName(c)} temp HP set to ${value}`,snapMembers([id])); c.tempHP=value; addLog(`${cName(c)} temp HP set to ${value}.`); });
+defAction('setHP',({id,value},ctx)=>{ const c=findMember(id); if(!c)return false; ctx.undo(`${cName(c)} HP set to ${value}`,snapMembers([id])); c.currentHP=value; addLog(`${cName(c)} HP set to ${c.currentHP}${c.maxHP?'/'+c.maxHP:''}.`); if(c.currentHP>0)resetDeathSaves(c); });
 const INCAP_CONDS=['Incapacitated','Paralyzed','Petrified','Stunned','Unconscious'];
 function breakConcentrationIfIncapacitated(c,name){ if(INCAP_CONDS.includes(name)&&c.concentrating){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (${name}).`); } }
-async function toggleConcentration(id){ const c=findMember(id); if(!c)return; if(!c.concentrating){ const bad=c.conditions.find(cd=>INCAP_CONDS.includes(cd.name)); if(bad){ await appAlert(`${cName(c)} is ${bad.name} — can't concentrate while incapacitated.`); return; } } c.concentrating=!c.concentrating; if(c.concentrating)c.concDuration={type:'manual'}; addLog(`${cName(c)} ${c.concentrating?'starts':'stops'} concentrating.`); saveEncounter(); renderEncounterTab(); }
-function setDeathSave(id,type,n){
-  const c=findMember(id); if(!c)return; if(!c.deathSaves)c.deathSaves={success:0,fail:0};
+function toggleConcentration(id){ return act('toggleConc',{id}); }
+defAction('toggleConc',async({id},ctx)=>{ const c=findMember(id); if(!c)return false; if(!c.concentrating){ const bad=c.conditions.find(cd=>INCAP_CONDS.includes(cd.name)); if(bad){ await ctx.ask.alert(`${cName(c)} is ${bad.name} — can't concentrate while incapacitated.`); return false; } } c.concentrating=!c.concentrating; if(c.concentrating)c.concDuration={type:'manual'}; addLog(`${cName(c)} ${c.concentrating?'starts':'stops'} concentrating.`); });
+function setDeathSave(id,type,n){ return act('deathSave',{id,type,n}); }
+// a death save box clicked: the same box again takes it back
+defAction('deathSave',({id,type,n},ctx)=>{
+  const c=findMember(id); if(!c)return false; if(!c.deathSaves)c.deathSaves={success:0,fail:0};
   const cur=c.deathSaves[type]||0;
   c.deathSaves[type]=cur===n?n-1:n;
   if(type==='success'&&c.deathSaves.success>=3)addLog(`${cName(c)} is stable.`);
   if(type==='fail'&&c.deathSaves.fail>=3)addLog(`${cName(c)} has failed 3 death saves.`);
-  saveEncounter(); renderEncounterTab(); if(type==='fail')checkDeathFail(c);
-}
+  if(type==='fail')ctx.after.push(()=>{ checkDeathFail(c,ctx); });
+});
 function resetDeathSaves(c){ if(c.deathSaves&&(c.deathSaves.success||c.deathSaves.fail)){ c.deathSaves={success:0,fail:0}; } }
 function rollDeathSave(id){
   const c=findMember(id); if(!c)return; if(!c.deathSaves)c.deathSaves={success:0,fail:0};
@@ -33668,36 +34041,43 @@ function rollDeathSave(id){
     btns.forEach(b=>{ b.innerHTML=`${DC.dice.dieHtml(20,16)} ${fake}`; });
   },60);
 }
-function finishDeathSaveRoll(id,roll){
-  const c=findMember(id); if(!c)return; if(!c.deathSaves)c.deathSaves={success:0,fail:0};
+function finishDeathSaveRoll(id,roll){ return act('deathRoll',{id,roll}); }
+defAction('deathRoll',({id,roll},ctx)=>{
+  const c=findMember(id); if(!c)return false; if(!c.deathSaves)c.deathSaves={success:0,fail:0};
   const r=DC.rules.deathSave(c.deathSaves,{natural:roll,total:roll});   // the app's rule
-  if(r.revived){ c.deathSaves={success:0,fail:0}; c.currentHP=1; addLog(`${cName(c)} rolls a death save: 20 — natural 20! Regains 1 HP and is conscious.`); saveEncounter(); renderEncounterTab(); return; }
+  if(r.revived){ c.deathSaves={success:0,fail:0}; c.currentHP=1; addLog(`${cName(c)} rolls a death save: 20 — natural 20! Regains 1 HP and is conscious.`); return; }
   let msg=`${cName(c)} rolls a death save: ${roll}`;
   c.deathSaves={success:r.success,fail:r.fail};
   msg+={"two failures":' — natural 1, counts as two failures.',success:' — success.',failure:' — failure.'}[r.outcome];
   if(c.deathSaves.success>=3)msg+=` ${cName(c)} is stable.`;
   if(c.deathSaves.fail>=3)msg+=` ${cName(c)} has failed 3 death saves.`;
-  addLog(msg); saveEncounter(); renderEncounterTab(); checkDeathFail(c);
-}
+  addLog(msg); ctx.after.push(()=>{ checkDeathFail(c,ctx); });
+});
 // "Restore AC": every effect that changes AC ends (195-effects.js)
 const effHasACChange=c=>(c.effects||[]).some(e=>(e.changes||[]).some(ch=>ch.kind==='ac'));
 function effEndAC(c){ (c.effects||[]).filter(e=>(e.changes||[]).some(ch=>ch.kind==='ac')).forEach(e=>effEnd(c,e,'AC restored')); }
-function restoreAC(gid){ encounter.combatants.forEach(c=>{ if(c.groupId===gid)effEndAC(c); }); saveEncounter(); renderEncounterTab(); }
-function restoreACOne(id){ const c=findMember(id); if(!c)return; effEndAC(c); saveEncounter(); renderEncounterTab(); }
+function restoreAC(gid){ return act('restoreAC',{gid}); }
+function restoreACOne(id){ return act('restoreAC',{id}); }
+// a whole group (gid) or one creature (id)
+defAction('restoreAC',({gid,id})=>{ if(id){ const c=findMember(id); if(!c)return false; effEndAC(c); return; } encounter.combatants.forEach(c=>{ if(c.groupId===gid)effEndAC(c); }); });
 async function openAOEEffectForm(){ if(aoeSelected.size===0){ await appAlert("Mark at least one creature on the cards first."); return; } effOpenForm([...aoeSelected]); }
 /* ---- Per-turn undo for damage/healing: each action keeps a before-snapshot of the creatures it touched; the list resets when the turn changes. ---- */
 let turnUndo=[];
 function snapMembers(ids){ if(!encounter)return []; return ids.map(id=>{ const i=encounter.combatants.findIndex(x=>x.id===id); return i<0?null:{id,index:i,data:JSON.stringify(encounter.combatants[i])}; }).filter(Boolean); }
-function pushUndo(desc,snaps){ if(!encounter||!snaps.length)return; turnUndo.push({desc,snaps,gid:encounter.currentGroupId}); }
-function undoLast(){
-  if(!encounter||!turnUndo.length)return; const u=turnUndo.pop(); let revived=false;
+// by: who did it ('dm', or a player from step M8), so a player can undo their own
+function pushUndo(desc,snaps,by){ if(!encounter||!snaps.length)return null; const u={desc,snaps,gid:encounter.currentGroupId,by:by||'dm'}; turnUndo.push(u); return u; }
+function undoLast(){ return act('undo'); }
+// mine: the latest change of whoever asks (a player, 230-room-act.js); else the latest of all
+defAction('undo',({mine},ctx)=>{
+  const i=mine?rfLastMine(ctx.by):turnUndo.length-1; if(i<0)return false; const u=turnUndo.splice(i,1)[0]; let revived=false;
   [...u.snaps].sort((a,b)=>a.index-b.index).forEach(sn=>{ const data=JSON.parse(sn.data); const i=encounter.combatants.findIndex(x=>x.id===sn.id); if(i>=0)encounter.combatants[i]=data; else { encounter.combatants.splice(Math.min(sn.index,encounter.combatants.length),0,data); revived=true; } });
   if(revived&&getGroups().some(g=>g.id===u.gid)){ encounter.currentGroupId=u.gid; selectedGroupId=u.gid; }
-  addLog(`↩ Undid: ${u.desc}`); saveEncounter(); renderEncounterTab();
-}
-async function checkDeathFail(c){
+  addLog(`↩ Undid: ${u.desc}`);
+});
+// ctx: the action that led here (045-actions.js), so the same person is asked
+async function checkDeathFail(c,ctx){
   if(!encounter||!c||!c.deathSaves||c.deathSaves.fail<3)return false;
-  if(await appConfirm(`${cName(c)} has failed 3 death saves. Mark as dead and remove?`,{title:"Death saves failed",okText:"Mark dead",cancelText:"Not yet",danger:true})){ killMember(c.id); return true; }
+  if(await (ctx?ctx.ask:rfAsk('dm')).confirm(`${cName(c)} has failed 3 death saves. Mark as dead and remove?`,{about:c.id,title:"Death saves failed",okText:"Mark dead",cancelText:"Not yet",danger:true})){ act('kill',{id:c.id},ctx); return true; }
   return false;
 }
 /* ===================== Initiative side menu ===================== */
@@ -34044,29 +34424,35 @@ let compReplaceId=null, compPrefillSb=null;
 
 function findMember(id){ return encounter.combatants.find(c=>c.id===id); }
 function noPopupOpen(){ const d=document.getElementById('dialog-root'), m=document.getElementById('modal-root'); return !(d&&d.innerHTML)&&!(m&&m.innerHTML)&&!DC.window.isOpen(); }
-function nextTurn(){ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); const leaving=gs[idx]; if(leaving&&!leaving.isEvent)leaving.members.forEach(effTurnEnd); if(idx===gs.length-1){idx=0;encounter.round++;addLog(`— Round ${encounter.round} —`);} else idx++; const g=gs[idx]; encounter.currentGroupId=g.id; rfSeen(g); if(!g.isEvent)g.members.forEach(m=>{tickConditions(m);effTurnStart(m);}); selectedGroupId=g.id;
+function nextTurn(){ return act('nextTurn'); }
+function prevTurn(){ return act('prevTurn'); }
+defAction('nextTurn',()=>{ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); const leaving=gs[idx]; if(leaving&&!leaving.isEvent)leaving.members.forEach(effTurnEnd); if(idx===gs.length-1){idx=0;encounter.round++;addLog(`— Round ${encounter.round} —`);} else idx++; const g=gs[idx]; encounter.currentGroupId=g.id; rfSeen(g); if(!g.isEvent)g.members.forEach(m=>{tickConditions(m);effTurnStart(m);}); selectedGroupId=g.id;
   if(leaving&&leaving.isEvent&&leaving.members[0].recurring===false){ encounter.combatants=encounter.combatants.filter(c=>c.groupId!==leaving.id); addLog(`Event "${leaving.members[0].name}" removed (one-time).`); }
-  saveEncounter(); renderEncounterTab(); }
-function prevTurn(){ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); if(idx<=0){idx=gs.length-1;if(encounter.round>1)encounter.round--;} else idx--; encounter.currentGroupId=gs[idx].id; rfSeen(gs[idx]); selectedGroupId=gs[idx].id; saveEncounter(); renderEncounterTab(); }
+});
+defAction('prevTurn',()=>{ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); if(idx<=0){idx=gs.length-1;if(encounter.round>1)encounter.round--;} else idx--; encounter.currentGroupId=gs[idx].id; rfSeen(gs[idx]); selectedGroupId=gs[idx].id; });
 // concentration's own rounds; conditions and other effects count down in effTurnStart (195-effects.js)
 function tickConditions(c){ if(c.concentrating&&c.concDuration&&c.concDuration.type==='rounds'){ c.concDuration.value-=1; if(c.concDuration.value<=0){ c.concentrating=false; c.concDuration=null; addLog(`${cName(c)}'s concentration ended (duration over).`); } } }
 
 async function markDead(id){ const c=findMember(id); if(!c)return; if(!await appConfirm(`Mark ${cName(c)} as dead and remove from the tracker?`,{okText:"Mark dead",cancelText:"Cancel",danger:true}))return; killMember(id); }
-function killMember(id){ const c=findMember(id); if(!c)return; const nm=cName(c),gid=c.groupId,wasCurrent=encounter.currentGroupId===gid; const gsB=getGroups(),gidx=gsB.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${nm} died.`); if(encounter.combatants.length===0){ endEncounter(); return; } const gs=getGroups(); if(!gs.find(g=>g.id===gid)){ if(wasCurrent)encounter.currentGroupId=(gs[gidx%gs.length]||gs[0]).id; } if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; saveEncounter(); renderEncounterTab(); }
-async function removeMember(id){ const c=findMember(id); if(!c)return; if(!await appConfirm(`Remove ${cName(c)}?`,{okText:"Remove",cancelText:"Cancel",danger:true}))return; encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${cName(c)} removed.`); if(encounter.combatants.length===0){ endEncounter(); return; } const gs=getGroups(); if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; saveEncounter(); renderEncounterTab(); }
-async function removeGroup(gid){ const g=getGroups().find(x=>x.id===gid); if(!g)return; if(!await appConfirm(`Remove ${groupBaseName(g)} from the fight?`,{okText:"Remove",cancelText:"Cancel",danger:true}))return; const wasCurrent=encounter.currentGroupId===gid; const gs0=getGroups(),idx=gs0.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(c=>c.groupId!==gid); if(encounter.combatants.length===0){ endEncounter(); return; } const gs=getGroups(); if(wasCurrent)encounter.currentGroupId=(gs[idx%gs.length]||gs[0]).id; else if(!gs.find(x=>x.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; selectedGroupId=encounter.currentGroupId; addLog(`${groupBaseName(g)} removed.`); saveEncounter(); renderEncounterTab(); }
+function killMember(id){ return act('kill',{id}); }
+async function removeMember(id){ const c=findMember(id); if(!c)return; if(!await appConfirm(`Remove ${cName(c)}?`,{okText:"Remove",cancelText:"Cancel",danger:true}))return; return act('remove',{id}); }
+async function removeGroup(gid){ const g=getGroups().find(x=>x.id===gid); if(!g)return; if(!await appConfirm(`Remove ${groupBaseName(g)} from the fight?`,{okText:"Remove",cancelText:"Cancel",danger:true}))return; return act('removeGroup',{gid}); }
+// the last creature gone: the encounter ends (asking how), so nothing is saved here
+defAction('kill',({id})=>{ const c=findMember(id); if(!c)return false; const nm=cName(c),gid=c.groupId,wasCurrent=encounter.currentGroupId===gid; const gsB=getGroups(),gidx=gsB.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${nm} died.`); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(!gs.find(g=>g.id===gid)){ if(wasCurrent)encounter.currentGroupId=(gs[gidx%gs.length]||gs[0]).id; } if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; });
+defAction('remove',({id})=>{ const c=findMember(id); if(!c)return false; encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${cName(c)} removed.`); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; });
+defAction('removeGroup',({gid})=>{ const g=getGroups().find(x=>x.id===gid); if(!g)return false; const wasCurrent=encounter.currentGroupId===gid; const gs0=getGroups(),idx=gs0.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(c=>c.groupId!==gid); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(wasCurrent)encounter.currentGroupId=(gs[idx%gs.length]||gs[0]).id; else if(!gs.find(x=>x.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; selectedGroupId=encounter.currentGroupId; addLog(`${groupBaseName(g)} removed.`); });
 function nextIdxForRoster(rosterId){ const idxs=encounter.combatants.filter(c=>c.rosterId===rosterId&&!c.isEvent).map(c=>c.idx||0); return idxs.length?Math.max(...idxs):0; }
-function addToGroup(gid){
-  const g=getGroups().find(x=>x.id===gid); if(!g)return;
-  const rep=g.members[0]; const r=roster.find(x=>x.id===rep.rosterId); if(!r)return;
+function addToGroup(gid){ return act('addToGroup',{gid}); }
+defAction('addToGroup',({gid})=>{
+  const g=getGroups().find(x=>x.id===gid); if(!g)return false;
+  const rep=g.members[0]; const r=roster.find(x=>x.id===rep.rosterId); if(!r)return false;
   const newSize=g.members.length+1;
   const newIdx=nextIdxForRoster(r.id)+1;
   g.members.forEach(m=>{ m.groupSize=newSize; });
   const newMember=rfLate(rfLike(makeCombatant(r,newIdx,rep.initiative,gid,newSize),g.members));   // players see it at its turn (225-room-fight.js)
   encounter.combatants.push(newMember);
   addLog(`Added another ${r.name} to the initiative (now ${newSize}).`);
-  saveEncounter(); renderEncounterTab();
-}
+});
 
 async function endEncounter(skip){ if(!encounter)return; await cfEndList(); let del=true;   // characters' changes to their sheets first (215)
   if(!skip){ del=await appConfirm("Encounter ended. Delete the saved encounter file, or keep an archived copy in the folder?",{title:"End encounter",okText:"Delete file",cancelText:"Keep archive"}); }
@@ -34093,43 +34479,54 @@ function joinDexKey(r){ const dexScore=r.statblock&&r.statblock.dex!=null&&r.sta
 function compareJoiners(a,b){ const aHas=a.dexMod!=null,bHas=b.dexMod!=null; if(aHas&&bHas){ if(b.dexMod!==a.dexMod)return b.dexMod-a.dexMod; return a.name.localeCompare(b.name); } if(aHas&&!bHas)return -1; if(!aHas&&bHas)return 1; return a.name.localeCompare(b.name); }
 async function addRosterToFight(){
   const rows=TRACKER_BODY.querySelectorAll('#af-list .lentry'); const batch=[];
-  rows.forEach(row=>{ const id=row.dataset.id; const qty=parseInt(row.querySelector('.af-qty').value)||0; const init=parseInt(row.querySelector('.af-init').value)||0; if(qty<=0)return; const r=roster.find(x=>x.id===id); if(!r)return; batch.push({r,qty,init}); });
+  rows.forEach(row=>{ const id=row.dataset.id; const qty=parseInt(row.querySelector('.af-qty').value)||0; const init=parseInt(row.querySelector('.af-init').value)||0; if(qty<=0)return; const r=roster.find(x=>x.id===id); if(!r)return; batch.push({id,qty,init}); });
   if(batch.length===0){ await appAlert("Set a quantity of 1+ on at least one creature."); return; }
+  return act('join',{batch},{ui:closeModal});
+}
+// batch: [{id (roster entry), qty, init}]; joiners at one initiative go in by Dexterity, then name
+defAction('join',({batch})=>{
+  batch=batch.map(b=>({r:roster.find(x=>x.id===b.id),qty:b.qty,init:b.init})).filter(b=>b.r);
+  if(!batch.length)return false;
   batch.sort((a,b)=>compareJoiners(joinDexKey(a.r),joinDexKey(b.r)));
   batch.forEach(({r,qty,init})=>{
     const base=nextIdxForRoster(r.id); const willNumber=base>0||qty>1; const gid=uid();
     for(let i=1;i<=qty;i++){ const idx=willNumber?base+i:0; encounter.combatants.push(rfLate(makeCombatant(r,idx,init,gid,qty))); }
     addLog(`${qty}× ${r.name} joined at initiative ${init}.`);
   });
-  closeModal(); saveEncounter(); renderEncounterTab();
-}
+});
 let afEvRecurChoice=true;
 function setAfEvRecur(el,val){ afEvRecurChoice=val; TRACKER_BODY.querySelectorAll('#af-ev-recur-seg button').forEach(b=>b.classList.toggle('on',b===el)); }
-function addEventMarker(){ const name=document.getElementById("af-evname").value.trim()||"Event"; const init=parseInt(document.getElementById("af-evinit").value)||0; const gid=uid(); encounter.combatants.push({id:uid(),seq:nextSeq(),groupId:gid,name,initiative:init,isEvent:true,conditions:[],type:'monster',recurring:afEvRecurChoice}); addLog(`Event marker "${name}" added at initiative ${init}.`); closeModal(); saveEncounter(); renderEncounterTab(); }
+function addEventMarker(){ const name=document.getElementById("af-evname").value.trim()||"Event"; const init=parseInt(document.getElementById("af-evinit").value)||0; return act('eventMarker',{name,init,recurring:afEvRecurChoice},{ui:closeModal}); }
+defAction('eventMarker',({name,init,recurring})=>{ const gid=uid(); encounter.combatants.push({id:uid(),seq:nextSeq(),groupId:gid,name,initiative:init,isEvent:true,conditions:[],type:'monster',recurring}); addLog(`Event marker "${name}" added at initiative ${init}.`); });
 
-async function applyHarm(id){ const c=findMember(id); const amount=parseInt(document.getElementById("harm-"+id).value)||0; const dtype=selectedDmgType; if(amount<=0)return;
+function applyHarm(id){ const amount=parseInt(document.getElementById("harm-"+id).value)||0; const dtype=selectedDmgType; if(amount<=0)return;
+  return act('harm',{id,amount,dtype},{ui:()=>{ selectedDmgType=null; }}); }
+defAction('harm',async({id,amount,dtype},ctx)=>{ const c=findMember(id); if(!c)return false;
   const snap=snapMembers([id]);
   const wasDown=c.trackHP&&c.currentHP<=0;
   let final=amount,note=""; if(dtype&&effHasDefense(c,'immune',dtype)){final=0;note=` (immune to ${dtype})`;} else if(dtype&&effHasDefense(c,'vulnerable',dtype)){final=amount*2;note=` (vulnerable — doubled)`;} else if(dtype&&effHasDefense(c,'resist',dtype)){final=Math.floor(amount/2);note=` (resistant — halved)`;} let dmg=final,tnote=""; if(c.tempHP>0){ const ab=Math.min(c.tempHP,dmg); c.tempHP-=ab; dmg-=ab; if(ab>0)tnote=` (${ab} absorbed by temp HP)`; } const newHP=c.currentHP-dmg;
-  if(c.trackHP&&c.maxHP>0&&DC.rules.isMassive(c.currentHP,c.maxHP,dmg)){ if(await appConfirm(`${cName(c)} took ${final}${dtype?' '+dtype:''} — that crosses the massive-damage threshold (past −${c.maxHP} HP). Mark as dead and remove?`,{title:"Massive damage",okText:"Mark dead",cancelText:"Just drop to 0",danger:true})){ addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote} — instant death.`); pushUndo(`${cName(c)} takes ${final}${dtype?' '+dtype:''} damage (killed)`,snap); killMember(id); return; } }
-  c.currentHP=Math.max(0,newHP); addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote}. (${c.currentHP}/${c.maxHP})`); selectedDmgType=null; if(final>0)effOnDamaged(c);
+  if(c.trackHP&&c.maxHP>0&&DC.rules.isMassive(c.currentHP,c.maxHP,dmg)){ if(await ctx.ask.confirm(`${cName(c)} took ${final}${dtype?' '+dtype:''} — that crosses the massive-damage threshold (past −${c.maxHP} HP). Mark as dead and remove?`,{about:c.id,title:"Massive damage",okText:"Mark dead",cancelText:"Just drop to 0",danger:true})){ addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote} — instant death.`); ctx.undo(`${cName(c)} takes ${final}${dtype?' '+dtype:''} damage (killed)`,snap); act('kill',{id},ctx); return false; } }
+  c.currentHP=Math.max(0,newHP); addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote}. (${c.currentHP}/${c.maxHP})`); if(final>0)effOnDamaged(c);
   if(c.type==='player'&&wasDown&&c.currentHP<=0&&dmg>0){
-    const crit=await appConfirm(`${cName(c)} was already at 0 HP. Was that hit a critical hit? (Melee hits from within 5 ft on an unconscious target are automatic crits.) A crit counts as 2 failed death saves, anything else as 1.`,{title:"Damage at 0 HP",okText:"Critical hit (2 failures)",cancelText:"Normal hit (1 failure)"});
+    const crit=await ctx.ask.confirm(`${cName(c)} was already at 0 HP. Was that hit a critical hit? (Melee hits from within 5 ft on an unconscious target are automatic crits.) A crit counts as 2 failed death saves, anything else as 1.`,{who:'dm',title:"Damage at 0 HP",okText:"Critical hit (2 failures)",cancelText:"Normal hit (1 failure)"});
     if(!c.deathSaves)c.deathSaves={success:0,fail:0}; c.deathSaves.fail=Math.min(3,c.deathSaves.fail+DC.rules.failuresFromDamage(crit)); addLog(`${cName(c)} takes damage at 0 HP — ${crit?'critical hit, 2 death save failures':'1 death save failure'} (${c.deathSaves.fail}/3).`);
   }
   if(c.currentHP>0)resetDeathSaves(c);
   if(c.concentrating){
     if(c.currentHP<=0){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (dropped to 0 HP).`); }
-    else if(final>0){ const dc=DC.rules.concentrationDC(final); const maintained=await appConfirm(`${cName(c)} takes ${final} damage while concentrating. Concentration check — DC ${dc}. Did they maintain it?`,{title:"Concentration Check",okText:"Maintained",cancelText:"Lost it"}); if(!maintained){ c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${dc} check).`); } else { addLog(`${cName(c)} maintains concentration (DC ${dc}).`); } }
+    else if(final>0){ const dc=DC.rules.concentrationDC(final); const maintained=await ctx.ask.confirm(`${cName(c)} takes ${final} damage while concentrating. Concentration check — DC ${dc}. Did they maintain it?`,{about:c.id,title:"Concentration Check",okText:"Maintained",cancelText:"Lost it"}); if(!maintained){ c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${dc} check).`); } else { addLog(`${cName(c)} maintains concentration (DC ${dc}).`); } }
   }
-  pushUndo(`${cName(c)} takes ${final}${dtype?' '+dtype:''} damage`,snap); saveEncounter(); renderEncounterTab(); await checkDeathFail(c); }
-function applyHeal(id){ const c=findMember(id); const amount=parseInt(document.getElementById("heal-"+id).value)||0; if(amount<=0)return; const snap=snapMembers([id]); pushUndo(`${cName(c)} heals ${amount}`,snap); c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount}. (${c.currentHP}/${c.maxHP})`); if(c.currentHP>0)resetDeathSaves(c); saveEncounter(); renderEncounterTab(); }
+  ctx.undo(`${cName(c)} takes ${final}${dtype?' '+dtype:''} damage`,snap); ctx.after.push(()=>checkDeathFail(c,ctx)); });
+function applyHeal(id){ const amount=parseInt(document.getElementById("heal-"+id).value)||0; if(amount<=0)return; return act('heal',{id,amount}); }
+defAction('heal',({id,amount},ctx)=>{ const c=findMember(id); if(!c)return false; const snap=snapMembers([id]); ctx.undo(`${cName(c)} heals ${amount}`,snap); c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount}. (${c.currentHP}/${c.maxHP})`); if(c.currentHP>0)resetDeathSaves(c); });
 
 let acDurType='rounds';
 function openACModal(id){ const c=findMember(id); acDurType='rounds'; document.getElementById("modal-root").innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>Add an AC bonus — ${esc(cName(c))}</h3><div class="field"><label>Bonus (can be negative)</label><input id="ac-amt" type="number" placeholder="e.g. 2 or -2" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();applyACBonus('${id}');}"></div><div class="grid2"><div class="field"><label>Duration</label><div class="seg" id="ac-dur"><button class="on" data-dur="rounds" onclick="setACDur('rounds')">Rounds</button><button data-dur="manual" onclick="setACDur('manual')">Until removed</button></div></div><div class="field" id="ac-rounds-field"><label>Number of rounds</label><input id="ac-rounds" type="number" value="1" min="1" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();applyACBonus('${id}');}"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="applyACBonus('${id}')">Set</button></div></div></div>`; modalEnterAction=()=>applyACBonus(id); const acInp=document.getElementById('ac-amt'); if(acInp)acInp.focus(); }
 function setACDur(t){ acDurType=t; TRACKER_BODY.querySelectorAll('#ac-dur button').forEach(b=>b.classList.toggle('on',b.dataset.dur===t)); document.getElementById('ac-rounds-field').style.display=t==='rounds'?'block':'none'; }
 // the quick AC bonus is an effect too (195-effects.js), so several can run at once, each with its own end
-function applyACBonus(id){ const c=findMember(id); const amt=parseInt(document.getElementById('ac-amt').value)||0; if(!amt){ closeModal(); return; } effAdd(c,{name:`AC ${amt>0?'+':'−'}${Math.abs(amt)}`,changes:[{kind:'ac',op:'add',value:amt}],ends:acDurType==='rounds'?[{kind:'rounds',left:parseInt(document.getElementById('ac-rounds').value)||1}]:[{kind:'manual'}]}); addLog(`${cName(c)}'s AC is now ${effAC(c)}.`); closeModal(); saveEncounter(); renderEncounterTab(); }
+function applyACBonus(id){ const amt=parseInt(document.getElementById('ac-amt').value)||0; if(!amt){ closeModal(); return; } return act('acBonus',{id,amount:amt,rounds:acDurType==='rounds'?parseInt(document.getElementById('ac-rounds').value)||1:0},{ui:closeModal}); }
+// rounds: 0 = until removed
+defAction('acBonus',({id,amount,rounds})=>{ const c=findMember(id); if(!c)return false; effAdd(c,{name:`AC ${amount>0?'+':'−'}${Math.abs(amount)}`,changes:[{kind:'ac',op:'add',value:amount}],ends:rounds?[{kind:'rounds',left:rounds}]:[{kind:'manual'}]}); addLog(`${cName(c)}'s AC is now ${effAC(c)}.`); });
 
 let condModalSelected=null, condModalMemberId=null, durType='rounds', saveTiming='start';
 function openConditionModal(memberId){ const c=findMember(memberId); condModalMemberId=memberId; const immune=c.conditionImmunities||[]; condModalSelected=Object.keys(CONDITIONS).find(k=>!immune.includes(k))||Object.keys(CONDITIONS)[0]; const names=encounter.combatants.filter(x=>!x.isEvent).map(cName); const baseChips=Object.keys(CONDITIONS).map(k=>{const m=CONDITIONS[k];const im=immune.includes(k);return im?`<div class="tchip" data-val="${k}" title="Immune — can't be applied" style="color:${m.c};border-color:${m.c}44;background:${m.c}14;opacity:.45;cursor:not-allowed;text-decoration:line-through">${ico('ban')} ${k}</div>`:`<div class="tchip" data-val="${k}" style="color:${m.c};border-color:${m.c}66;background:${m.c}22" onclick="selectCond(this,'${k}')"><span class="sym">${m.s}</span>${k}</div>`;}).join(""); const exhChips=EXHAUSTION_LEVELS.map(k=>{const m=condMeta(k,c);return `<div class="tchip" data-val="${k}" style="color:${m.c};border-color:${m.c}66;background:${m.c}22" onclick="selectCond(this,'${k}')"><span class="sym">${m.s}</span>${k.replace('Exhaustion ','Lv ')}</div>`;}).join(""); durType='rounds'; saveTiming='start';
@@ -34146,14 +34543,19 @@ function durShort(d){ return d.minutes?`${Math.ceil(d.value/10)} min`:`${d.value
 function durLong(d){ if(!d||d.type!=='rounds')return 'Until removed'; return d.minutes?`${Math.ceil(d.value/10)} min left (${d.value} round${d.value===1?'':'s'})`:`${d.value} round${d.value===1?'':'s'} left`; }
 function durText(d){ if(!d||d.type!=='rounds')return 'until removed'; return d.minutes?`${Math.round(d.value/10)} min`:`${d.value} round${d.value===1?'':'s'}`; }
 function setTiming(t){ saveTiming=t; TRACKER_BODY.querySelectorAll('#cm-timing button').forEach(b=>b.classList.toggle('on',b.dataset.tm===t)); }
-async function applyCondition(memberId){ const c=findMember(memberId); const name=condModalSelected; if(c.conditionImmunities.includes(name)){ await appAlert(`${cName(c)} is immune to ${name} — not applied.`); return; } const duration=readCondDuration(); const repeatOn=document.getElementById("cm-repeat").checked; const repeat={on:repeatOn,timing:saveTiming,ability:repeatOn?document.getElementById("cm-saveability").value.trim():''}; const source=document.getElementById("cm-source").value.trim()||"Unknown";
-  if(name==='Concentrating'){ const bad=startConcentration(c,duration,source); if(bad){ await appAlert(`${cName(c)} is ${bad} — can't concentrate while incapacitated.`); return; } closeModal(); saveEncounter(); renderEncounterTab(); return; }
-  effAdd(c,condFormEffect(name,duration,repeat,source));
-  closeModal(); saveEncounter(); renderEncounterTab(); }
+// the condition window's answers, read from the page (the one-creature, group and AOE windows share them)
+function readCondForm(){ const repeatOn=document.getElementById("cm-repeat").checked; return {name:condModalSelected,duration:readCondDuration(),repeat:{on:repeatOn,timing:saveTiming,ability:repeatOn?document.getElementById("cm-saveability").value.trim():''},source:document.getElementById("cm-source").value.trim()||"Unknown"}; }
+function applyCondition(memberId){ return act('condition',{id:memberId,...readCondForm()},{ui:closeModal}); }
+// on one creature; Concentrating starts concentration instead
+defAction('condition',async({id,name,duration,repeat,source},ctx)=>{ const c=findMember(id); if(!c)return false; if(c.conditionImmunities.includes(name)){ await ctx.ask.alert(`${cName(c)} is immune to ${name} — not applied.`); return false; }
+  if(name==='Concentrating'){ const bad=startConcentration(c,duration,source); if(bad){ await ctx.ask.alert(`${cName(c)} is ${bad} — can't concentrate while incapacitated.`); return false; } return; }
+  effAdd(c,condFormEffect(name,duration,repeat,source)); });
 // the condition window's answers as an effect (195-effects.js): its rounds and repeating save become its ends
 function condFormEffect(name,duration,repeat,source){ return DC.effects.fromOldCondition({name,duration,repeat,source}); }
 async function confirmRemoveCondition(mid,cid,name){ if(!await appConfirm(`End ${name} on this creature?`,{okText:"End it",cancelText:"Keep",danger:true}))return; removeCondition(mid,cid); }
-function removeCondition(mid,cid){ const c=findMember(mid); const cd=c&&effFind(c,cid); if(!cd)return; effEnd(c,cd,'ended by hand'); saveEncounter(); renderEncounterTab(); }
+function removeCondition(mid,cid){ return act('endEffect',{id:mid,eid:cid,why:'ended by hand'}); }
+// any effect or condition, ended by hand (why: written in the log)
+defAction('endEffect',({id,eid,why})=>{ const c=findMember(id); const cd=c&&effFind(c,eid); if(!cd)return false; effEnd(c,cd,why); });
 function closeModal(){ document.getElementById("modal-root").innerHTML=""; modalEnterAction=null; compReplaceId=null; compPrefillSb=null; if(compReturnToWindow){ compReturnToWindow=false; setTimeout(openCompendium,0); } }
 
 /* ===================== Effects in the encounter (docs/EFFECTS-PLAN.md, step E1) =====================
@@ -34243,12 +34645,13 @@ function effSweepLinks(){
     if(!caster||!caster.concentrating||(l.spell&&caster.concSource&&caster.concSource!==l.spell))effEnd(o,e,`${l.who||'the caster'}'s concentration ended`);
   })); }
 // a repeating save: the DM rolls as they like and says how it went
-function effSaveResult(mid,eid,saved){
-  const c=findMember(mid), e=c&&effFind(c,eid); if(!e)return;
+function effSaveResult(mid,eid,saved){ return act('saveResult',{id:mid,eid,saved}); }
+defAction('saveResult',({id,eid,saved})=>{
+  const c=findMember(id), e=c&&effFind(c,eid); if(!e)return false;
   const s=DC.effects.saveEnd(e);
   if(saved){ addLog(`${cName(c)} succeeds on the ${s&&s.ability?s.ability+' ':''}save against ${e.name}.`); effEnd(c,e,'saved'); }
   else addLog(`${cName(c)} fails the ${s&&s.ability?s.ability+' ':''}save against ${e.name}.`);
-  saveEncounter(); renderEncounterTab(); }
+});
 
 // ---------- the effect window ----------
 async function effOpen(mid,eid){
@@ -34262,7 +34665,7 @@ async function effOpen(mid,eid){
   if(s){ buttons.push({label:'Failed the save',value:'fail'}); buttons.push({label:'Saved: end it',value:'saved'}); }
   buttons.push({label:'End it',value:'end',danger:true,main:!s});
   const a=await DC.window.ask({part:'tracker',title:`${e.name}${cond?'':' (effect)'}`,body,buttons,className:'eff-ask'});
-  if(a==='end'){ effEnd(c,e,'ended by hand'); saveEncounter(); renderEncounterTab(); }
+  if(a==='end')act('endEffect',{id:mid,eid,why:'ended by hand'});
   else if(a==='saved'||a==='fail')effSaveResult(mid,eid,a==='saved'); }
 
 // ---------- the "+ Effect" form: the app's one form (shell/js/166-effects-form.js); the ready list comes in step E3 ----------
@@ -34272,8 +34675,10 @@ async function effOpenForm(ids){
   const proto=await DC.effects.form({part:'tracker',title:`Add an effect — ${targets.length===1?cName(targets[0]):targets.length+' creatures'}`,
     creatures:others.map(o=>({id:o.id,name:cName(o)})),casters:others.filter(o=>o.concentrating).map(o=>({id:o.id,name:cName(o),spell:o.concSource||''}))});
   if(!proto||!encounter)return;
-  targets.forEach(c=>{ if(findMember(c.id))effAdd(c,JSON.parse(JSON.stringify(proto)),targets.length>1?' (AOE)':''); });
-  saveEncounter(); renderEncounterTab(); }
+  return act('addEffect',{ids:targets.map(c=>c.id),effect:proto}); }
+// one effect on each creature (" (AOE)" in the log when several)
+defAction('addEffect',({ids,effect})=>{
+  ids.forEach(id=>{ const c=findMember(id); if(c)effAdd(c,JSON.parse(JSON.stringify(effect)),ids.length>1?' (AOE)':''); }); });
 
 // ---------- cures (step E3): the app's cure window (shell/js/167-effects-ready.js) picks what it ends ----------
 async function effCure(mid,cureKey,part='tracker'){
@@ -34281,9 +34686,13 @@ async function effCure(mid,cureKey,part='tracker'){
   const exh=cfExhaustion(c);
   const r=await DC.effects.cureWindow({part,title:`Cure — ${cName(c)}`,list:effAll(c).filter(e=>!/^Exhaustion \d$/.test(e.name)),exhaustion:exh,cure:cureKey||null});
   if(!r||!findMember(mid))return;
-  r.ends.forEach(e=>effEnd(c,e,r.cure.name));
-  if(r.exhaustion){ cfSetExhaustion(c,exh-1); addLog(`${cName(c)}: ${r.cure.name} removes 1 level of Exhaustion (now ${exh-1}).`); }
-  saveEncounter(); renderEncounterTab(); }
+  return act('cure',{id:mid,cure:r.cure.name,eids:r.ends.map(e=>e.id),exhaustion:!!r.exhaustion}); }
+// eids: the effects the cure ends; exhaustion: it also takes off one level
+defAction('cure',({id,cure,eids,exhaustion})=>{
+  const c=findMember(id); if(!c)return false;
+  eids.map(eid=>effFind(c,eid)).filter(Boolean).forEach(e=>effEnd(c,e,cure));
+  if(exhaustion){ const exh=cfExhaustion(c); cfSetExhaustion(c,exh-1); addLog(`${cName(c)}: ${cure} removes 1 level of Exhaustion (now ${exh-1}).`); }
+});
 // a condition's other changes, in words (Invisibility's "ends when it attacks", Contagion's ...)
 const effOtherText=e=>(e.changes||[]).filter(ch=>ch.kind!=='condition').map(DC.effects.changeText).filter(Boolean).join('; ');
 // ---------- drawing ----------
@@ -34696,16 +35105,19 @@ function cfSetExhaustion(c,n){ c.conditions=(c.conditions||[]).filter(cd=>!/^Exh
 function cfAddToEncounter(charId,initiative){
   if(!dirHandle)return false;
   const r=roster.find(x=>x.cfId===charId); if(!r)return false;
-  const init=Math.round(Number(initiative))||0;
+  act('joinCharacter',{id:r.id,init:Math.round(Number(initiative))||0});
+  return true;
+}
+defAction('joinCharacter',({id,init},ctx)=>{
+  const r=roster.find(x=>x.id===id); if(!r)return false;
   const fresh=!encounter;
   if(fresh)encounter={round:1,currentGroupId:null,combatants:[],log:[],fullPlayerView:false,intensityMode:0};
   const gid=uid();
   encounter.combatants.push(fresh?makeCombatant(r,0,init,gid,1):rfLate(makeCombatant(r,0,init,gid,1)));
   if(fresh){ fullPlayerView=false; intensityMode=0; encounter.currentGroupId=gid; selectedGroupId=gid; turnUndo=[]; addLog('Encounter begins — Round 1.'); }
   addLog(`${r.name} joined at initiative ${init}.`);
-  saveEncounter(); renderEncounterTab(); renderRosterTab();
-  return true;
-}
+  ctx.after.push(()=>{ renderRosterTab(); });
+},{start:true});
 // roster creatures for the sheet (layer 1c step 4): companions, familiars, summons, Wild Shape forms. Characters are
 // left out; pictures stay here (the sheet draws the stat block only).
 function cfCreatures(){ return roster.filter(r=>!r.cfId).map(r=>({id:r.id,name:r.name,ac:r.ac,cr:r.cr,size:r.size,creatureType:r.creatureType,maxHP:r.maxHP,
@@ -34842,8 +35254,9 @@ function cfTurnEntries(){ if(!encounter||!encounter.currentGroupId)return []; re
 function cfEncounterCreatures(){ if(!encounter)return null; return encounter.combatants.filter(c=>!c.isEvent).map(c=>{ const r=cfEntry(c); return {id:c.id,name:cName(c),type:c.type,cfId:r?r.cfId:null}; }); }
 // the effect a character cast, on each target; tied to the caster's concentration when the spell needs it (the caster's
 // card is marked concentrating on it straight away, so the link holds before the sheet's own change arrives)
-function cfPlaceEffect(ids,proto,casterCfId,spell){
-  if(!encounter)return 0;
+function cfPlaceEffect(ids,proto,casterCfId,spell){ if(!encounter)return 0; return act('cast',{ids,effect:proto,caster:casterCfId,spell}); }
+// a character's spell (caster: its character id) on each target; gives back how many it took hold on
+defAction('cast',({ids,effect:proto,caster:casterCfId,spell})=>{
   const caster=encounter.combatants.find(c=>{ const r=cfEntry(c); return r&&r.cfId===casterCfId; });
   const conc=(proto.ends||[]).some(x=>x.kind==='concentration');
   let link=null;
@@ -34851,8 +35264,7 @@ function cfPlaceEffect(ids,proto,casterCfId,spell){
   const ends=conc&&!caster?(proto.ends||[]).filter(x=>x.kind!=='concentration'):proto.ends;   // the caster isn't in the fight: its other ends count
   let n=0;
   ids.forEach(id=>{ const t=findMember(id); if(!t)return; if(effAdd(t,{...JSON.parse(JSON.stringify(proto)),ends:JSON.parse(JSON.stringify(ends||[])),link}))n++; else addLog(`${cName(t)} is immune: ${proto.name} has no effect.`); });
-  saveEncounter(); renderEncounterTab();
-  return n; }
+  return n; });
 function cfCureOn(id,cureKey){ return effCure(id,cureKey,null); }   // from a sheet: above every section, so it shows wherever you are
 // the roster's Edit window for a character: the sheet's own values shown but not editable
 function cfOpenForm(id){
@@ -34948,7 +35360,7 @@ function rfPicKey(m){ return m.imgFile?'f:'+m.imgFile:(m.img?'r:'+m.rosterId:'')
 function rfPic(key){ if(!encounter||!key)return null; const m=encounter.combatants.find(c=>rfPicKey(c)===key); return m?imgSrc(m):null; }
 function rfEffect(m,e){
   const cond=DC.effects.conditionOf(e), meta=cond?condMeta(cond,m):null;   // names only: the player's app draws its own icons
-  return {name:cond||e.name,cond:!!cond,color:meta&&/^#[0-9a-f]{3,8}$/i.test(meta.c||'')?meta.c:'',short:DC.effects.shortEnd(e),ends:DC.effects.endsText(e),
+  return {id:e.id,save:!!DC.effects.saveEnd(e),name:cond||e.name,cond:!!cond,color:meta&&/^#[0-9a-f]{3,8}$/i.test(meta.c||'')?meta.c:'',short:DC.effects.shortEnd(e),ends:DC.effects.endsText(e),
     what:cond?(meta.t||''):DC.effects.changesText(e),source:e.source||''};
 }
 function rfMember(m){
@@ -34988,11 +35400,125 @@ function rfTrackMark(g){
   return parts.length?`<span class="rf-mark" title="Players don't see ${hid===n?'it':'all of it'}: hidden, or added during the fight and shown when its turn comes">${ico('eyeOff')} ${parts.join(' · ')}</span>`:'';
 }
 const rfClean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,40);
-function rfSave(){ saveEncounter(); renderEncounterTab(); }
-function rfSetGroupName(gid,v){ v=rfClean(v); encounter.combatants.forEach(m=>{ if(m.groupId!==gid)return; if(v&&v!==m.baseName)m.pBase=v; else delete m.pBase; delete m.pName; }); rfSave(); }
-function rfSetGroupHidden(gid,on){ encounter.combatants.forEach(m=>{ if(m.groupId!==gid)return; if(on)m.pHide=true; else delete m.pHide; }); rfSave(); }
-function rfSetMemberName(id,v){ const m=findMember(id); if(!m)return; v=rfClean(v); if(v&&v!==rfShownName(m))m.pName=v; else delete m.pName; rfSave(); }
-function rfSetMemberHidden(id,on){ const m=findMember(id); if(!m)return; if(on)m.pHide=true; else delete m.pHide; rfSave(); }
+function rfSetGroupName(gid,v){ return act('seenAs',{gid,name:v}); }
+function rfSetGroupHidden(gid,on){ return act('seenAs',{gid,hidden:on}); }
+function rfSetMemberName(id,v){ return act('seenAs',{id,name:v}); }
+function rfSetMemberHidden(id,on){ return act('seenAs',{id,hidden:on}); }
+// what players see of a whole group (gid) or of one creature (id): its name, or whether it is hidden (045-actions.js)
+defAction('seenAs',({gid,id,name,hidden})=>{
+  if(gid){ encounter.combatants.forEach(m=>{ if(m.groupId!==gid)return;
+    if(name!==undefined){ const v=rfClean(name); if(v&&v!==m.baseName)m.pBase=v; else delete m.pBase; delete m.pName; }
+    if(hidden!==undefined){ if(hidden)m.pHide=true; else delete m.pHide; } }); return; }
+  const m=findMember(id); if(!m)return false;
+  if(name!==undefined){ const v=rfClean(name); if(v&&v!==rfShownName(m))m.pName=v; else delete m.pName; }
+  if(hidden!==undefined){ if(hidden)m.pHide=true; else delete m.pHide; }
+});
+/* ===================== Players acting on their own creatures (docs/MERGE-PLAN.md, multiplayer step M8) =====================
+   The tracker's side. A player's change arrives from the room (shell/js/265-room-act.js) as rfPlayerAct(key, kind, args):
+   checked here against the permission table, then run through act() (045-actions.js) with by = the player's key, so it
+   gets the same log, undo, saving and redraw as the DM's own click. What it answers: {ok, flash} or {why} (plain words).
+   - The permission table: every creature named must be one the player controls (its roster entry is theirs); only the
+     kinds in RF_KINDS; "End my turn" only while the current turn is one of theirs; their own undo only while nothing
+     changed that creature since. Arguments are rebuilt from known fields only, never passed on as sent.
+   - Who answers a question (rfAsk, used by every action): a question about a creature goes to the player who controls
+     it, while they're online (the concentration check, "mark dead?"); the DM is asked when the question is theirs
+     (o.who 'dm': "was it a critical hit?") or no such player is online. A notice (alert) goes to whoever acted.
+   - flash: what changed on the player's creatures, for the DM's short notice (HP, temp HP, conditions, concentration). */
+function rfPlayer(key){ return DC.room&&DC.room.role==='dm'?DC.room.players().find(p=>p.key===key)||null:null; }
+function rfControllerOf(id){ if(!rfRoomOn()||!encounter)return null; const m=findMember(id); return m?DC.room.players().find(p=>(p.creatures||[]).includes(m.rosterId))||null:null; }
+const rfReach=p=>p&&DC.roomAct&&DC.room.isOnline(p);
+function rfAsk(by){ return {
+  confirm:(m,o)=>{ o=o||{}; const p=o.who==='dm'?null:o.about?rfControllerOf(o.about):null; return rfReach(p)?DC.roomAct.ask(p,m,o):appConfirm(m,o); },
+  alert:(m,t)=>{ const p=by&&by!=='dm'?rfPlayer(by):null; return rfReach(p)?DC.roomAct.tell(p,m,t):appAlert(m,t); } }; }
+
+// ---------- undo: a player's own latest change, only while nothing changed those creatures since ----------
+// what an undo entry is checked by: HP, temp HP, concentration, death saves, the conditions and effects (by id)
+function rfPrint(id){ const m=encounter&&encounter.combatants.find(x=>x.id===id); return m?JSON.stringify([m.currentHP,m.tempHP,!!m.concentrating,m.deathSaves||null,(m.conditions||[]).map(x=>x.id),(m.effects||[]).map(x=>x.id)]):null; }
+function rfMarkAfter(u){ u.after={}; u.snaps.forEach(s=>{ u.after[s.id]=rfPrint(s.id); }); }
+function rfLastMine(key){ for(let i=turnUndo.length-1;i>=0;i--)if(turnUndo[i].by===key)return i; return -1; }
+const rfUntouched=u=>!!u.after&&u.snaps.every(s=>rfPrint(s.id)===u.after[s.id]);
+
+// ---------- the permission table ----------
+const rfInt=(v,lo,hi)=>{ const n=Math.round(Number(v)); return Number.isFinite(n)&&n>=lo&&n<=hi?n:null; };
+const rfText=(v,n)=>String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,n);
+const rfId=v=>typeof v==='string'&&v.length<64?v:'';
+const RF_COND_NAMES=()=>Object.keys(CONDITIONS).concat(EXHAUSTION_LEVELS,['Concentrating']);
+function rfDuration(d){ d=d&&typeof d==='object'?d:{}; const n=rfInt(d.value,1,1000); return d.type==='rounds'&&n?{type:'rounds',value:n,...(d.minutes?{minutes:true}:{})}:{type:'manual'}; }
+// an effect from the player's form: known fields only, its links only to creatures in the fight
+function rfCleanEffect(e){
+  if(!e||typeof e!=='object')return null;
+  const there=id=>!!findMember(id);
+  const changes=(Array.isArray(e.changes)?e.changes:[]).filter(c=>c&&DC.effects.CHANGE_KINDS.includes(c.kind)).slice(0,20).map(c=>{
+    const o={kind:c.kind};
+    ['op','ability','type','dice','mode','name','text'].forEach(k=>{ if(c[k]!=null)o[k]=rfText(c[k],60); });
+    ['value','sign','flat','steps'].forEach(k=>{ if(c[k]!=null&&Number.isFinite(Number(c[k])))o[k]=Number(c[k]); });
+    if(Array.isArray(c.on))o.on=c.on.slice(0,12).map(x=>rfText(x,20));
+    if(Array.isArray(c.damage))o.damage=c.damage.slice(0,16).map(x=>rfText(x,30));
+    return o; });
+  const ends=(Array.isArray(e.ends)?e.ends:[]).filter(x=>x&&DC.effects.END_KINDS.includes(x.kind)).slice(0,10).map(x=>{
+    const o={kind:x.kind};
+    if(x.kind==='rounds'){ o.left=rfInt(x.left,1,100000)||1; if(x.minutes)o.minutes=true; }
+    if(x.kind==='turnStart'||x.kind==='turnEnd'){ if(x.of==='self')o.of='self'; else if(there(rfId(x.of))){ o.of=x.of; o.who=cName(findMember(x.of)); } else return null; }
+    if(x.kind==='save'){ o.ability=rfText(x.ability,20); o.timing=x.timing==='end'?'end':'start'; if(rfInt(x.dc,1,40))o.dc=rfInt(x.dc,1,40); }
+    if(x.kind==='time')o.text=rfText(x.text,30);
+    return o; }).filter(Boolean);
+  let link=null;
+  if(e.link&&there(rfId(e.link.caster))){ const c=findMember(e.link.caster); link={caster:c.id,who:cName(c),spell:rfText(e.link.spell,60)}; }
+  const out={name:rfText(e.name,60)||'Effect',source:rfText(e.source,60),changes,ends:link?ends:ends.filter(x=>x.kind!=='concentration'),
+    labels:(Array.isArray(e.labels)?e.labels:[]).filter(k=>DC.effects.LABELS.some(l=>l.key===k)),link,ready:e.ready?rfText(e.ready,60):null};
+  if(!out.ends.length)out.ends=[{kind:'manual'}];
+  return out;
+}
+const rfOne=(a,kind,args)=>({kind,args:{id:rfId(a.id),...args},ids:[rfId(a.id)]});
+const rfEff=(a)=>{ const m=findMember(rfId(a.id)); return m&&effFind(m,rfId(a.eid)); };
+const RF_KINDS={
+  harm:a=>{ const amount=rfInt(a.amount,1,9999); if(!amount)return 'Type the damage as a number.'; return rfOne(a,'harm',{amount,dtype:activeDamageTypes().includes(a.dtype)?a.dtype:null}); },
+  heal:a=>{ const amount=rfInt(a.amount,1,9999); if(!amount)return 'Type the healing as a number.'; return rfOne(a,'heal',{amount}); },
+  tempHP:a=>{ const value=rfInt(a.value,0,9999); if(value==null)return 'Type the temporary HP as a number.'; return rfOne(a,'tempHP',{value}); },
+  setHP:a=>{ const m=findMember(rfId(a.id)), value=rfInt(a.value,0,m&&m.maxHP>0?m.maxHP:9999); if(value==null)return `Type HP from 0${m&&m.maxHP>0?' to '+m.maxHP:''}.`; return rfOne(a,'setHP',{value}); },
+  condition:a=>{ if(!RF_COND_NAMES().includes(a.name))return "That isn't a condition."; const r=a.repeat&&typeof a.repeat==='object'?a.repeat:{};
+    return rfOne(a,'condition',{name:a.name,duration:rfDuration(a.duration),repeat:{on:!!r.on,timing:r.timing==='end'?'end':'start',ability:r.on?rfText(r.ability,20):''},source:rfText(a.source,60)||'Unknown'}); },
+  toggleConc:a=>rfOne(a,'toggleConc',{}),
+  deathSave:a=>{ const n=rfInt(a.n,1,3); if(!n||!['success','fail'].includes(a.type))return 'That death save box is unknown.'; return rfOne(a,'deathSave',{type:a.type,n}); },
+  deathRoll:a=>{ const roll=rfInt(a.roll,1,20); if(!roll)return 'A death save roll is a number from 1 to 20.'; return rfOne(a,'deathRoll',{roll}); },
+  addEffect:a=>{ const effect=rfCleanEffect(a.effect); if(!effect)return "That effect couldn't be read."; return {kind:'addEffect',args:{ids:[rfId(a.id)],effect},ids:[rfId(a.id)]}; },
+  endEffect:a=>rfEff(a)?rfOne(a,'endEffect',{eid:rfId(a.eid),why:'ended by its player'}):'That has already ended.',
+  saveResult:a=>rfEff(a)?rfOne(a,'saveResult',{eid:rfId(a.eid),saved:!!a.saved}):'That has already ended.',
+  undo:(a,p)=>{ const i=rfLastMine(p.key); if(i<0)return 'There is nothing of yours to undo this turn.';
+    if(!rfUntouched(turnUndo[i]))return 'That creature has changed since, so this can\'t be undone from here. Ask the DM.';
+    return {kind:'undo',args:{mine:true},ids:turnUndo[i].snaps.map(s=>s.id).filter(id=>findMember(id))}; },
+  endTurn:(a,p)=>{ const g=getGroups().find(x=>x.id===encounter.currentGroupId);
+    if(!g||g.isEvent||!g.members.some(m=>(p.creatures||[]).includes(m.rosterId)))return "It's not your turn."; return {kind:'nextTurn',args:{},ids:[]}; },
+};
+// the player's creatures, as the DM's notice compares them before and after
+function rfLook(p){ const o={}; if(encounter)encounter.combatants.forEach(m=>{ if(!m.isEvent&&(p.creatures||[]).includes(m.rosterId))o[m.id]={name:cName(m),hp:m.trackHP?Number(m.currentHP)||0:null,temp:Number(m.tempHP)||0,conc:!!m.concentrating,conds:m.conditions.map(c=>c.name)}; }); return o; }
+function rfFlash(was,now){
+  const out=[];
+  Object.keys({...was,...now}).forEach(id=>{
+    const a=was[id], b=now[id];
+    if(a&&!b){ out.push({name:a.name,gone:true}); return; }
+    if(!a||!b)return;
+    const f={name:b.name};
+    if(a.hp!=null&&b.hp!==a.hp)f.hp=b.hp-a.hp;
+    if(b.temp!==a.temp)f.temp=b.temp-a.temp;
+    if(b.conc!==a.conc)(b.conc?(f.add=f.add||[]):(f.end=f.end||[])).push('Concentrating');
+    const add=b.conds.filter(n=>!a.conds.includes(n)), end=a.conds.filter(n=>!b.conds.includes(n));
+    if(add.length)f.add=(f.add||[]).concat(add);
+    if(end.length)f.end=(f.end||[]).concat(end);
+    if(Object.keys(f).length>1)out.push(f);
+  });
+  return out;
+}
+async function rfPlayerAct(key,kind,args){
+  const p=rfPlayer(key); if(!p)return {why:"You're not in the room any more."};
+  if(!encounter)return {why:'There is no fight right now.'};
+  const rule=Object.prototype.hasOwnProperty.call(RF_KINDS,kind)?RF_KINDS[kind]:null; if(!rule)return {why:"That can't be done from the player's screen."};
+  const r=rule(args&&typeof args==='object'?args:{},p); if(typeof r==='string')return {why:r};
+  for(const id of r.ids){ const m=findMember(id); if(!m)return {why:'That creature is no longer in the fight.'}; if(m.isEvent||!(p.creatures||[]).includes(m.rosterId))return {why:`You don't control ${rfShownName(m)}.`}; }
+  const was=rfLook(p);
+  await act(r.kind,r.args,{by:key});
+  return {ok:true,flash:rfFlash(was,rfLook(p))};
+}
 </script>
 </body>
 </html>
