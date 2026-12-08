@@ -401,7 +401,6 @@ button.small{padding:4px 9px; font-size:11px; border-radius:6px;}
 .death-reset{padding:1px 8px; font-size:9.5px;}
 .exh-row{display:flex; align-items:center; gap:4px; flex:0 0 auto;}
 .exh-label{flex:1; font-family:var(--f-cond); font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; color:var(--muted);}
-.defenses-block .def-col.cond{flex:1.7;}
 .exh-step{padding:0 4px; height:17px; font-size:9px; line-height:1; white-space:nowrap;}
 .exh-btn{width:17px; height:17px; padding:0; font-size:13px; line-height:1;}
 .exh-val{min-width:12px; text-align:center; font-family:var(--f-cond); font-size:13px; color:var(--text);}
@@ -633,14 +632,17 @@ button.small{padding:4px 9px; font-size:11px; border-radius:6px;}
 }
 .pb-badge-shape .pb-val{font-family:var(--f-cond); font-size:19px; font-weight:400; color:var(--text); line-height:1;}
 
-/* defenses / conditions */
-.defenses-block{
+/* passive scores, under HP: the frame and size of the box that sat there before (2026-12-08) */
+.passives-block{
   width:250px; flex:0 0 auto; height:84px; flex-direction:column; text-align:left; padding:8px 9px;
   /* .stat-block's base align-items:center/justify-content:center would
      shrink the header/content rows to their own content width and stack
      them centered instead of each spanning the full box. */
   align-items:stretch; justify-content:flex-start;
 }
+.passives-row{display:flex; flex:1; align-items:center; justify-content:space-around; gap:6px;}
+.passive-cell{display:flex; flex-direction:column; align-items:center; gap:3px;}
+.passives-block .passive-val-badge{height:28px;}
 /* one continuous rule under both titles at once — was a border-bottom on
    each .stat-label individually, which split into two disconnected
    segments (and could sit at different heights) instead of reading as a
@@ -650,8 +652,10 @@ button.small{padding:4px 9px; font-size:11px; border-radius:6px;}
   border-bottom:1px solid rgba(255,255,255,.12);
 }
 .def-header-row .stat-label{flex:1; letter-spacing:.2px; white-space:nowrap;}
-.def-content-row{display:flex; gap:7px; flex:1; align-items:stretch; min-height:0;}
-.defenses-block .def-col{display:flex; flex-direction:column; gap:3px; flex:1; justify-content:flex-start; min-width:0; overflow-y:auto; scrollbar-width:thin;}
+/* Defenses, then Conditions & Effects: a left-column section that grows (no scrolling) */
+.defenses-section .def-col{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.defenses-section .def-col + h2{margin-top:10px;}
+.defenses-section h2 .fx-head{font:inherit; color:inherit; letter-spacing:inherit; text-transform:inherit;}
 /* conditions column: concentration line, condition chips */
 .cond-auto{display:flex; flex-direction:column; gap:2px;}
 .conc-line{display:flex; align-items:center; gap:4px; font-family:var(--f-cond); font-size:10.5px; font-weight:700; color:var(--text);}
@@ -674,7 +678,6 @@ button.small{padding:4px 9px; font-size:11px; border-radius:6px;}
   background:var(--panel-solid); border:1px solid rgba(var(--main-rgb),.5); color:var(--main-light-text);}
 .ac-fx-btn.on{background:var(--main); color:#fff; border-color:var(--main);}
 .shield-content .ac-val.ac-buffed{color:var(--main-light-text);}
-.defenses-block input{font-size:10.5px; font-family:var(--f-cond); padding:3px 5px;}
 /* a computed line shown above a still-editable free-text field (Defenses'
    Transmuter's Stone resistance, Senses' Darkvision/Tremorsense) — sized to
    match the field's own content, not `.carry-capacity`'s section-header-badge
@@ -3940,6 +3943,9 @@ html.dc-win-open body{ overflow: hidden !important; }   /* the page behind a win
   width: 1.1em; height: 1.1em; flex: none; display: inline-block; vertical-align: -.17em; pointer-events: none;
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
+/* a ✕ alone in its button (a remove or close button): larger and bolder, as the glyph it replaces was */
+/* (the negative margin keeps the button's own size, so nothing around it moves) */
+button > .dc-i.dc-i-solo.rd-i-x{ width: 1.5em; height: 1.5em; margin: -.25em; stroke-width: 2.5; }
 /* Dice for the whole app (docs/CORE-DICE-PLAN.md, shell/js/150-dice.js): the Roll button in the bottom-left corner,
    the small roller beside it, the roller inside windows, and the drawn dice. Character Forge's look as its
    fantasy-modern skin drew it (its rules, moved here with the cascade resolved), in the shown section's theme. */
@@ -4484,7 +4490,8 @@ html.dc-join-up .dcf-banner, html.dc-join-up .dcf-ask{ display: none; }
 .dcf-ds:focus-visible{ outline: 3px solid #f3dca2; outline-offset: 2px; }
 .dcf-ds[disabled]{ opacity: .45; cursor: not-allowed; }
 
-/* the windows (both sides) */
+/* the windows (both sides): solid, so a window opened over another (the room window) stays readable */
+.dc-win.dcr-win, .dc-win.dcr-ask{ --dc-op: 1; }
 .dc-win.dcr-win .dc-win-title, .dc-win.dcr-ask .dc-win-title{ font-size: 24px; }
 .dc-win.dcr-win .dc-win-body, .dc-win.dcr-ask .dc-win-body{ font-size: 19px; line-height: 1.45; }
 .dc-win.dcr-win .dc-win-btn, .dc-win.dcr-ask .dc-win-btn{ min-height: 50px; font-size: 18px; padding: 0 20px; }
@@ -4500,7 +4507,7 @@ html.dc-join-up .dcf-banner, html.dc-join-up .dcf-ask{ display: none; }
 .dcr-check input{ width: 24px; height: 24px; }
 .dcr-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
 .dcr-chips.bad{ outline: 2px solid #ff5a4e; outline-offset: 4px; border-radius: 8px; }
-.dcr-chip{ display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid; background: rgba(0, 0, 0, .5); font: 700 17px/1 "Inter", system-ui, sans-serif; cursor: pointer; }
+.dcr-chip{ display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .55); color: #fff; background: rgba(0, 0, 0, .5); font: 700 17px/1 "Inter", system-ui, sans-serif; cursor: pointer; }
 .dcr-chip svg{ width: 18px; height: 18px; }
 .dcr-chip.on{ background: #f3dca2; color: #1c1208 !important; border-color: #fff !important; box-shadow: 0 0 0 3px rgba(243, 220, 162, .45); }
 .dcr-chip:focus-visible{ outline: 3px solid #f3dca2; outline-offset: 2px; }
@@ -4523,6 +4530,43 @@ html.dc-join-up .dcf-banner, html.dc-join-up .dcf-ask{ display: none; }
 .dcr-ended.out{ opacity: 0; }
 .dcr-gone-mark{ color: #ff6b6b; }
 @media (prefers-reduced-motion: reduce){ .dcr-flash, .dcr-ic{ transition: none; } }
+
+/* requests on others' creatures and summons (M9a, shell/js/270-room-ask.js) */
+.dcf-waiting{ margin: 0 0 12px; padding: 10px 16px; border-radius: 12px; border: 2px solid #8fd0ff; background: rgba(10, 30, 50, .75); color: #fff; font-size: 19px; font-weight: 700; display: flex; flex-direction: column; gap: 6px; }
+.dcf-waiting svg{ width: 20px; height: 20px; vertical-align: -3px; margin-right: 6px; }
+.dcr-dim{ color: #d8cfc0; font-weight: 500; font-size: 17px; }
+.dcr-targets{ display: flex; flex-direction: column; gap: 8px; }
+.dcr-targets.bad{ outline: 2px solid #ff5a4e; outline-offset: 4px; border-radius: 8px; }
+.dcr-trow{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .12); }
+.dcr-tname{ flex: 1 1 200px; font-size: 19px; }
+.dcr-check.dcr-trow{ justify-content: flex-start; font-size: 19px; }
+.dcr-seg{ display: flex; gap: 6px; }
+.dcr-seg .dcr-chip{ min-width: 76px; justify-content: center; }
+
+/* the feed: the reworded log and everyone's rolls (M9b, shell/js/275-room-log.js) */
+.dcf-feed{ margin: 0 0 14px; padding: 10px 16px; border-radius: 12px; border: 2px solid rgba(243, 220, 162, .55); background: rgba(14, 10, 6, .85); color: #fff; }
+.dcf-feed summary{ cursor: pointer; font-size: 20px; font-weight: 800; min-height: 40px; display: flex; align-items: center; }
+.dcf-feed summary:focus-visible{ outline: 3px solid #f3dca2; outline-offset: 2px; }
+.dcf-feed-list{ list-style: none; margin: 8px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; font-size: 18px; line-height: 1.4; }
+.dcf-feed-list li{ padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .1); }
+.dcf-feed-list li.roll{ color: #f3dca2; }
+.dcf-feed-list li.own{ font-weight: 700; }
+.dcf-feed-list svg{ width: 18px; height: 18px; vertical-align: -3px; }
+.dcf-feed-time{ color: #b9ad98; font-size: 15px; font-weight: 600; margin-right: 4px; }
+/* the DM's roller: show a roll to the players */
+.dcr-share{ display: block; margin: 10px 0 0; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 2px solid #f3dca2; background: #2a1f10; color: #fff; font: 700 17px/1 "Inter", system-ui, sans-serif; cursor: pointer; }
+.dcr-share[disabled]{ opacity: .6; cursor: default; }
+
+/* M9c: the Intensity Dial's line, their own creatures' turn banners, a stat block picture */
+.dcf-intensity{ padding: 6px 14px; border-radius: 999px; border: 2px solid #ff8a5c; background: rgba(60, 20, 8, .75); color: #fff; font-weight: 800; font-size: 19px; }
+.dcf-due{ margin: 0 0 12px; padding: 10px 16px; border-radius: 12px; border: 2px solid var(--dc-gold, #d6ab52); background: rgba(40, 30, 6, .85); color: #fff; font-size: 19px; display: flex; flex-direction: column; gap: 8px; }
+.dcf-due.down{ border-color: #ff6b6b; background: rgba(60, 10, 10, .85); }
+.dcf-due-head{ font-weight: 800; font-size: 20px; }
+.dcf-due-head svg{ width: 22px; height: 22px; vertical-align: -4px; margin-right: 6px; }
+.dcf-due-row{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.dc-win.dcf-sb-win{ max-width: min(96vw, 1040px); }
+.dcf-sb{ overflow: auto; }
+.dcf-sb img{ display: block; width: 100%; height: auto; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -4618,7 +4662,8 @@ html.dc-join-up .dcf-banner, html.dc-join-up .dcf-ask{ display: none; }
 </div></div>
 <div class="dc-part dc-p-tracker" data-dc-part="tracker" hidden><div class="dc-tracker">
 <div class="app">
-  <div class="topbar">
+  <!-- its tools moved to the app's top bar; only the hidden view tabs are left, so the bar itself stays hidden -->
+  <div class="topbar" style="display:none">
     <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
       <!-- the views' tabs: the app's top bar shows them (Encounter, Roster) and clicks these -->
       <div class="tabs" style="display:none"><button class="tab active" data-tab="encounter">Encounter</button><button class="tab" data-tab="roster">Roster</button></div>
@@ -4749,10 +4794,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-12-06.a28c13e";
+DC.VERSION = "2026-12-08.fbf0aa6";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1796557343") || 0;
+DC.COMMIT_TIME = Number("1796725559") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -4862,13 +4907,13 @@ DC.GLYPHS = {
     if(!ANY.test(text) || !parent || (parent.closest && parent.closest(SKIP))) return;
     const frag = document.createDocumentFragment();
     const parts = text.split(SPLIT);
+    // a symbol alone in its element (a remove button's ✕): drawn larger, as the glyph was (070-icons.css)
+    const solo = parts.length === 3 && !parts[0].trim() && !parts[2].trim() && parent.childNodes.length === 1;
     parts.forEach((part, i) => {
-      if(i % 2 === 1){ frag.appendChild(DC.icon(DC.GLYPHS[part])); return; }
-      // the space that separated a symbol from its label is now the button's gap
-      let t = part;
-      if(i > 0) t = t.replace(/^s+/, "");
-      if(i < parts.length - 1) t = t.replace(/s+$/, "");
-      if(t) frag.appendChild(document.createTextNode(t));
+      if(i % 2 === 1){ frag.appendChild(DC.icon(DC.GLYPHS[part], solo ? "dc-i-solo" : "")); return; }
+      // the space between a symbol and its label stays: most buttons have no gap of their own (in a flex button the
+      // browser drops it anyway). Until 2026-12-07 a mistyped trim here (/^s+/) took away a label's first letter "s".
+      if(part) frag.appendChild(document.createTextNode(part));
     });
     parent.replaceChild(frag, node);
   }
@@ -6801,6 +6846,7 @@ DC.dice = (() => {
   const SIDES = [4, 6, 8, 10, 12, 20, 100];
   const roll = s => 1 + Math.floor(Math.random() * s);
   const history = [];   // newest first, the whole app's, until the app closes
+  const recorders = [];   // onRecord(fn): told of each roll that goes into the history (the room shares them, M9b)
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   // a small element helper (the same shape as Character Forge's el())
   function el(tag, attrs = {}, children = []){
@@ -7013,6 +7059,7 @@ DC.dice = (() => {
         const line = (name ? name + ": " : "") + f + bonusFormula() + (st.mod ? " " + fmtSigned(st.mod) : "") + (st.pen ? " − " + st.pen + " (exhaustion)" : "") + " = " + r.total + (r.adv ? " (" + (r.adv === "adv" ? "advantage" : "disadvantage") + ")" : "");
         history.unshift(line); if(history.length > 30) history.pop();
         if(o.history) drawHistory();
+        recorders.forEach(fn => { try{ fn({ line, total: r.total, natural, label: o.label || "", node: resultEl }); }catch(e){ console.error(e); } });
       }
       return { r, natural };
     }
@@ -7157,7 +7204,7 @@ DC.dice = (() => {
   DC.bar.watch(close);   // another section: its own rolls
 
   return { SIDES, roll, parse, countsLabel, fmtSigned, dieSvg, dieHtml, roller, open, close, history, source,
-    keep: sel => keepers.push(sel), isOpen: () => !!pop };
+    keep: sel => keepers.push(sel), isOpen: () => !!pop, onRecord: fn => recorders.push(fn) };
 })();
 // The rules both sections use (docs/CORE-RULES-PLAN.md): one list of abilities, skills, conditions, exhaustion and
 // damage types, and one piece of code for the rules that decide something (death saves, damage at 0 HP, massive
@@ -7988,19 +8035,29 @@ DC.cf = (() => {
     creatures(){ return roster && roster.creatures ? roster.creatures() : null; },
     importCreatureFile(file){ return roster && roster.importFile ? roster.importFile(file) : Promise.resolve({ error: "the roster isn't read yet — open Roster once" }); },
     // casting from a sheet (EFFECTS-PLAN E4): the encounter's creatures (null when none is running), a spell's effect on
-    // some of them, a cure on one
-    encounter(){ return roster && roster.encounter ? roster.encounter() : null; },
+    // some of them, a cure on one; a player in a room gets the room's fight instead (M9a, 270-room-ask.js)
+    encounter(){ if(DC.roomAsk && DC.roomAsk.inRoom()) return DC.roomAsk.crowd(); return roster && roster.encounter ? roster.encounter() : null; },
     // the room (multiplayer step M4): every roster entry, and the entries whose turn it is; null / [] until the roster is read
     entries(){ return roster && roster.entries ? roster.entries() : null; },
     turnEntries(){ return roster && roster.turnEntries ? roster.turnEntries() : []; },
-    placeEffect(ids, effect, casterId, spell){ return roster && roster.placeEffect ? roster.placeEffect(ids, effect, casterId, spell) : 0; },
-    cure(id, cureKey){ return roster && roster.cure ? roster.cure(id, cureKey) : null; },
+    placeEffect(ids, effect, casterId, spell){ if(DC.roomAsk && DC.roomAsk.inRoom()) return DC.roomAsk.cast(ids, effect, casterId, spell); return roster && roster.placeEffect ? roster.placeEffect(ids, effect, casterId, spell) : 0; },
+    cure(id, cureKey){ if(DC.roomAsk && DC.roomAsk.inRoom()) return DC.roomAsk.cure(id, cureKey); return roster && roster.cure ? roster.cure(id, cureKey) : null; },
     // the players' view (multiplayer M6): the encounter as plain data (null when none runs), a picture by its key, and
     // a notice after every change of the encounter (shell/js/260-room-fight.js listens)
     fight(){ return roster && roster.fight ? roster.fight() : null; },
     fightPic(key){ return roster && roster.fightPic ? roster.fightPic(key) : null; },
     // a player's change to their own creature (M8, shell/js/265-room-act.js): Promise of {ok, flash} or {why}
     playerAct(key, kind, args){ return roster && roster.playerAct ? roster.playerAct(key, kind, args) : Promise.resolve({ why: "The DM's tracker isn't open yet." }); },
+    // a player's request on others' creatures (M9a, shell/js/270-room-ask.js): its check ({why} or what the DM's window
+    // shows), and running it once the DM approved (Promise of {ok} or {why})
+    requestInfo(key, kind, args){ return roster && roster.requestInfo ? roster.requestInfo(key, kind, args) : { why: "The DM's tracker isn't open yet." }; },
+    requestRun(key, req, choice){ return roster && roster.requestRun ? roster.requestRun(key, req, choice) : Promise.resolve({ why: "The DM's tracker isn't open yet." }); },
+    // the fight's log lines that have a players' version, newest first (M9b, 275-room-log.js); a player's roll as a line
+    // in the DM's log
+    fightLog(){ return roster && roster.fightLog ? roster.fightLog() : []; },
+    noteRoll(text){ if(roster && roster.noteRoll) roster.noteRoll(text); },
+    // a player's own creature's stat block picture (M9c): {src, name} or {why}
+    statblock(key, id){ return roster && roster.statblock ? roster.statblock(key, id) : { why: "The DM's tracker isn't open yet." }; },
     onFight(fn){ fightWatchers.push(fn); },
     fightChanged(){ fightWatchers.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }); },
     // the roster was saved: the sheet reads its creatures again (a burst of saves is one notice)
@@ -9010,16 +9067,40 @@ DC.net = (() => {
   }
   const newPeer = (id, ice) => id ? new window.Peer(id, { config: { iceServers: ice } }) : new window.Peer({ config: { iceServers: ice } });
 
+  // PeerJS's JSON channel refuses a message of 16,300 bytes or more, and that error closes the connection. A bigger
+  // message (a stat block picture) goes as pieces: { "~part": id, i, n, s }, s a slice of its JSON text, put together
+  // again on the other side (a reliable channel keeps them in order). PIECE characters stay under the limit even when
+  // every one takes 3 bytes. A message of more than MAX_PIECES pieces (about 2 MB) is not sent, nor taken.
+  const PIECE = 5000, MAX_PIECES = 400;
   function wrap(c, after){
     const onMsg = [], onEnd = [];
-    let ended = false;
-    const end = () => { if(ended) return; ended = true; onEnd.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }); if(after) after(); };
-    c.on("data", d => onMsg.forEach(fn => { try{ fn(d); }catch(e){ console.error(e); } }));
+    let ended = false, nextId = 1, inbox = null;   // inbox: the message being put together { id, n, parts }
+    const end = () => { if(ended) return; ended = true; inbox = null; onEnd.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }); if(after) after(); };
+    const deliver = d => onMsg.forEach(fn => { try{ fn(d); }catch(e){ console.error(e); } });
+    c.on("data", d => {
+      if(!d || typeof d !== "object" || !("~part" in d)) return deliver(d);
+      const n = Number(d.n), i = Number(d.i);
+      if(!(n > 1 && n <= MAX_PIECES) || i !== (inbox && inbox.id === d["~part"] ? inbox.parts.length : 0) || typeof d.s !== "string"){ inbox = null; return; }
+      if(i === 0) inbox = { id: d["~part"], n, parts: [] };
+      inbox.parts.push(d.s);
+      if(inbox.parts.length < inbox.n) return;
+      const text = inbox.parts.join(""); inbox = null;
+      let m; try{ m = JSON.parse(text); }catch(e){ return; }
+      deliver(m);
+    });
     c.on("close", end);
     c.on("error", end);
+    function put(msg){
+      const text = JSON.stringify(msg);
+      if(text.length < PIECE) return c.send(msg);
+      const n = Math.ceil(text.length / PIECE);
+      if(n > MAX_PIECES){ console.warn("room: a message too big to send was left out", msg && msg.t); return; }
+      const id = nextId++;
+      for(let i = 0; i < n; i++) c.send({ "~part": id, i, n, s: text.slice(i * PIECE, (i + 1) * PIECE) });
+    }
     return {
       get open(){ return !ended && c.open; },
-      send(msg){ if(!ended && c.open) try{ c.send(msg); }catch(e){ console.warn("room: send failed", e); } },
+      send(msg){ if(!ended && c.open) try{ put(msg); }catch(e){ console.warn("room: send failed", e); } },
       onMessage(fn){ onMsg.push(fn); },
       onClose(fn){ onEnd.push(fn); },
       close(){ try{ c.close(); }catch(e){} end(); },
@@ -10013,7 +10094,7 @@ DC.roomFight = (() => {
       conds: m.effects.filter(e => e.cond).map(e => ({ name: e.name, color: e.color })) };
   }
   function own(m){
-    return { mine: true, id: m.id, name: m.name, type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.alignment, pic: m.pic,
+    return { mine: true, id: m.id, cfId: m.cfId, char: m.char, name: m.name, type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.alignment, pic: m.pic,
       conc: m.conc, down: m.trackHP && m.hp <= 0, bar: m.trackHP && m.max > 0 ? Math.max(0, Math.min(100, m.hp / m.max * 100)) : null,
       trackHP: m.trackHP, hp: m.hp, max: m.max, temp: m.temp, ac: m.ac, acNote: m.acNote, deathSaves: m.deathSaves,
       conds: m.effects.filter(e => e.cond).map(e => ({ id: e.id, save: e.save, name: e.name, color: e.color, short: e.short, ends: e.ends, what: e.what, source: e.source })),
@@ -10036,7 +10117,7 @@ DC.roomFight = (() => {
       const name = ms.length === 1 ? (isMine ? ms[0].name : shownName(ms[0])) : `${isMine ? ms[0].base : ms[0].pBase || ms[0].base} ×${ms.length}`;
       groups.push({ id: g.id, now: i === 0, mine: isMine, name, members: ms.map(m => isMine ? own(m) : other(m)) });
     });
-    return { on: true, round: data.round, wrapAt, groups };
+    return { on: true, round: data.round, intensity: data.intensity || 0, wrapAt, groups };
   }
   async function sendAll(){
     if(running){ again = true; return; }
@@ -10064,11 +10145,31 @@ DC.roomFight = (() => {
     }
   }
 
+  // a player's own creature's stat block (M9c): the picture, shrunk to 1000 px wide
+  //   player -> DM   sbAsk { id }      DM -> player   sb { id, name, url } or { id, why }
+  R.on("sbAsk", async (m, p) => {
+    if(R.role !== "dm" || !p) return;
+    const r = DC.cf.statblock(p.key, String(m.id || ""));
+    if(!r || !r.src){ R.sendTo(p, { t: "sb", id: m.id, why: String((r && r.why) || "There is no stat block.") }); return; }
+    const url = await new Promise(done => { const img = new Image();
+      img.onload = () => { try{ const k = Math.min(1, 1000 / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); done(c.toDataURL("image/jpeg", .85)); }catch(e){ done(""); } };
+      img.onerror = () => done(""); img.src = r.src; });
+    R.sendTo(p, url ? { t: "sb", id: m.id, name: r.name, url } : { t: "sb", id: m.id, why: "The stat block couldn't be read." });
+  });
+
   // ======================= the player's side =======================
   const part = DC.parts.fight;
   const host = part && part.body;
   let view = null, pics = {}, soundOn = true, asked = "", dismissed = "";
   R.on("fight", m => { const was = view; view = m.v && typeof m.v === "object" ? m.v : { on: false }; render(); turns(was); });
+  R.on("sb", m => {
+    if(R.role !== "player") return;
+    if(!m.url || !/^data:image\/jpeg;base64,/.test(m.url)){ DC.window.ask({ title: "Stat block", message: String(m.why || "There is no stat block."), className: "dcr-ask", buttons: [{ label: "OK", value: true, main: true }] }); return; }
+    const w = DC.window.open({ className: "dcr-win dcf-sb-win", label: `${m.name}: stat block` });
+    w.box.insertAdjacentHTML("beforeend", `<div class="dc-win-title" role="heading" aria-level="2">${esc(m.name)}</div><div class="dc-win-body dcf-sb"><img src="${m.url}" alt="${esc(m.name)}'s stat block"></div>
+      <div class="dc-win-buttons"><button type="button" class="dc-win-btn primary main">Close</button></div>`);
+    w.box.querySelector(".dc-win-btn").addEventListener("click", () => w.close());
+  });
   R.on("pics", m => { if(m.pics && typeof m.pics === "object") for(const [k, u] of Object.entries(m.pics)) if(/^data:image\/(webp|jpeg|png);base64,/.test(u)) pics[k] = u; render(); });
   R.onEvent(kind => {
     if(kind === "in"){ const s = R.joinedSaved(); soundOn = !(s && s.sound === false); render(); }
@@ -10163,7 +10264,8 @@ DC.roomFight = (() => {
     const down = c.down ? `<span class="dcf-down">${DC.iconHtml("skull")} Down</span>` : "";
     const conc = c.conc ? `<span class="dcf-chip dcf-conc">Concentrating${c.mine && c.conc.source ? ": " + esc(c.conc.source) : ""}${c.mine && c.conc.left ? ` (${esc(c.conc.left)})` : ""}</span>` : "";
     const chips = (c.conds || []).map(cd => chip(cd, c.mine)).join("");
-    if(!c.mine) return `<div class="dcf-member">${head}${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}</div>`;
+    const askB = `<div class="dcf-acts"><button type="button" class="dcf-btn dcf-act" data-a="ask" data-id="${esc(c.id)}"${wasOn ? "" : " disabled"}>${DC.iconHtml("hand")} Ask the DM</button></div>`;   // M9a: a request on it
+    if(!c.mine) return `<div class="dcf-member">${head}${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}${askB}</div>`;
     const hp = c.trackHP ? `<span class="dcf-stat"><span class="dcf-lab">HP</span> <b style="color:${hpColor(c.bar)}">${c.hp}</b> / ${c.max}${c.temp ? ` <span class="dcf-temp">+${c.temp} temp</span>` : ""}</span>` : "";
     const ac = `<span class="dcf-stat"><span class="dcf-lab">AC</span> <b>${esc(c.ac)}</b>${c.acNote ? ` <span class="dcf-dim">(${esc(c.acNote)})</span>` : ""}</span>`;
     const ds = c.down && c.deathSaves ? `<span class="dcf-stat"><span class="dcf-lab">Death saves</span> ${c.deathSaves.success} saved · ${c.deathSaves.fail} failed</span>` : "";
@@ -10177,8 +10279,19 @@ DC.roomFight = (() => {
       <span class="dcf-ds-set"><span class="dcf-lab">Failed</span>${[1, 2, 3].map(n => box("fail", n, dsc.fail >= n)).join("")}</span>
       ${b("dsRoll", `${DC.iconHtml("dice")} Roll for me`)}${b("dsDie", "I rolled my own die")}</div>` : "";
     const acts = `<div class="dcf-acts">${c.trackHP ? b("harm", `${DC.iconHtml("sword")} Damage`, "", " dcf-hurt") + b("heal", `${DC.iconHtml("heart")} Heal`, "", " dcf-mend") + b("temp", `${DC.iconHtml("shield")} Temp HP`) + b("setHP", "Set HP") : ""}
-      ${b("cond", "+ Condition")}${b("effect", "+ Effect")}${b("conc", c.conc ? "Stop concentrating" : "Concentrating")}</div>`;
+      ${b("cond", "+ Condition")}${b("effect", "+ Effect")}${b("conc", c.conc ? "Stop concentrating" : "Concentrating")}${c.char ? "" : b("sb", `${DC.iconHtml("scroll")} Stat block`) + b("remove", `${DC.iconHtml("x")} Remove`)}</div>`;
     return `<div class="dcf-member">${head}<div class="dcf-stats">${hp}${ac}${ds}</div>${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}${deathRow}${acts}${lines ? `<ul class="dcf-effects">${lines}</ul>` : ""}</div>`;
+  }
+  // their own creatures' turn: the repeating saves due and the death saves, as the DM's own turn banners
+  function dueHtml(g){
+    const off = wasOn ? "" : " disabled";
+    const btn = (a, label, c, eid) => `<button type="button" class="dcf-btn dcf-act" data-a="${a}" data-id="${esc(c.id)}"${eid ? ` data-eid="${esc(eid)}"` : ""}${off}>${label}</button>`;
+    const saves = [], down = [];
+    g.members.forEach(c => { if(!c.mine) return; [...(c.conds || []), ...(c.effects || [])].filter(e => e.save).forEach(e => saves.push({ c, e })); if(c.trackHP && c.down) down.push(c); });
+    let html = "";
+    if(down.length) html += `<div class="dcf-due down" role="status"><div class="dcf-due-head">${DC.iconHtml("alert")} At 0 HP: roll a death save</div>${down.map(c => `<div class="dcf-due-row"><span><b>${esc(c.name)}</b> ${c.deathSaves ? `${c.deathSaves.success} saved · ${c.deathSaves.fail} failed` : ""}</span><span class="dcf-eff-btns">${btn("dsRoll", `${DC.iconHtml("dice")} Roll for me`, c)}${btn("dsDie", "I rolled my own die", c)}</span></div>`).join("")}</div>`;
+    if(saves.length) html += `<div class="dcf-due saves" role="status"><div class="dcf-due-head">${DC.iconHtml("dice")} Repeating saves due this turn</div>${saves.map(({ c, e }) => `<div class="dcf-due-row"><span><b>${esc(c.name)}</b>: ${esc(e.name)} <span class="dcf-dim">(${esc(e.ends)})</span></span><span class="dcf-eff-btns">${btn("saved", "Saved", c, e.id)}${btn("failed", "Failed", c, e.id)}${btn("saveRoll", `${DC.iconHtml("dice")} Roll`, c, e.id)}</span></div>`).join("")}</div>`;
+    return html;
   }
   function cardHtml(g, i){
     const isNext = !g.now && ((view.groups[0].now && i === 1) || (!view.groups[0].now && i === 0));
@@ -10196,23 +10309,30 @@ DC.roomFight = (() => {
     if(!view) body = `<p class="dcf-empty">Not connected to the DM right now.</p>`;
     else if(!view.on || !view.groups.length) body = `<p class="dcf-empty">No fight right now. When the DM starts one, it shows here.</p>`;
     else body = `<ol class="dcf-list">${view.groups.map((g, i) => (i === view.wrapAt && i > 0 ? `<li class="dcf-round">Round ${view.round + 1} starts here</li>` : "") + cardHtml(g, i)).join("")}</ol>`;
-    const round = view && view.on && view.groups.length ? `<span class="dcf-round-badge">Round ${view.round}</span>` : "";
+    const round = view && view.on && view.groups.length ? `<span class="dcf-round-badge">Round ${view.round}</span>${view.intensity ? `<span class="dcf-intensity">Intensity Dial: add +${view.intensity} to attack rolls</span>` : ""}` : "";
     const live = view && view.on && view.groups.length, anyMine = live && view.groups.some(g => g.mine);
     const myTurn = live && view.groups[0].now && view.groups[0].mine;
-    const tools = anyMine ? `<div class="dcf-tools">${myTurn ? `<button type="button" class="dcf-btn primary" data-a="endTurn"${wasOn ? "" : " disabled"}>End my turn</button>` : ""}<button type="button" class="dcf-btn" data-a="undo"${wasOn ? "" : " disabled"}>Undo my last change</button></div>` : "";
+    const dis = wasOn ? "" : " disabled";
+    const tools = live ? `<div class="dcf-tools">${myTurn ? `<button type="button" class="dcf-btn primary" data-a="endTurn"${dis}>End my turn</button>` : ""}${anyMine ? `<button type="button" class="dcf-btn" data-a="undo"${dis}>Undo my last change</button>` : ""}
+      <button type="button" class="dcf-btn" data-a="ask"${dis}>${DC.iconHtml("hand")} Ask the DM</button><button type="button" class="dcf-btn" data-a="summon"${dis}>${DC.iconHtml("plus")} Ask for a summon</button></div>` : "";
+    const waiting = DC.roomAsk ? DC.roomAsk.waitingHtml() : "";
+    const feed = DC.roomLog ? DC.roomLog.feedHtml() : "";   // M9b: the reworded log and everyone's rolls
+    const due = myTurn ? dueHtml(view.groups[0]) : "";   // M9c: what their own creatures must do this turn
     const offline = view && !wasOn ? `<p class="dcf-offline" role="status">The DM's app isn't connected: changes can't be made now.</p>` : "";
     host.innerHTML = `<div class="dcf"><div class="dcf-head"><h1 class="dcf-title">The fight</h1>${round}<span class="dcf-spacer"></span>
-      <button type="button" class="dcf-btn" data-a="sound" aria-pressed="${soundOn}">${DC.iconHtml(soundOn ? "thunder" : "volumeX")} Turn sound: ${soundOn ? "on" : "off"}</button></div>${offline}${tools}${body}</div>`;
+      <button type="button" class="dcf-btn" data-a="sound" aria-pressed="${soundOn}">${DC.iconHtml(soundOn ? "thunder" : "volumeX")} Turn sound: ${soundOn ? "on" : "off"}</button></div>${offline}${due}${tools}${waiting}${feed}${body}</div>`;
   }
   if(host) host.addEventListener("click", e => {
     const b = e.target.closest("button"); if(!b || b.disabled) return;
     const a = b.dataset.a;
     if(a === "sound") setSound(!soundOn);
+    else if(a === "sb"){ if(wasOn) R.send({ t: "sbAsk", id: b.dataset.id }); }
+    else if((a === "ask" || a === "summon" || a === "remove") && DC.roomAsk) DC.roomAsk.control(a, b.dataset.id);
     else if(a && DC.roomAct) DC.roomAct.control(a, b.dataset.id, { eid: b.dataset.eid, type: b.dataset.type, n: Number(b.dataset.n) });
   });
   render();
 
-  return { get view(){ return view; }, viewFor };
+  return { get view(){ return view; }, viewFor, redraw: render };
 })();
 // Players acting on their own creatures (docs/MERGE-PLAN.md, multiplayer step M8).
 //
@@ -10352,21 +10472,25 @@ DC.roomAct = (() => {
   R.onEvent(kind => { if(kind === "left"){ pending.clear(); for(const w of mine.values()) w.close(); mine.clear(); } });
 
   // ---------- the windows that ask what is needed ----------
-  // a window with its own fields; Enter in a field is OK too. Resolves with read(box) or null.
-  function form({ title, html, ok = "OK", read }){
+  // a window with its own fields; Enter in a field is OK too. Resolves with read(box) or null. Chips: data-pick inside a
+  // data-set: "one" (one in the whole window), "toggle" (one or none in its set), "many" (each on its own), any other
+  // name (one in its set). init(box) runs once the window is drawn.
+  function form({ title, html, ok = "OK", no = "Cancel", read, init }){
     return new Promise(resolve => {
       let done = false;
       const finish = v => { if(done) return; done = true; w.close(); resolve(v); };
       const go = () => { const v = read(w.box); if(v != null) finish(v); };
       const w = DC.window.open({ className: "dcr-win", label: title, onCancel: () => finish(null), enter: go, enterInFields: true });
       fill(w, `<div class="dc-win-title" role="heading" aria-level="2">${esc(title)}</div><div class="dc-win-body dcr-form">${html}</div>
-        <div class="dc-win-buttons"><button type="button" class="dc-win-btn" data-b="no">Cancel</button><button type="button" class="dc-win-btn primary main" data-b="ok">${esc(ok)}</button></div>`);
+        <div class="dc-win-buttons"><button type="button" class="dc-win-btn" data-b="no">${esc(no)}</button><button type="button" class="dc-win-btn primary main" data-b="ok">${esc(ok)}</button></div>`);
       w.box.addEventListener("click", e => {
         const pick = e.target.closest("[data-pick]");
-        if(pick){ const set = pick.closest("[data-set]"); const was = pick.classList.contains("on"); (set.dataset.set === "one" ? w.box : set).querySelectorAll(set.dataset.set === "one" ? '[data-set="one"] [data-pick]' : "[data-pick]").forEach(x => x.classList.remove("on")); if(!(was && set.dataset.set === "toggle")) pick.classList.add("on"); }
+        if(pick && pick.closest("[data-set]").dataset.set === "many"){ pick.classList.toggle("on"); pick.setAttribute("aria-pressed", pick.classList.contains("on")); }
+        else if(pick){ const set = pick.closest("[data-set]"); const was = pick.classList.contains("on"); (set.dataset.set === "one" ? w.box : set).querySelectorAll(set.dataset.set === "one" ? '[data-set="one"] [data-pick]' : "[data-pick]").forEach(x => x.classList.remove("on")); if(!(was && set.dataset.set === "toggle")) pick.classList.add("on"); }
         const b = e.target.closest("[data-b]");
         if(b) b.dataset.b === "ok" ? go() : finish(null);
       });
+      if(init) init(w.box);
       const f = w.box.querySelector("input, button[data-pick]"); if(f) f.focus();
     });
   }
@@ -10382,29 +10506,32 @@ DC.roomAct = (() => {
   }
   const one = (title, label, ok, value, min, max) => form({ title, ok, html: numberField(label, value, min, max), read: box => readNumber(box, min, max) });
 
-  function conditionWindow(c){
-    const has = new Set((c.conds || []).map(x => x.name));
+  // the condition's fields, and reading them back (box: the window, or the part of it holding them)
+  function condFields(has, noSource){
     const chip = (name, color, icon) => `<button type="button" class="dcr-chip" data-pick="${esc(name)}" style="color:${color};border-color:${color}"${has.has(name) ? ' title="Already has it: picking it again refreshes it"' : ""}>${icon ? DC.iconHtml(icon) : ""}${esc(name)}</button>`;
     const conds = DC.rules.CONDITIONS.map(d => chip(d.name, d.color, d.icon)).join("");
     const exh = [1, 2, 3, 4, 5, 6].map(n => chip("Exhaustion " + n, "#c9a0ff", "bed")).join("");
     const abil = ["", ...DC.rules.ABILITIES.map(a => a.name || a)].map(a => `<option value="${esc(a)}">${esc(a || "Any")}</option>`).join("");
-    return form({ title: `Add a condition to ${c.name}`, ok: "Add it",
-      html: `<div class="dcr-chips" data-set="one">${conds}</div>
+    return `<div class="dcr-chips" data-set="one">${conds}</div>
         <details class="dcr-more"><summary>Exhaustion</summary><div class="dcr-chips" data-set="one">${exh}</div></details>
         <label class="dcr-lab">How many rounds? (empty: until removed)<input class="dcr-num" type="number" inputmode="numeric" min="1" max="1000" data-f="rounds"></label>
-        <label class="dcr-lab">Caused by (optional)<input class="dcr-text" type="text" maxlength="60" data-f="source"></label>
+        ${noSource ? "" : `<label class="dcr-lab">Caused by (optional)<input class="dcr-text" type="text" maxlength="60" data-f="source"></label>`}
         <label class="dcr-check"><input type="checkbox" data-f="repeat"> A save at each of its turns can end it</label>
         <div class="dcr-row"><label class="dcr-lab">When<select class="dcr-sel" data-f="timing"><option value="start">Start of its turn</option><option value="end">End of its turn</option></select></label>
-        <label class="dcr-lab">Save<select class="dcr-sel" data-f="ability">${abil}</select></label></div>`,
-      read: box => {
-        const name = [...box.querySelectorAll("[data-pick].on")].map(b => b.dataset.pick)[0];
-        if(!name){ box.querySelector(".dcr-chips").classList.add("bad"); return null; }
-        const v = f => box.querySelector(`[data-f="${f}"]`);
-        const n = Math.round(Number(v("rounds").value));
-        return { name, duration: v("rounds").value && n >= 1 ? { type: "rounds", value: n } : { type: "manual" },
-          repeat: { on: v("repeat").checked, timing: v("timing").value, ability: v("ability").value }, source: v("source").value };
-      } });
+        <label class="dcr-lab">Save<select class="dcr-sel" data-f="ability">${abil}</select></label></div>`;
   }
+  function readCond(box){
+    const name = [...box.querySelectorAll('[data-set="one"] [data-pick].on')].map(b => b.dataset.pick)[0];
+    if(!name){ box.querySelector('[data-set="one"]').classList.add("bad"); return null; }
+    const v = f => box.querySelector(`[data-f="${f}"]`);
+    const n = Math.round(Number(v("rounds").value));
+    return { name, duration: v("rounds").value && n >= 1 ? { type: "rounds", value: n } : { type: "manual" },
+      repeat: { on: v("repeat").checked, timing: v("timing").value, ability: v("ability").value }, source: v("source") ? v("source").value : "" };
+  }
+  function conditionWindow(c){
+    return form({ title: `Add a condition to ${c.name}`, ok: "Add it", html: condFields(new Set((c.conds || []).map(x => x.name))), read: readCond });
+  }
+  // c: {name} (the window's title); the ready list and the custom form, with the fight's creatures to link to
   async function effectWindow(c){
     const v = DC.roomFight && DC.roomFight.view;
     const all = v && v.on ? v.groups.flatMap(g => g.members) : [];
@@ -10452,7 +10579,307 @@ DC.roomAct = (() => {
     }
   }
 
-  return { ask, tell, control, get connected(){ return connected(); } };
+  // what the requests (270-room-ask.js) share with these windows
+  const ui = { esc, fill, form, notice, send, numberField, readNumber, picked, condFields, readCond, effectWindow, damageTypes: () => DC.rules.DAMAGE_TYPES.map(d => `<button type="button" class="dcr-chip" data-pick="${esc(d.name)}" style="color:${d.color};border-color:${d.color}">${d.icon ? DC.iconHtml(d.icon) : ""}${esc(d.name)}</button>`).join("") };
+  return { ask, tell, control, ui, get connected(){ return connected(); } };
+})();
+// Players' requests on creatures they don't control, summons, and casting from the sheet in a room (docs/MERGE-PLAN.md,
+// multiplayer step M9a).
+//
+// The player's side: "Ask the DM" on a creature they can see (or in the fight view's tools, for several at once) opens one
+// window: what (Damage, Heal, a Condition, an Effect), on whom (one or several: an AOE request), from what. "Ask for a
+// summon" sends a name, how many, HP and AC. The fight view shows "Waiting for the DM: …" until the answer: a short notice
+// when approved, a window when refused. A spell cast from the sheet while in a room targets the room's fight: only their
+// own creatures, it is placed at once (an "act", 265-room-act.js); anyone else among them, it is a request. A cure on
+// someone is a request (the DM picks what it ends).
+// The DM's side: one window per request, in the order they arrive; the next waits. The tracker checks it
+// (DC.cf.requestInfo, tracker/js/235-room-ask.js) and runs it once approved (DC.cf.requestRun) as the DM's own action.
+// For damage each target has Full / Half / None (the DM rolls the monsters' saves); the number can be changed.
+//   player -> DM   req { rid, kind, args }
+//   DM -> player   reqDone { rid, ok, why }
+DC.roomAsk = (() => {
+  const R = DC.room, A = DC.roomAct, U = A.ui, esc = U.esc;
+  const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const isDM = p => R.role === "dm" && !!p;
+  const isPlayer = p => R.role === "player" && !p;
+
+  // ======================= the DM's side =======================
+  const queue = [];
+  let busy = false;
+  R.on("req", (m, p) => { if(!isDM(p)) return; queue.push({ m, p }); pump(); });
+  async function pump(){
+    if(busy) return;
+    busy = true;
+    try{
+      while(queue.length){
+        const { m, p } = queue.shift();
+        let r;
+        try{ r = await decide(p, String(m.kind || ""), m.args); }
+        catch(e){ console.error(e); r = { why: "Something went wrong on the DM's side, so nothing was changed." }; }
+        R.sendTo(p, { t: "reqDone", rid: m.rid, ok: !!r.ok, why: String(r.why || ""), changed: !!r.changed });
+      }
+    } finally { busy = false; }
+  }
+  const segOf = (t, i) => `<div class="dcr-seg" data-set="seg${i}" role="group" aria-label="${esc(t.name)}">${["Full", "Half", "None"].map(v => `<button type="button" class="dcr-chip${v === "Full" ? " on" : ""}" data-pick="${v.toLowerCase()}">${v}</button>`).join("")}</div>`;
+  async function decide(p, kind, args){
+    const info = DC.cf.requestInfo(p.key, kind, args);
+    if(!info || info.why) return { why: (info && info.why) || "Nothing was changed." };
+    const req = info.req, harm = req.kind === "harm", amountKind = harm || req.kind === "heal";
+    const name = t => `<b>${esc(t.name)}</b>${t.seen !== t.name ? ` <span class="dcr-dim">(${esc(p.name)} sees "${esc(t.seen)}")</span>` : ""}${t.own ? ` <span class="dcr-dim">(theirs)</span>` : ""}`;
+    const rows = info.targets.map((t, i) => harm
+      ? `<div class="dcr-trow" data-id="${esc(t.id)}"><span class="dcr-tname">${name(t)}</span>${segOf(t, i)}</div>`
+      : `<label class="dcr-check dcr-trow" data-id="${esc(t.id)}"><input type="checkbox" checked> <span>${name(t)}</span></label>`).join("");
+    let html = `<p class="dcr-q">${esc(info.line)}</p>`;
+    if(amountKind) html += U.numberField(harm ? "Damage" : "Healing", req.amount, 1);
+    if(rows) html += `<div class="dcr-lab">${harm ? "Each target: full damage, half (saved) or none" : "Targets (untick to leave one out)"}</div><div class="dcr-targets">${rows}</div>`;
+    if(req.kind === "summon"){
+      const first = info.inits[0];
+      const field = (label, f, v, type = "number") => `<label class="dcr-lab">${label}<input class="${type === "number" ? "dcr-num" : "dcr-text"}" type="${type}" ${type === "number" ? 'inputmode="numeric"' : 'maxlength="40"'} data-s="${f}" value="${esc(v)}"></label>`;
+      html += `<div class="dcr-row">${field("Name", "name", req.name, "text")}${field("How many", "count", req.count)}${field("Max HP", "hp", req.hp)}${field("AC", "ac", req.ac)}</div>`
+        + (info.fight ? `${field("Initiative", "init", first ? first.init : 10)}<p class="dcr-dim">${first ? `${esc(first.name)} is at ${esc(first.init)}: the same number normally puts it right after.` : `${esc(p.name)} has no creature in the fight.`}</p>`
+          : `<p class="dcr-dim">No fight is running: it goes into the roster, given to ${esc(p.name)}.</p>`);
+    }
+    if(!R.isOnline(p)) html += `<p class="dcr-note">${esc(p.name)} is offline right now.</p>`;
+    const choice = await U.form({ title: `${p.name} asks`, ok: "Approve", no: "Refuse", html,
+      read: box => {
+        const c = {};
+        if(amountKind){ const n = U.readNumber(box, 1, 9999); if(n == null) return null; c.amount = n; }
+        if(harm){ c.ids = []; c.per = {}; box.querySelectorAll(".dcr-trow").forEach(r => { const v = (r.querySelector("[data-pick].on") || {}).dataset; const w = v ? v.pick : "full"; if(w !== "none"){ c.ids.push(r.dataset.id); if(w === "half") c.per[r.dataset.id] = "half"; } }); }
+        else if(rows) c.ids = [...box.querySelectorAll(".dcr-trow")].filter(r => r.querySelector("input").checked).map(r => r.dataset.id);
+        if(rows && !c.ids.length){ box.querySelector(".dcr-targets").classList.add("bad"); return null; }
+        box.querySelectorAll("[data-s]").forEach(i => { c[i.dataset.s] = i.value; });
+        return c;
+      } });
+    if(!choice) return { why: "The DM said no." };
+    const r = await DC.cf.requestRun(p.key, req, choice);
+    if(r && r.why) DC.toast(r.why);
+    // what the DM changed (the number, half or none, a target left out, the summon's values): the player is told
+    const changed = (amountKind && choice.amount !== req.amount) || (rows && choice.ids.length !== info.targets.length) || Object.keys(choice.per || {}).length > 0
+      || (req.kind === "summon" && ["name", "count", "hp", "ac"].some(k => String(choice[k]).trim() !== String(req[k])));
+    return r ? { ...r, changed } : { why: "Nothing was changed." };
+  }
+
+  // ======================= the player's side =======================
+  const pending = new Map();   // rid -> what was asked, in words
+  const view = () => { const v = DC.roomFight && DC.roomFight.view; return v && v.on ? v : null; };
+  const members = () => { const v = view(); return v ? v.groups.flatMap(g => g.members) : []; };
+  const redraw = () => { if(DC.roomFight && DC.roomFight.redraw) DC.roomFight.redraw(); };
+  function request(kind, args, text){
+    if(!A.connected){ U.notice("Not connected", "The DM's app isn't connected: nothing can be asked now."); return false; }
+    const rid = newId();
+    pending.set(rid, text);
+    R.send({ t: "req", rid, kind, args });
+    redraw();
+    return true;
+  }
+  R.on("reqDone", (m, p) => {
+    if(!isPlayer(p)) return;
+    const text = pending.get(m.rid); pending.delete(m.rid); redraw();
+    if(text == null) return;
+    if(m.ok) DC.toast(m.changed ? `The DM approved, with changes: ${text}` : `The DM approved: ${text}`);
+    else U.notice("The DM said no", `${text}.${m.why && m.why !== "The DM said no." ? " " + m.why : ""}`);
+  });
+  let was = false;
+  R.onEvent(kind => {
+    if(kind === "left"){ pending.clear(); was = false; return; }
+    if(kind !== "state" || R.role !== "player") return;
+    const on = A.connected;
+    if(was && !on && pending.size){ pending.clear(); DC.toast("The connection to the DM dropped: ask again if no answer came."); redraw(); }
+    was = on;
+  });
+  function waitingHtml(){
+    if(!pending.size) return "";
+    return `<div class="dcf-waiting" role="status">${[...pending.values()].map(t => `<div>${DC.iconHtml("pause")} Waiting for the DM: ${esc(t)}</div>`).join("")}</div>`;
+  }
+
+  // ---------- the request window ----------
+  const KINDS = [["harm", "Damage"], ["heal", "Heal"], ["condition", "Condition"], ["addEffect", "Effect"]];
+  async function askWindow(startId){
+    const all = members().filter(m => m.id);
+    if(!all.length) return;
+    const targets = all.map(m => `<button type="button" class="dcr-chip dcr-target${m.id === startId ? " on" : ""}" data-pick="${esc(m.id)}" aria-pressed="${m.id === startId}">${esc(m.name)}${m.mine ? " (yours)" : ""}</button>`).join("");
+    const r = await U.form({ title: "Ask the DM", ok: "Send to the DM",
+      html: `<div class="dcr-lab">What?</div><div class="dcr-chips" data-set="kind">${KINDS.map(([k, l], i) => `<button type="button" class="dcr-chip${i ? "" : " on"}" data-pick="${k}">${l}</button>`).join("")}</div>
+        <div class="dcr-lab">On whom? (tick several for an area spell)</div><div class="dcr-chips" data-set="many" data-targets>${targets}</div>
+        <div data-k="harm">${U.numberField("How much damage?", "", 1)}<div class="dcr-lab">Damage type (if it matters)</div><div class="dcr-chips" data-set="toggle">${U.damageTypes()}</div></div>
+        <div data-k="heal" hidden>${U.numberField("How much healing?", "", 1)}</div>
+        <div data-k="condition" hidden>${U.condFields(new Set(), true)}</div>
+        <div data-k="addEffect" hidden><p class="dcr-dim">The effect's window opens next.</p></div>
+        <label class="dcr-lab">From (the spell or attack, optional)<input class="dcr-text" type="text" maxlength="60" data-f="from"></label>`,
+      init: box => {
+        const show = () => { const k = U.picked(box, "kind") || "harm"; box.querySelectorAll("[data-k]").forEach(s => { s.hidden = s.dataset.k !== k; }); };
+        box.addEventListener("click", e => { if(e.target.closest('[data-set="kind"]')) setTimeout(show); });
+      },
+      read: box => {
+        const kind = U.picked(box, "kind");
+        if(!kind){ box.querySelector('[data-set="kind"]').classList.add("bad"); return null; }
+        const ids = [...box.querySelectorAll("[data-targets] [data-pick].on")].map(b => b.dataset.pick);
+        if(!ids.length){ box.querySelector("[data-targets]").classList.add("bad"); return null; }
+        const part = box.querySelector(`[data-k="${kind}"]`), from = box.querySelector('[data-f="from"]').value.trim();
+        if(kind === "harm"){ const amount = U.readNumber(part, 1, 9999); return amount == null ? null : { kind, ids, amount, dtype: U.picked(part, "toggle"), from }; }
+        if(kind === "heal"){ const amount = U.readNumber(part, 1, 9999); return amount == null ? null : { kind, ids, amount, from }; }
+        if(kind === "condition"){ const c = U.readCond(part); return c ? { kind, ids, ...c, from } : null; }
+        return { kind, ids, from };
+      } });
+    if(!r) return;
+    const names = r.ids.map(id => (all.find(m => m.id === id) || {}).name || "?").join(", ");
+    const from = r.from ? ` (${r.from})` : "";
+    if(r.kind === "addEffect"){
+      const effect = await U.effectWindow({ name: names });
+      if(effect) request("addEffect", { ids: r.ids, effect, from: r.from }, `${effect.name || "an effect"} on ${names}${r.from && r.from !== effect.name ? from : ""}`);
+      return;
+    }
+    const what = r.kind === "harm" ? `${r.amount}${r.dtype ? " " + r.dtype : ""} damage to ${names}` : r.kind === "heal" ? `heal ${names} for ${r.amount}` : `${r.name} on ${names}`;
+    request(r.kind, r, what + from);
+  }
+  async function summonWindow(){
+    const f = (label, k, v = "", type = "number") => `<label class="dcr-lab">${label}<input class="${type === "number" ? "dcr-num" : "dcr-text"}" type="${type}" ${type === "number" ? 'inputmode="numeric" min="1"' : 'maxlength="40"'} data-f="${k}" value="${v}"></label>`;
+    const r = await U.form({ title: "Ask for a summon", ok: "Send to the DM",
+      html: `${f("What is it called?", "name", "", "text")}<div class="dcr-row">${f("How many", "count", 1)}${f("Max HP", "hp")}${f("AC", "ac")}</div>${f("From (the spell or feature, optional)", "from", "", "text")}
+        <p class="dcr-dim">The DM approves it and sets its turn (normally right after yours). It's yours to control.</p>`,
+      read: box => {
+        const v = k => box.querySelector(`[data-f="${k}"]`), num = (k, hi) => { const i = v(k), n = Math.round(Number(i.value)); if(i.value === "" || !(n >= 1 && n <= hi)){ i.classList.add("bad"); i.focus(); return null; } return n; };
+        const name = v("name").value.trim(); if(!name){ v("name").classList.add("bad"); v("name").focus(); return null; }
+        const count = num("count", 20); if(count == null) return null;
+        const hp = num("hp", 9999); if(hp == null) return null;
+        const ac = num("ac", 40); if(ac == null) return null;
+        return { name, count, hp, ac, from: v("from").value.trim() };
+      } });
+    if(r) request("summon", r, `${r.count > 1 ? r.count + "× " : ""}${r.name} (HP ${r.hp}, AC ${r.ac})`);
+  }
+  async function removeWindow(id){
+    const c = members().find(m => m.id === id && m.mine); if(!c) return;
+    const how = await DC.window.ask({ title: `Take ${c.name} out of the fight?`, message: `${c.name} leaves the fight. Dead, or dismissed (gone, not killed)?`, className: "dcr-ask",
+      buttons: [{ label: "Cancel", value: null }, { label: "Dismissed", value: "remove" }, { label: "Dead", value: "kill", primary: true, danger: true }] });
+    if(how) U.send(how, { id });
+  }
+  function control(what, id){
+    if(what === "ask") return askWindow(id);
+    if(what === "summon") return summonWindow();
+    if(what === "remove") return removeWindow(id);
+  }
+
+  // ---------- casting from the sheet while in a room ----------
+  const inRoom = () => R.role === "player" && !!R.joined;
+  // the fight's creatures as the player sees them, for the sheet's targets window (null: no fight)
+  function crowd(){ const v = view(); return v ? members().filter(m => m.id).map(m => ({ id: m.id, name: m.name, type: m.type, cfId: m.mine ? m.cfId || null : null })) : null; }
+  function cast(ids, effect, casterId, spell){
+    const ms = members(), own = new Set(ms.filter(m => m.mine).map(m => m.id));
+    const args = { ids, effect, caster: casterId, spell };
+    if(ids.every(id => own.has(id))) return U.send("cast", args) ? ids.length : 0;
+    const names = ids.map(id => (ms.find(m => m.id === id) || {}).name || "?").join(", ");
+    return request("cast", args, `${spell || effect.name} on ${names}`) ? ids.length : 0;
+  }
+  function cure(id, key){
+    const c = DC.effects.CURES.find(x => x.key === key), m = members().find(x => x.id === id);
+    request("cure", { ids: [id], cure: key }, `${c ? c.name : "a cure"} on ${m ? m.name : "?"}`);
+  }
+
+  return { control, waitingHtml, inRoom, crowd, cast, cure };
+})();
+// Shared dice and the log, reworded for each player (docs/MERGE-PLAN.md, multiplayer step M9b).
+//
+// Dice: every roll a player makes (the dice roller, the sheet: whatever goes into the dice history) goes to the DM: a
+// short notice and a line in the fight's log. The other players get a short notice too, and it joins everyone's feed.
+// The DM's rolls stay secret; in a room with players, the DM's roller offers "Show the players" after a roll.
+// The log: each log line keeps a players' version (rfPub, tracker/js/225-room-fight.js). For each player the DM's app
+// writes it with the names that player sees, leaves out lines about creatures hidden from them, and sends the lines
+// about their own creatures in full. A line with no players' version is never sent.
+// The feed: the newest 60 of both, sent to each player only when it changed.
+//   player -> DM   roll { text, total, label }
+//   DM -> player   feed { items: [{ t, text, roll, own }] }   rollSeen { who, total, label }
+DC.roomLog = (() => {
+  const R = DC.room;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+  const isDM = p => R.role === "dm" && !!p;
+  const isPlayer = p => R.role === "player" && !p;
+
+  // ======================= the DM's side =======================
+  const rolls = [];   // newest first: { t, who, key, text, total, label }
+  const sent = new Map();   // player key -> the feed's JSON last sent
+  let timer = null;
+  const soon = () => { clearTimeout(timer); timer = setTimeout(sendAll, 250); };
+  DC.cf.onFight(soon);
+  R.onEvent((kind, p) => {
+    if(R.role !== "dm" || !p) return;
+    if(kind === "online"){ sent.delete(p.key); soon(); }
+    if(kind === "offline" || kind === "removed") sent.delete(p.key);
+    if(kind === "creatures") soon();
+  });
+  function addRoll(r){
+    rolls.unshift(r); if(rolls.length > 60) rolls.pop();
+    for(const q of R.players()) if(q.key !== r.key && R.isOnline(q)) R.sendTo(q, { t: "rollSeen", who: r.who, total: r.total, label: r.label });
+    soon();
+  }
+  R.on("roll", (m, p) => {
+    if(!isDM(p)) return;
+    const text = clip(m.text, 200); if(!text) return;
+    const total = Number.isFinite(Number(m.total)) ? Math.round(Number(m.total)) : null, label = clip(m.label, 60);
+    addRoll({ t: Date.now(), who: p.name, key: p.key, text, total, label });
+    DC.toast(`${p.name} rolled ${total != null ? total : ""}${label ? " (" + label + ")" : ""}`);
+    DC.cf.noteRoll(`🎲 ${p.name}: ${text}`);
+  });
+  // a line of the log as one player may read it, or null
+  function lineFor(p, l){
+    const mine = new Set(p.creatures || []), n = (l.p && l.p.n) || [];
+    if(n.length && n.every(x => mine.has(x.e))) return { text: l.msg, own: true };
+    const say = l.p && l.p.say;
+    if(!say || n.some(x => x.hide && !mine.has(x.e))) return null;
+    const nameOf = x => x ? (mine.has(x.e) ? x.name : x.seen) : "?";
+    return { text: say.replace(/\{(\d+|all)\}/g, (_, k) => k === "all" ? n.map(nameOf).join(", ") : nameOf(n[+k])), own: n.some(x => mine.has(x.e)) };
+  }
+  function feedFor(p, log){
+    const items = [];
+    for(const l of log){ const x = lineFor(p, l); if(x) items.push({ t: l.t, text: x.text, own: x.own }); }
+    for(const r of rolls) items.push({ t: r.t, text: r.key === p.key ? `You: ${r.text}` : `${r.who}: ${r.text}`, roll: true, own: r.key === p.key });
+    return items.sort((a, b) => b.t - a.t).slice(0, 60);
+  }
+  function sendAll(){
+    if(R.role !== "dm") return;
+    const log = DC.cf.fightLog();
+    for(const p of R.players()){
+      if(!R.isOnline(p)) continue;
+      const items = feedFor(p, log), json = JSON.stringify(items);
+      if(sent.get(p.key) === json) continue;
+      if(R.sendTo(p, { t: "feed", items })) sent.set(p.key, json);
+    }
+  }
+  // the DM's own roll: secret, unless shown
+  DC.dice.onRecord(ev => {
+    if(R.role !== "dm" || !R.players().some(p => R.isOnline(p)) || !ev.node) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "dcr-share"; b.textContent = "Show the players";
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      if(b.disabled) return;
+      b.disabled = true; b.textContent = "Shown to the players";
+      addRoll({ t: Date.now(), who: "The DM", key: "", text: ev.line, total: ev.total, label: ev.label });
+      DC.cf.noteRoll(`🎲 Shown to the players: ${ev.line}`);
+    });
+    ev.node.appendChild(b);
+  });
+
+  // ======================= the player's side =======================
+  let feed = [], open = true;
+  const redraw = () => { if(DC.roomFight && DC.roomFight.redraw) DC.roomFight.redraw(); };
+  DC.dice.onRecord(ev => {
+    if(R.role !== "player" || !(R.joined && R.joined.in)) return;
+    R.send({ t: "roll", text: ev.line, total: ev.total, label: ev.label });
+  });
+  R.on("feed", (m, p) => { if(!isPlayer(p)) return; feed = Array.isArray(m.items) ? m.items.slice(0, 60) : []; redraw(); });
+  R.on("rollSeen", (m, p) => { if(isPlayer(p)) DC.toast(`${clip(m.who, 40)} rolled ${m.total != null ? m.total : ""}${m.label ? " (" + clip(m.label, 60) + ")" : ""}`); });
+  R.onEvent(kind => { if(kind === "left"){ feed = []; } });
+  const time = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+  function feedHtml(){
+    if(!feed.length) return "";
+    const items = feed.map(x => `<li class="${x.roll ? "roll" : ""}${x.own ? " own" : ""}"><span class="dcf-feed-time">${esc(time(x.t))}</span> ${x.roll ? DC.iconHtml("dice") + " " : ""}${esc(x.text)}</li>`).join("");
+    return `<details class="dcf-feed"${open ? " open" : ""}><summary>The table: rolls and what happened</summary><ol class="dcf-feed-list">${items}</ol></details>`;
+  }
+  // the feed's open / closed state stays across redraws
+  document.addEventListener("toggle", e => { if(e.target.classList && e.target.classList.contains("dcf-feed")) open = e.target.open; }, true);
+
+  return { feedHtml };
 })();
 </script>
 <script>
@@ -14968,7 +15395,8 @@ async function deleteCharacterFile(root, character){
 // The folder from last time, if the browser still allows it (no prompt).
 // Returns true only if the app is now usable without any further user action.
 async function tryAutoReconnect(){
-  if(!DC.folder.can) return false;
+  // a phone or tablet has no folder picker but may keep the data in Chrome's storage (DC.folder.state finds either)
+  if(!DC.folder.can && !DC.device.canKeep) return false;
   const s = await DC.folder.state("sheet");
   if(s.handle){ dirHandle = s.handle; return true; }
   return false;
@@ -22069,13 +22497,13 @@ function renderStatRow(c, ctx){
   const abilityGroup = el("div",{class:"ability-group"});
   ABILITIES.forEach(a=> abilityGroup.appendChild(abilityCard(c, ctx, a)));
 
-  // hp-defenses-stack floats via positionHpStack(); Initiative/AC/PB instead
+  // hp-defenses-stack (HP, then Passive Scores; named when Defenses sat there) floats via positionHpStack(); Initiative/AC/PB instead
   // render alongside the tab content in the right grid column.
   row.appendChild(abilityGroup);
   row.appendChild(speedBlock(c));
   inspirationBadges(c).forEach(b=> row.appendChild(b));
   row.appendChild(el("div",{class:"hp-defenses-spacer"}));
-  row.appendChild(el("div",{class:"hp-defenses-stack"},[hpBlock(c, ctx), defensesBlock(c)]));
+  row.appendChild(el("div",{class:"hp-defenses-stack"},[hpBlock(c, ctx), passivesBlock(c, ctx)]));
 
   return row;
 }
@@ -23340,16 +23768,11 @@ async function showDefensePickModal(c, grant){
   c.defensePicks[grant.feature] = draft.slice();
   onDataChanged();
 }
+// Defenses, then Conditions & Effects: a section of the left column under Saving Throws (moved there from under HP
+// on 2026-12-08, user), one above the other, growing with what it holds so nothing scrolls out of view.
 function defensesBlock(c){
-  const b = statBlockDiv("defenses-block");
-  // One continuous rule under both titles at once, not two separate
-  // underlines per column (which didn't line up and read as broken rather
-  // than a single header row).
-  b.appendChild(el("div",{class:"def-header-row"},[
-    el("div",{class:"stat-label"},"Defenses"),
-    // the heading opens the large window with every condition and effect (455-effects.js)
-    el("button",{class:"stat-label fx-head", type:"button", title:"Show every condition and effect, large", onclick:()=> fxAllWindow(c)},"Conditions & Effects ⤢")
-  ]));
+  const b = sectionDiv("compact defenses-section");
+  b.appendChild(el("h2",{},"Defenses"));
 
   const defCol = el("div",{class:"def-col"});
   // Transmuter's Stone resistance, same "auto line above the free-text box,
@@ -23405,14 +23828,16 @@ function defensesBlock(c){
     el("span",{class:"exh-val"+(exh>=EXHAUSTION_MAX?" bad":"")}, String(exh)),
     el("button",{class:"exh-btn", disabled: exh>=EXHAUSTION_MAX, onclick:()=>{ c.exhaustion = exh+1; onDataChanged(); }}, "+")
   ]);
-  // the box is short: exhaustion stays on top so it never scrolls away; conditions / concentration scroll below it
   const condCol = el("div",{class:"def-col cond"},[
     exhRow,
     conditionsNode(c),
     (store.editMode || String(c.conditions||"").trim()) ? editableInput(c,"conditions",{placeholder:"other notes"}) : null
   ]);
 
-  b.appendChild(el("div",{class:"def-content-row"},[defCol, condCol]));
+  b.appendChild(defCol);
+  // the heading opens the large window with every condition and effect (455-effects.js)
+  b.appendChild(el("h2",{},[el("button",{class:"fx-head", type:"button", title:"Show every condition and effect, large", onclick:()=> fxAllWindow(c)},"Conditions & Effects ⤢")]));
+  b.appendChild(condCol);
   return b;
 }
 
@@ -23440,16 +23865,6 @@ function renderSaveItem(c, ctx, a){
   modBadge.addEventListener("click", ()=> rollCheck(ABILITY_NAMES[a]+" saving throw", mod, ctx.d20Penalty, "save:"+a));
   item.append(dot, el("span",{class:"save-ab"}, a.toUpperCase()), modBadge);
   return item;
-}
-function renderPassiveBadge(label, value){
-  const badge = el("div",{class:"passive-badge"});
-  badge.appendChild(el("div",{html:PASSIVE_SVG, style:"position:absolute;inset:0;"}));
-  const valBadge = el("div",{class:"passive-val-badge"});
-  valBadge.appendChild(el("div",{html:PASSIVE_VAL_SVG, style:"position:absolute;inset:0;"}));
-  valBadge.appendChild(el("span",{class:"passive-val"}, value));
-  badge.appendChild(valBadge);
-  badge.appendChild(el("div",{class:"passive-label"}, label));
-  return badge;
 }
 // Each of these builds one plaque of the sheet body. The narrow layouts reuse
 // them individually (and drop the h2 where a divider carries the label instead),
@@ -23484,17 +23899,20 @@ function savesSection(c, ctx){
   }
   return sec;
 }
-function passivesSection(c, ctx){
-  const sec = sectionDiv("compact");
-  sec.appendChild(el("h2",{},"Passive Scores"));
-  const passRow = el("div",{class:"passive-row"});
-  passRow.append(
-    renderPassiveBadge("Perception", ctx.passivePerception),
-    renderPassiveBadge("Investigation", ctx.passiveInvestigation),
-    renderPassiveBadge("Insight", ctx.passiveInsight)
-  );
-  sec.appendChild(passRow);
-  return sec;
+// Passive scores: a framed box under HP in the stat row (moved from the left column on 2026-12-08, user), the three
+// numbers side by side, the same size as the box that sat there before
+function passivesBlock(c, ctx){
+  const b = statBlockDiv("passives-block");
+  b.appendChild(el("div",{class:"def-header-row"},[el("div",{class:"stat-label"},"Passive Scores")]));
+  const row = el("div",{class:"passives-row"});
+  [["Perception", ctx.passivePerception], ["Investigation", ctx.passiveInvestigation], ["Insight", ctx.passiveInsight]].forEach(([label, v])=>{
+    const valBadge = el("div",{class:"passive-val-badge"});
+    valBadge.appendChild(el("div",{html:PASSIVE_VAL_SVG, style:"position:absolute;inset:0;"}));
+    valBadge.appendChild(el("span",{class:"passive-val"}, String(v)));
+    row.appendChild(el("div",{class:"passive-cell", title:"Passive "+label+" "+v},[valBadge, el("div",{class:"passive-label"}, label)]));
+  });
+  b.appendChild(row);
+  return b;
 }
 function sensesSection(c){
   const sec = sectionDiv("compact");
@@ -23539,7 +23957,7 @@ function renderLeftColumn(c, ctx){
   const classesBox = renderClassesSection(c, ctx);
   if(classesBox) wrap.appendChild(classesBox);
   wrap.appendChild(savesSection(c, ctx));
-  wrap.appendChild(passivesSection(c, ctx));
+  wrap.appendChild(defensesBlock(c));
   wrap.appendChild(sensesSection(c));
   wrap.appendChild(proficienciesSection(c));
   const cf = renderCustomFieldsSection(c,"sidebar",ctx);
@@ -27112,18 +27530,18 @@ function positionHpStack(){
 new ResizeObserver(positionHpStack).observe(document.getElementById("statRow"));
 
 // Initiative/AC/Proficiency Bonus live in the right grid column,
-// a separate flow from the Defenses & Conditions box (absolutely positioned inside
+// a separate flow from the Passive Scores box under HP (absolutely positioned inside
 // stat-row), so their bottoms can't just be lined up with static CSS — stat-row's
 // own height varies with content (e.g. edit mode's extra fields make it taller,
 // which can push this row's natural position either above OR below the target).
 // A translateY shift handles both directions; height-only stretch can't pull the
 // row up when it's already sitting too low.
-// The Defenses box sits to the right of the Initiative / AC / Proficiency row. Death Saves gets
+// The Passive Scores box (under HP) sits to the right of the Initiative / AC / Proficiency row. Death Saves gets
 // whatever width is left between them: full size when there's room, squeezed down to a minimum,
 // and only when even that doesn't fit does it drop onto a row of its own.
 function fitDeathSaves(){
   const cluster = SHEET_BODY.querySelector(".combat-cluster");
-  const def = SHEET_BODY.querySelector(".defenses-block");
+  const def = SHEET_BODY.querySelector(".passives-block");
   const death = cluster && cluster.querySelector(".death-block");
   if(!cluster || !def || !death) return;
   cluster.style.maxWidth = ""; cluster.style.gap = ""; death.style.width = ""; death.classList.remove("compact");
@@ -27132,7 +27550,7 @@ function fitDeathSaves(){
   const FULL = 132, MIN = 76;
   const others = Array.from(cluster.children).filter(x=> x!==death);
   const othersW = others.reduce((n,x)=> n + x.getBoundingClientRect().width, 0);
-  // space for Death Saves once every block gap (and the gap before the Defenses box) is paid for
+  // space for Death Saves once every block gap (and the gap before the Passive Scores box) is paid for
   const availAt = gap=> (dr.left - cr.left) - othersW - gap*others.length - gap;
   if(availAt(14) >= FULL) return;
   cluster.style.gap = "8px";                           // tight: squeeze the gaps between blocks
@@ -27145,7 +27563,7 @@ function fitDeathSaves(){
   cluster.style.maxWidth = Math.max(dr.left - cr.left - 8, 0)+"px";   // still no room: its own row
 }
 function alignCombatClusterToDefenses(){
-  const defBlock = SHEET_BODY.querySelector(".defenses-block");
+  const defBlock = SHEET_BODY.querySelector(".passives-block");
   const cluster = SHEET_BODY.querySelector(".combat-cluster");
   if(!defBlock || !cluster) return;
   fitDeathSaves();
@@ -27426,14 +27844,18 @@ const RD = window.RD = window.RD || {};
     return s;
   }
 
+  // only the element's own text changes: anything inside it stays (the current HP's floating "−5", 420-stat-row-2,
+  // which this once flattened into the number as "79−5" for good, 2026-12-08)
   function countUp(el, from, to){
     if(calm() || from == null || to == null || Math.abs(to - from) > 400) return;
-    const finalText = el.textContent, t0 = performance.now(), dur = 300;
+    const text = Array.from(el.childNodes).find(n => n.nodeType === 3 && /\d/.test(n.nodeValue));
+    if(!text) return;
+    const finalText = text.nodeValue, t0 = performance.now(), dur = 300;
     const step = now => {
       if(!el.isConnected) return;
       const k = Math.min(1, (now - t0) / dur), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-      if(k < 1){ el.textContent = finalText.replace(/[+−-]?\d+/, (to >= 0 && /^\+/.test(finalText) && v >= 0 ? "+" : "") + v); requestAnimationFrame(step); }
-      else el.textContent = finalText;
+      if(k < 1){ text.nodeValue = finalText.replace(/[+−-]?\d+/, (to >= 0 && /^\+/.test(finalText) && v >= 0 ? "+" : "") + v); requestAnimationFrame(step); }
+      else text.nodeValue = finalText;
     };
     requestAnimationFrame(step);
   }
@@ -31241,7 +31663,7 @@ var RDT = (function(){
   // a slide's rebuild waits one frame so the click is answered at once; any other render() first finishes it
   function flush(){ if(!pending) return; const p = pending; pending = null; clearTimeout(p.guard); p.run(); }
   api.flush = flush;
-  const EDIT_BLOCKS = ["#charBanner", "#statRow .ability-mini", "#statRow .hp-block", "#statRow .defenses-block", ".combat-cluster > *"];
+  const EDIT_BLOCKS = ["#charBanner", "#statRow .ability-mini", "#statRow .hp-block", "#statRow .passives-block", ".combat-cluster > *"];
   function blockHeights(){
     return EDIT_BLOCKS.map(sel => Array.from(SHEET_BODY.querySelectorAll(sel), n => n.getBoundingClientRect().height));
   }
@@ -32772,7 +33194,7 @@ const ROSTER_FILE='roster.json', ACTIVE_FILE='active-encounter.json';
 /* The folder is the app's (app/src/shell/js/020-folder.js): the shell's full-screen panel covers the app while none is connected, and hands the tracker its own folder inside it (below, in DC.folder.attach). */
 async function chooseFolder(){ const r=await DC.folder.choose(); if(r.error)await appAlert(r.error); }
 async function restoreFolder(){
-  if(!FSA)return;
+  if(!FSA&&!DC.device.canKeep)return;   // a phone or tablet keeps it in Chrome's storage instead
   const st=await DC.folder.state('tracker');
   if(st.handle){ dirHandle=st.handle; await onFolderConnected(); }
 }
@@ -32804,7 +33226,7 @@ async function onFolderConnected(keep){
   await syncImages();
   renderRosterTab(); renderEncounterTab();
   DC.cf.rosterDoor({sync:cfSync,removed:cfRemoved,addToEncounter:cfAddToEncounter,creatures:cfCreatures,importFile:cfImportCreatureFile,
-    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries,fight:rfData,fightPic:rfPic,playerAct:rfPlayerAct});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
+    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries,fight:rfData,fightPic:rfPic,playerAct:rfPlayerAct,requestInfo:rfReqInfo,requestRun:rfReqRun,fightLog:rfLog,noteRoll:rfNoteRoll,statblock:rfStatblock});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
   DC.shortcuts.checkConflicts();
 }
 
@@ -32827,7 +33249,8 @@ function saveCustomDamage(){ DC.rules.setCustomDamage(customDamage,showCustomDam
 function saveEncounter(){ effSweepLinks(); queueSave(ACTIVE_FILE,encounter?JSON.stringify(encounter):null); cfEncounterChanged(); DC.cf.fightChanged(); }   // and players' view of it (225-room-fight.js)   // characters' HP to their sheets (215)
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function nextSeq(){ return ++seqCounter; }
-function addLog(m){ if(!encounter)return; encounter.log.unshift({t:Date.now(),msg:m}); }
+// p: the players' version of the line (rfPub, 225-room-fight.js); a line without one is never sent to a player
+function addLog(m,p){ if(!encounter)return; const l={t:Date.now(),msg:m}; if(p)l.p=p; encounter.log.unshift(l); }
 function esc(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 function hpColor(p){ return p>50?'var(--green)':p>20?'var(--amber)':'var(--blood)'; }
 function cName(c){ return c.isEvent?c.name:(c.idx?`${c.baseName} ${c.idx}`:c.baseName); }
@@ -33614,7 +34037,7 @@ function beginEncounter(){
   ordered.forEach(e=>{ if(e.kind==='event'){ const gid=uid(); combatants.push({id:uid(),seq:nextSeq(),groupId:gid,name:e.name,initiative:e.initiative,isEvent:true,conditions:[],type:'monster',recurring:e.recurring!==false}); return; } const r=roster.find(x=>x.id===e.rosterId); if(!r)return; const qty=Math.max(1,e.qty||1); const gid=uid(); for(let i=1;i<=qty;i++)combatants.push(makeCombatant(r,qty>1?i:0,e.initiative,gid,qty)); });
   if(combatants.length===0){ appAlert("Add at least one creature to the initiative order."); return; }
   encounter={round:1,currentGroupId:null,combatants,log:[],fullPlayerView:false,intensityMode:0}; fullPlayerView=false; intensityMode=0;
-  const g=getGroups(); encounter.currentGroupId=g[0].id; selectedGroupId=g[0].id; addLog("Encounter begins — Round 1.");
+  const g=getGroups(); encounter.currentGroupId=g[0].id; selectedGroupId=g[0].id; addLog("Encounter begins — Round 1.",rfPub("The fight begins: round 1."));
   turnUndo=[]; saveEncounter(); buildList=[]; renderEncounterTab();
 }
 function makeCombatant(r,idx,initiative,groupId,groupSize){ return cfJoin(r,{id:uid(),seq:nextSeq(),groupId,rosterId:r.id,baseName:r.name,idx,groupSize:groupSize||1,type:r.type,ac:r.ac,cr:r.cr??null,level:r.level??null,size:r.size||'',creatureType:r.creatureType||'',alignment:r.alignment||'',img:r.img||null,imgFile:r.imgFile||null,passivePerception:r.passivePerception,passiveInvestigation:r.passiveInvestigation,passiveInsight:r.passiveInsight,trackHP:!!r.maxHP,maxHP:r.maxHP||0,currentHP:r.maxHP||0,tempHP:0,resistances:r.resistances||[],immunities:r.immunities||[],vulnerabilities:r.vulnerabilities||[],conditionImmunities:r.conditionImmunities||[],advDis:r.advDis||[],saveDCs:r.saveDCs||[],initiative,conditions:[],effects:[],isEvent:false,concentrating:false,deathSaves:{success:0,fail:0}}); }   // cfJoin: a character starts with its sheet's state (215-roster-link.js)
@@ -33766,19 +34189,20 @@ async function applyAOEHarm(){
   return act('aoeHarm',{ids:[...aoeSelected],amount,dtype:aoeSelectedDmgType},{ui:()=>{ aoeSelectedDmgType=null; }});
 }
 // the hits past the massive-damage threshold and the concentration checks are asked afterwards, in the DM's two windows
-defAction('aoeHarm',({ids,amount,dtype},ctx)=>{
+defAction('aoeHarm',({ids,amount,dtype,per},ctx)=>{
   const lethal=[]; const concChecks=[]; const deathFail3=[]; const snap=snapMembers(ids);
   ids.forEach(id=>{ const c=findMember(id); if(!c)return;
     const wasDown=c.trackHP&&c.currentHP<=0;
-    let final=amount,note=""; if(dtype&&effHasDefense(c,'immune',dtype)){final=0;note=` (immune to ${dtype})`;} else if(dtype&&effHasDefense(c,'vulnerable',dtype)){final=amount*2;note=` (vulnerable — doubled)`;} else if(dtype&&effHasDefense(c,'resist',dtype)){final=Math.floor(amount/2);note=` (resistant — halved)`;}
+    const half=!!(per&&per[id]==='half'), amt=half?Math.floor(amount/2):amount;   // per: a player's request the DM marked "saved: half" (230-room-act.js)
+    let final=amt,note=half?' (saved: half)':""; if(dtype&&effHasDefense(c,'immune',dtype)){final=0;note=` (immune to ${dtype})`;} else if(dtype&&effHasDefense(c,'vulnerable',dtype)){final=amt*2;note+=` (vulnerable — doubled)`;} else if(dtype&&effHasDefense(c,'resist',dtype)){final=Math.floor(amt/2);note+=` (resistant — halved)`;}
     let dmg=final,tnote="",tempAfter=c.tempHP; if(c.tempHP>0){ const ab=Math.min(c.tempHP,dmg); tempAfter=c.tempHP-ab; dmg-=ab; if(ab>0)tnote=` (${ab} absorbed by temp HP)`; }
     const newHP=c.currentHP-dmg;
     if(c.trackHP&&c.maxHP>0&&DC.rules.isMassive(c.currentHP,c.maxHP,dmg)){ lethal.push({id,final,note,tnote,tempAfter,dtype,newHP}); return; }
-    c.tempHP=tempAfter; c.currentHP=Math.max(0,newHP); addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote} (AOE). (${c.currentHP}/${c.maxHP})`); if(final>0)effOnDamaged(c);
-    if(c.type==='player'&&wasDown&&c.currentHP<=0&&dmg>0){ if(!c.deathSaves)c.deathSaves={success:0,fail:0}; c.deathSaves.fail=Math.min(3,c.deathSaves.fail+DC.rules.failuresFromDamage(false)); addLog(`${cName(c)} takes damage at 0 HP — 1 death save failure (${c.deathSaves.fail}/3).`); if(c.deathSaves.fail>=3)deathFail3.push(id); }
+    c.tempHP=tempAfter; c.currentHP=Math.max(0,newHP); addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote} (AOE). (${c.currentHP}/${c.maxHP})`,rfPub(`{0} takes ${dtype?dtype+' ':''}damage${c.trackHP&&c.currentHP<=0?' and goes down':''}.`,c)); if(final>0)effOnDamaged(c);
+    if(c.type==='player'&&wasDown&&c.currentHP<=0&&dmg>0){ if(!c.deathSaves)c.deathSaves={success:0,fail:0}; c.deathSaves.fail=Math.min(3,c.deathSaves.fail+DC.rules.failuresFromDamage(false)); addLog(`${cName(c)} takes damage at 0 HP — 1 death save failure (${c.deathSaves.fail}/3).`,rfPub('{0} takes damage while down.',c)); if(c.deathSaves.fail>=3)deathFail3.push(id); }
     if(c.currentHP>0)resetDeathSaves(c);
     if(c.concentrating){
-      if(c.currentHP<=0){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (dropped to 0 HP).`); }
+      if(c.currentHP<=0){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (dropped to 0 HP).`,rfPub("{0}'s concentration ends.",c)); }
       else if(final>0){ concChecks.push({id,final,dc:DC.rules.concentrationDC(final)}); }
     }
   });
@@ -33786,8 +34210,13 @@ defAction('aoeHarm',({ids,amount,dtype},ctx)=>{
   ctx.after.push(async()=>{
     for(const id of deathFail3){ if(encounter)await checkDeathFail(findMember(id),ctx); }
     if(!encounter)return;
-    if(lethal.length)openAOEMassiveDamageModal(lethal,concChecks);
-    else if(concChecks.length)openConcentrationChecksModal(concChecks);
+    // a creature a player controls (and is online): its check goes to that player, one at a time (multiplayer M9)
+    const theirs=concChecks.filter(x=>rfReach(rfControllerOf(x.id))), mine=concChecks.filter(x=>!theirs.includes(x));
+    if(lethal.length)openAOEMassiveDamageModal(lethal,mine);
+    else if(mine.length)openConcentrationChecksModal(mine);
+    for(const x of theirs){ const c=findMember(x.id); if(!c||!c.concentrating||c.currentHP<=0)continue;
+      const maintained=await ctx.ask.confirm(`${cName(c)} takes ${x.final} damage while concentrating. Concentration check — DC ${x.dc}. Did they maintain it?`,{about:c.id,title:"Concentration Check",okText:"Maintained",cancelText:"Lost it"});
+      if(findMember(x.id))await act('concChecks',{list:[{id:x.id,dc:x.dc,maintained}]},ctx); }
   });
 });
 function openAOEMassiveDamageModal(lethal,concChecks){
@@ -33811,8 +34240,8 @@ function aoeMassiveDamageDone(list){
 defAction('aoeLethal',({list},ctx)=>{
   let killed=false;
   list.forEach(l=>{ const c=findMember(l.id); if(!c)return;
-    if(l.kill){ addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE) — dies.`); act('kill',{id:l.id},ctx); killed=true; }
-    else { c.tempHP=l.tempAfter; c.currentHP=0; addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE). (0/${c.maxHP})`); }
+    if(l.kill){ addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE) — dies.`,rfPub(`{0} takes ${l.dtype?l.dtype+' ':''}damage.`,c)); act('kill',{id:l.id},ctx); killed=true; }
+    else { c.tempHP=l.tempAfter; c.currentHP=0; addLog(`${cName(c)} takes ${l.final} ${l.dtype||''} damage${l.note}${l.tnote} (AOE). (0/${c.maxHP})`,rfPub(`{0} takes ${l.dtype?l.dtype+' ':''}damage and goes down.`,c)); }
   });
   if(killed&&!(encounter&&encounter.combatants.length>0))ctx.save=false;   // the last one died: the encounter is ending
 });
@@ -33837,7 +34266,7 @@ function concentrationChecksApply(){
 // list: the concentration window's answers ({id, dc, maintained})
 defAction('concChecks',({list})=>{
   list.forEach(x=>{ const c=findMember(x.id); if(!c)return;
-    if(x.maintained){ addLog(`${cName(c)} maintains concentration (DC ${x.dc}).`); } else { c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${x.dc}).`); }
+    if(x.maintained){ addLog(`${cName(c)} maintains concentration (DC ${x.dc}).`,rfPub('{0} keeps concentrating.',c)); } else { c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${x.dc}).`,rfPub('{0} loses concentration.',c)); }
   });
 });
 async function applyAOEHeal(){
@@ -33847,7 +34276,7 @@ async function applyAOEHeal(){
 }
 defAction('aoeHeal',({ids,amount},ctx)=>{
   ctx.undo(`AOE heal ${amount} to ${ids.length} creature${ids.length===1?'':'s'}`,snapMembers(ids));
-  ids.forEach(id=>{ const c=findMember(id); if(!c)return; c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount} (AOE). (${c.currentHP}/${c.maxHP})`); if(c.currentHP>0)resetDeathSaves(c); });
+  ids.forEach(id=>{ const c=findMember(id); if(!c)return; c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount} (AOE). (${c.currentHP}/${c.maxHP})`,rfPub('{0} is healed.',c)); if(c.currentHP>0)resetDeathSaves(c); });
 });
 async function openAOEConditionModal(){
   if(aoeSelected.size===0){ await appAlert("Mark at least one creature on the cards first."); return; }
@@ -34008,16 +34437,16 @@ defAction('groupInit',({gid,value})=>{ encounter.combatants.forEach(c=>{ if(c.gr
 defAction('tempHP',({id,value},ctx)=>{ const c=findMember(id); if(!c)return false; ctx.undo(`${cName(c)} temp HP set to ${value}`,snapMembers([id])); c.tempHP=value; addLog(`${cName(c)} temp HP set to ${value}.`); });
 defAction('setHP',({id,value},ctx)=>{ const c=findMember(id); if(!c)return false; ctx.undo(`${cName(c)} HP set to ${value}`,snapMembers([id])); c.currentHP=value; addLog(`${cName(c)} HP set to ${c.currentHP}${c.maxHP?'/'+c.maxHP:''}.`); if(c.currentHP>0)resetDeathSaves(c); });
 const INCAP_CONDS=['Incapacitated','Paralyzed','Petrified','Stunned','Unconscious'];
-function breakConcentrationIfIncapacitated(c,name){ if(INCAP_CONDS.includes(name)&&c.concentrating){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (${name}).`); } }
+function breakConcentrationIfIncapacitated(c,name){ if(INCAP_CONDS.includes(name)&&c.concentrating){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (${name}).`,rfPub("{0}'s concentration ends.",c)); } }
 function toggleConcentration(id){ return act('toggleConc',{id}); }
-defAction('toggleConc',async({id},ctx)=>{ const c=findMember(id); if(!c)return false; if(!c.concentrating){ const bad=c.conditions.find(cd=>INCAP_CONDS.includes(cd.name)); if(bad){ await ctx.ask.alert(`${cName(c)} is ${bad.name} — can't concentrate while incapacitated.`); return false; } } c.concentrating=!c.concentrating; if(c.concentrating)c.concDuration={type:'manual'}; addLog(`${cName(c)} ${c.concentrating?'starts':'stops'} concentrating.`); });
+defAction('toggleConc',async({id},ctx)=>{ const c=findMember(id); if(!c)return false; if(!c.concentrating){ const bad=c.conditions.find(cd=>INCAP_CONDS.includes(cd.name)); if(bad){ await ctx.ask.alert(`${cName(c)} is ${bad.name} — can't concentrate while incapacitated.`); return false; } } c.concentrating=!c.concentrating; if(c.concentrating)c.concDuration={type:'manual'}; addLog(`${cName(c)} ${c.concentrating?'starts':'stops'} concentrating.`,rfPub(`{0} ${c.concentrating?'starts':'stops'} concentrating.`,c)); });
 function setDeathSave(id,type,n){ return act('deathSave',{id,type,n}); }
 // a death save box clicked: the same box again takes it back
 defAction('deathSave',({id,type,n},ctx)=>{
   const c=findMember(id); if(!c)return false; if(!c.deathSaves)c.deathSaves={success:0,fail:0};
   const cur=c.deathSaves[type]||0;
   c.deathSaves[type]=cur===n?n-1:n;
-  if(type==='success'&&c.deathSaves.success>=3)addLog(`${cName(c)} is stable.`);
+  if(type==='success'&&c.deathSaves.success>=3)addLog(`${cName(c)} is stable.`,rfPub('{0} is stable.',c));
   if(type==='fail'&&c.deathSaves.fail>=3)addLog(`${cName(c)} has failed 3 death saves.`);
   if(type==='fail')ctx.after.push(()=>{ checkDeathFail(c,ctx); });
 });
@@ -34045,13 +34474,13 @@ function finishDeathSaveRoll(id,roll){ return act('deathRoll',{id,roll}); }
 defAction('deathRoll',({id,roll},ctx)=>{
   const c=findMember(id); if(!c)return false; if(!c.deathSaves)c.deathSaves={success:0,fail:0};
   const r=DC.rules.deathSave(c.deathSaves,{natural:roll,total:roll});   // the app's rule
-  if(r.revived){ c.deathSaves={success:0,fail:0}; c.currentHP=1; addLog(`${cName(c)} rolls a death save: 20 — natural 20! Regains 1 HP and is conscious.`); return; }
+  if(r.revived){ c.deathSaves={success:0,fail:0}; c.currentHP=1; addLog(`${cName(c)} rolls a death save: 20 — natural 20! Regains 1 HP and is conscious.`,rfPub('{0} is back up.',c)); return; }
   let msg=`${cName(c)} rolls a death save: ${roll}`;
   c.deathSaves={success:r.success,fail:r.fail};
   msg+={"two failures":' — natural 1, counts as two failures.',success:' — success.',failure:' — failure.'}[r.outcome];
   if(c.deathSaves.success>=3)msg+=` ${cName(c)} is stable.`;
   if(c.deathSaves.fail>=3)msg+=` ${cName(c)} has failed 3 death saves.`;
-  addLog(msg); ctx.after.push(()=>{ checkDeathFail(c,ctx); });
+  addLog(msg,rfPub(c.deathSaves.success>=3?'{0} is stable.':null,c)); ctx.after.push(()=>{ checkDeathFail(c,ctx); });
 });
 // "Restore AC": every effect that changes AC ends (195-effects.js)
 const effHasACChange=c=>(c.effects||[]).some(e=>(e.changes||[]).some(ch=>ch.kind==='ac'));
@@ -34426,21 +34855,21 @@ function findMember(id){ return encounter.combatants.find(c=>c.id===id); }
 function noPopupOpen(){ const d=document.getElementById('dialog-root'), m=document.getElementById('modal-root'); return !(d&&d.innerHTML)&&!(m&&m.innerHTML)&&!DC.window.isOpen(); }
 function nextTurn(){ return act('nextTurn'); }
 function prevTurn(){ return act('prevTurn'); }
-defAction('nextTurn',()=>{ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); const leaving=gs[idx]; if(leaving&&!leaving.isEvent)leaving.members.forEach(effTurnEnd); if(idx===gs.length-1){idx=0;encounter.round++;addLog(`— Round ${encounter.round} —`);} else idx++; const g=gs[idx]; encounter.currentGroupId=g.id; rfSeen(g); if(!g.isEvent)g.members.forEach(m=>{tickConditions(m);effTurnStart(m);}); selectedGroupId=g.id;
+defAction('nextTurn',()=>{ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); const leaving=gs[idx]; if(leaving&&!leaving.isEvent)leaving.members.forEach(effTurnEnd); if(idx===gs.length-1){idx=0;encounter.round++;addLog(`— Round ${encounter.round} —`,rfPub(`— Round ${encounter.round} —`));} else idx++; const g=gs[idx]; encounter.currentGroupId=g.id; rfSeen(g); if(!g.isEvent)g.members.forEach(m=>{tickConditions(m);effTurnStart(m);}); selectedGroupId=g.id;
   if(leaving&&leaving.isEvent&&leaving.members[0].recurring===false){ encounter.combatants=encounter.combatants.filter(c=>c.groupId!==leaving.id); addLog(`Event "${leaving.members[0].name}" removed (one-time).`); }
 });
 defAction('prevTurn',()=>{ turnUndo=[]; const gs=getGroups(); let idx=gs.findIndex(g=>g.id===encounter.currentGroupId); if(idx<=0){idx=gs.length-1;if(encounter.round>1)encounter.round--;} else idx--; encounter.currentGroupId=gs[idx].id; rfSeen(gs[idx]); selectedGroupId=gs[idx].id; });
 // concentration's own rounds; conditions and other effects count down in effTurnStart (195-effects.js)
-function tickConditions(c){ if(c.concentrating&&c.concDuration&&c.concDuration.type==='rounds'){ c.concDuration.value-=1; if(c.concDuration.value<=0){ c.concentrating=false; c.concDuration=null; addLog(`${cName(c)}'s concentration ended (duration over).`); } } }
+function tickConditions(c){ if(c.concentrating&&c.concDuration&&c.concDuration.type==='rounds'){ c.concDuration.value-=1; if(c.concDuration.value<=0){ c.concentrating=false; c.concDuration=null; addLog(`${cName(c)}'s concentration ended (duration over).`,rfPub("{0}'s concentration ends.",c)); } } }
 
 async function markDead(id){ const c=findMember(id); if(!c)return; if(!await appConfirm(`Mark ${cName(c)} as dead and remove from the tracker?`,{okText:"Mark dead",cancelText:"Cancel",danger:true}))return; killMember(id); }
 function killMember(id){ return act('kill',{id}); }
 async function removeMember(id){ const c=findMember(id); if(!c)return; if(!await appConfirm(`Remove ${cName(c)}?`,{okText:"Remove",cancelText:"Cancel",danger:true}))return; return act('remove',{id}); }
 async function removeGroup(gid){ const g=getGroups().find(x=>x.id===gid); if(!g)return; if(!await appConfirm(`Remove ${groupBaseName(g)} from the fight?`,{okText:"Remove",cancelText:"Cancel",danger:true}))return; return act('removeGroup',{gid}); }
 // the last creature gone: the encounter ends (asking how), so nothing is saved here
-defAction('kill',({id})=>{ const c=findMember(id); if(!c)return false; const nm=cName(c),gid=c.groupId,wasCurrent=encounter.currentGroupId===gid; const gsB=getGroups(),gidx=gsB.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${nm} died.`); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(!gs.find(g=>g.id===gid)){ if(wasCurrent)encounter.currentGroupId=(gs[gidx%gs.length]||gs[0]).id; } if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; });
-defAction('remove',({id})=>{ const c=findMember(id); if(!c)return false; encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${cName(c)} removed.`); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; });
-defAction('removeGroup',({gid})=>{ const g=getGroups().find(x=>x.id===gid); if(!g)return false; const wasCurrent=encounter.currentGroupId===gid; const gs0=getGroups(),idx=gs0.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(c=>c.groupId!==gid); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(wasCurrent)encounter.currentGroupId=(gs[idx%gs.length]||gs[0]).id; else if(!gs.find(x=>x.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; selectedGroupId=encounter.currentGroupId; addLog(`${groupBaseName(g)} removed.`); });
+defAction('kill',({id})=>{ const c=findMember(id); if(!c)return false; const nm=cName(c),gid=c.groupId,wasCurrent=encounter.currentGroupId===gid; const gsB=getGroups(),gidx=gsB.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${nm} died.`,rfPub('{0} died.',c)); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(!gs.find(g=>g.id===gid)){ if(wasCurrent)encounter.currentGroupId=(gs[gidx%gs.length]||gs[0]).id; } if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; });
+defAction('remove',({id})=>{ const c=findMember(id); if(!c)return false; encounter.combatants=encounter.combatants.filter(x=>x.id!==id); addLog(`${cName(c)} removed.`,rfPub('{0} leaves the fight.',c)); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(!gs.find(g=>g.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; if(!gs.find(g=>g.id===selectedGroupId))selectedGroupId=encounter.currentGroupId; });
+defAction('removeGroup',({gid})=>{ const g=getGroups().find(x=>x.id===gid); if(!g)return false; const wasCurrent=encounter.currentGroupId===gid; const gs0=getGroups(),idx=gs0.findIndex(x=>x.id===gid); encounter.combatants=encounter.combatants.filter(c=>c.groupId!==gid); if(encounter.combatants.length===0){ endEncounter(); return false; } const gs=getGroups(); if(wasCurrent)encounter.currentGroupId=(gs[idx%gs.length]||gs[0]).id; else if(!gs.find(x=>x.id===encounter.currentGroupId))encounter.currentGroupId=gs[0].id; selectedGroupId=encounter.currentGroupId; addLog(`${groupBaseName(g)} removed.`,rfPub('{all} leave the fight.',g.members)); });
 function nextIdxForRoster(rosterId){ const idxs=encounter.combatants.filter(c=>c.rosterId===rosterId&&!c.isEvent).map(c=>c.idx||0); return idxs.length?Math.max(...idxs):0; }
 function addToGroup(gid){ return act('addToGroup',{gid}); }
 defAction('addToGroup',({gid})=>{
@@ -34451,7 +34880,7 @@ defAction('addToGroup',({gid})=>{
   g.members.forEach(m=>{ m.groupSize=newSize; });
   const newMember=rfLate(rfLike(makeCombatant(r,newIdx,rep.initiative,gid,newSize),g.members));   // players see it at its turn (225-room-fight.js)
   encounter.combatants.push(newMember);
-  addLog(`Added another ${r.name} to the initiative (now ${newSize}).`);
+  addLog(`Added another ${r.name} to the initiative (now ${newSize}).`,rfPub('{0} joins the fight.',newMember));
 });
 
 async function endEncounter(skip){ if(!encounter)return; await cfEndList(); let del=true;   // characters' changes to their sheets first (215)
@@ -34490,8 +34919,10 @@ defAction('join',({batch})=>{
   batch.sort((a,b)=>compareJoiners(joinDexKey(a.r),joinDexKey(b.r)));
   batch.forEach(({r,qty,init})=>{
     const base=nextIdxForRoster(r.id); const willNumber=base>0||qty>1; const gid=uid();
-    for(let i=1;i<=qty;i++){ const idx=willNumber?base+i:0; encounter.combatants.push(rfLate(makeCombatant(r,idx,init,gid,qty))); }
-    addLog(`${qty}× ${r.name} joined at initiative ${init}.`);
+    const added=[];
+    for(let i=1;i<=qty;i++){ const idx=willNumber?base+i:0; added.push(rfLate(makeCombatant(r,idx,init,gid,qty))); }
+    encounter.combatants.push(...added);
+    addLog(`${qty}× ${r.name} joined at initiative ${init}.`,rfPub('{all} join the fight.',added));
   });
 });
 let afEvRecurChoice=true;
@@ -34505,20 +34936,20 @@ defAction('harm',async({id,amount,dtype},ctx)=>{ const c=findMember(id); if(!c)r
   const snap=snapMembers([id]);
   const wasDown=c.trackHP&&c.currentHP<=0;
   let final=amount,note=""; if(dtype&&effHasDefense(c,'immune',dtype)){final=0;note=` (immune to ${dtype})`;} else if(dtype&&effHasDefense(c,'vulnerable',dtype)){final=amount*2;note=` (vulnerable — doubled)`;} else if(dtype&&effHasDefense(c,'resist',dtype)){final=Math.floor(amount/2);note=` (resistant — halved)`;} let dmg=final,tnote=""; if(c.tempHP>0){ const ab=Math.min(c.tempHP,dmg); c.tempHP-=ab; dmg-=ab; if(ab>0)tnote=` (${ab} absorbed by temp HP)`; } const newHP=c.currentHP-dmg;
-  if(c.trackHP&&c.maxHP>0&&DC.rules.isMassive(c.currentHP,c.maxHP,dmg)){ if(await ctx.ask.confirm(`${cName(c)} took ${final}${dtype?' '+dtype:''} — that crosses the massive-damage threshold (past −${c.maxHP} HP). Mark as dead and remove?`,{about:c.id,title:"Massive damage",okText:"Mark dead",cancelText:"Just drop to 0",danger:true})){ addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote} — instant death.`); ctx.undo(`${cName(c)} takes ${final}${dtype?' '+dtype:''} damage (killed)`,snap); act('kill',{id},ctx); return false; } }
-  c.currentHP=Math.max(0,newHP); addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote}. (${c.currentHP}/${c.maxHP})`); if(final>0)effOnDamaged(c);
+  if(c.trackHP&&c.maxHP>0&&DC.rules.isMassive(c.currentHP,c.maxHP,dmg)){ if(await ctx.ask.confirm(`${cName(c)} took ${final}${dtype?' '+dtype:''} — that crosses the massive-damage threshold (past −${c.maxHP} HP). Mark as dead and remove?`,{about:c.id,title:"Massive damage",okText:"Mark dead",cancelText:"Just drop to 0",danger:true})){ addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote} — instant death.`,rfPub(`{0} takes ${dtype?dtype+' ':''}damage.`,c)); ctx.undo(`${cName(c)} takes ${final}${dtype?' '+dtype:''} damage (killed)`,snap); act('kill',{id},ctx); return false; } }
+  c.currentHP=Math.max(0,newHP); addLog(`${cName(c)} takes ${final} ${dtype||''} damage${note}${tnote}. (${c.currentHP}/${c.maxHP})`,rfPub(`{0} takes ${dtype?dtype+' ':''}damage${c.trackHP&&c.currentHP<=0?' and goes down':''}.`,c)); if(final>0)effOnDamaged(c);
   if(c.type==='player'&&wasDown&&c.currentHP<=0&&dmg>0){
     const crit=await ctx.ask.confirm(`${cName(c)} was already at 0 HP. Was that hit a critical hit? (Melee hits from within 5 ft on an unconscious target are automatic crits.) A crit counts as 2 failed death saves, anything else as 1.`,{who:'dm',title:"Damage at 0 HP",okText:"Critical hit (2 failures)",cancelText:"Normal hit (1 failure)"});
-    if(!c.deathSaves)c.deathSaves={success:0,fail:0}; c.deathSaves.fail=Math.min(3,c.deathSaves.fail+DC.rules.failuresFromDamage(crit)); addLog(`${cName(c)} takes damage at 0 HP — ${crit?'critical hit, 2 death save failures':'1 death save failure'} (${c.deathSaves.fail}/3).`);
+    if(!c.deathSaves)c.deathSaves={success:0,fail:0}; c.deathSaves.fail=Math.min(3,c.deathSaves.fail+DC.rules.failuresFromDamage(crit)); addLog(`${cName(c)} takes damage at 0 HP — ${crit?'critical hit, 2 death save failures':'1 death save failure'} (${c.deathSaves.fail}/3).`,rfPub('{0} takes damage while down.',c));
   }
   if(c.currentHP>0)resetDeathSaves(c);
   if(c.concentrating){
-    if(c.currentHP<=0){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (dropped to 0 HP).`); }
-    else if(final>0){ const dc=DC.rules.concentrationDC(final); const maintained=await ctx.ask.confirm(`${cName(c)} takes ${final} damage while concentrating. Concentration check — DC ${dc}. Did they maintain it?`,{about:c.id,title:"Concentration Check",okText:"Maintained",cancelText:"Lost it"}); if(!maintained){ c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${dc} check).`); } else { addLog(`${cName(c)} maintains concentration (DC ${dc}).`); } }
+    if(c.currentHP<=0){ c.concentrating=false; addLog(`${cName(c)}'s concentration ends (dropped to 0 HP).`,rfPub("{0}'s concentration ends.",c)); }
+    else if(final>0){ const dc=DC.rules.concentrationDC(final); const maintained=await ctx.ask.confirm(`${cName(c)} takes ${final} damage while concentrating. Concentration check — DC ${dc}. Did they maintain it?`,{about:c.id,title:"Concentration Check",okText:"Maintained",cancelText:"Lost it"}); if(!maintained){ c.concentrating=false; addLog(`${cName(c)} loses concentration (failed DC ${dc} check).`,rfPub('{0} loses concentration.',c)); } else { addLog(`${cName(c)} maintains concentration (DC ${dc}).`,rfPub('{0} keeps concentrating.',c)); } }
   }
   ctx.undo(`${cName(c)} takes ${final}${dtype?' '+dtype:''} damage`,snap); ctx.after.push(()=>checkDeathFail(c,ctx)); });
 function applyHeal(id){ const amount=parseInt(document.getElementById("heal-"+id).value)||0; if(amount<=0)return; return act('heal',{id,amount}); }
-defAction('heal',({id,amount},ctx)=>{ const c=findMember(id); if(!c)return false; const snap=snapMembers([id]); ctx.undo(`${cName(c)} heals ${amount}`,snap); c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount}. (${c.currentHP}/${c.maxHP})`); if(c.currentHP>0)resetDeathSaves(c); });
+defAction('heal',({id,amount},ctx)=>{ const c=findMember(id); if(!c)return false; const snap=snapMembers([id]); ctx.undo(`${cName(c)} heals ${amount}`,snap); c.currentHP=Math.min(c.maxHP,c.currentHP+amount); addLog(`${cName(c)} heals ${amount}. (${c.currentHP}/${c.maxHP})`,rfPub('{0} is healed.',c)); if(c.currentHP>0)resetDeathSaves(c); });
 
 let acDurType='rounds';
 function openACModal(id){ const c=findMember(id); acDurType='rounds'; document.getElementById("modal-root").innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>Add an AC bonus — ${esc(cName(c))}</h3><div class="field"><label>Bonus (can be negative)</label><input id="ac-amt" type="number" placeholder="e.g. 2 or -2" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();applyACBonus('${id}');}"></div><div class="grid2"><div class="field"><label>Duration</label><div class="seg" id="ac-dur"><button class="on" data-dur="rounds" onclick="setACDur('rounds')">Rounds</button><button data-dur="manual" onclick="setACDur('manual')">Until removed</button></div></div><div class="field" id="ac-rounds-field"><label>Number of rounds</label><input id="ac-rounds" type="number" value="1" min="1" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();applyACBonus('${id}');}"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="applyACBonus('${id}')">Set</button></div></div></div>`; modalEnterAction=()=>applyACBonus(id); const acInp=document.getElementById('ac-amt'); if(acInp)acInp.focus(); }
@@ -34535,7 +34966,7 @@ function concChipHtml(){ const m=SPECIAL_STATUS.Concentrating; return `<div clas
 function selectCond(el,name){ condModalSelected=name; TRACKER_BODY.querySelectorAll('#cond-chips .tchip,#cond-chips-exh .tchip,#cond-chips-conc .tchip').forEach(c=>c.classList.remove('on')); el.classList.add('on'); document.getElementById('cond-hint').textContent=condMeta(name,condModalMemberId?findMember(condModalMemberId):null).t;
   const conc=name==='Concentrating'; const rs=document.getElementById('cm-repeat-section'); if(rs)rs.style.display=conc?'none':''; const sl=document.getElementById('cm-source-label'); if(sl)sl.textContent=conc?'Concentrating on':'Inflicted by'; const si=document.getElementById('cm-source'); if(si){ si.placeholder=conc?'Spell or effect (optional)':'Who caused this?'; if(conc)si.removeAttribute('list'); else si.setAttribute('list','cm-src'); } }
 /* Concentration is applied from the condition menu but still lives in c.concentrating (so damage checks, 0 HP and incapacitation rules work as before); c.concDuration/concSource hold how long and on what. Returns the name of a blocking condition, or null on success. */
-function startConcentration(c,duration,source){ const bad=c.conditions.find(cd=>INCAP_CONDS.includes(cd.name)); if(bad)return bad.name; const had=c.concentrating; c.concentrating=true; c.concDuration={...duration}; c.concSource=(source&&source!=='Unknown')?source:''; addLog(`${cName(c)} ${had?'switches concentration':'starts concentrating'}${c.concSource?` on ${c.concSource}`:''} (${durText(duration)}).`); return null; }
+function startConcentration(c,duration,source){ const bad=c.conditions.find(cd=>INCAP_CONDS.includes(cd.name)); if(bad)return bad.name; const had=c.concentrating; c.concentrating=true; c.concDuration={...duration}; c.concSource=(source&&source!=='Unknown')?source:''; addLog(`${cName(c)} ${had?'switches concentration':'starts concentrating'}${c.concSource?` on ${c.concSource}`:''} (${durText(duration)}).`,rfPub(`{0} ${had?'switches concentration':'starts concentrating'}.`,c)); return null; }
 function setDurType(t){ durType=t; TRACKER_BODY.querySelectorAll('#cm-dur button').forEach(b=>b.classList.toggle('on',b.dataset.dur===t)); document.getElementById('cm-rounds-field').style.display=t==='manual'?'none':'block'; const lb=document.getElementById('cm-rounds-label'); if(lb)lb.textContent=t==='minutes'?'Number of minutes (1 min = 10 rounds)':'Number of rounds'; }
 /* Durations are always counted down in rounds; "minutes" just records the length as minutes x 10 rounds and keeps the flag for display. */
 function readCondDuration(){ if(durType==='manual')return {type:'manual'}; const n=Math.max(1,parseInt(document.getElementById('cm-rounds').value)||1); return durType==='minutes'?{type:'rounds',value:n*10,minutes:true}:{type:'rounds',value:n}; }
@@ -34599,19 +35030,19 @@ function effAdd(c,e,how){
     if((c.conditionImmunities||[]).includes(cond))return false;
     e.name=cond;
     const i=c.conditions.findIndex(cd=>cd.name===cond);
-    if(i>=0){ e.id=c.conditions[i].id; c.conditions[i]=e; addLog(`${cName(c)}'s ${cond} refreshed${e.source?` (from ${e.source})`:''}${how||''}.`); }
-    else { c.conditions.push(e); addLog(`${cName(c)} is now ${cond}${e.source?` (from ${e.source})`:''}${how||''}.`); }
+    if(i>=0){ e.id=c.conditions[i].id; c.conditions[i]=e; addLog(`${cName(c)}'s ${cond} refreshed${e.source?` (from ${e.source})`:''}${how||''}.`,rfPub(`{0} is ${cond} again${e.source?` (from ${e.source})`:''}.`,c)); }
+    else { c.conditions.push(e); addLog(`${cName(c)} is now ${cond}${e.source?` (from ${e.source})`:''}${how||''}.`,rfPub(`{0} is now ${cond}${e.source?` (from ${e.source})`:''}.`,c)); }
     breakConcentrationIfIncapacitated(c,cond);
   } else {
     c.effects.push(e);
-    addLog(`${cName(c)}: ${e.name}${e.source?` from ${e.source}`:''} — ${DC.effects.changesText(e)||'no change to numbers'}${how||''}.`);
+    addLog(`${cName(c)}: ${e.name}${e.source?` from ${e.source}`:''} — ${DC.effects.changesText(e)||'no change to numbers'}${how||''}.`,rfPub(null,c));
     effApplyMaxHp(c);
   }
   return true; }
 function effEnd(c,e,why){
   const was=effAll(c).includes(e); if(!was)return;
   c.conditions=c.conditions.filter(x=>x!==e); c.effects=c.effects.filter(x=>x!==e);
-  addLog(DC.effects.conditionOf(e)?`${cName(c)}'s ${e.name} ended${why?` (${why})`:''}.`:`${cName(c)}: ${e.name} ended${why?` (${why})`:''}.`);
+  addLog(DC.effects.conditionOf(e)?`${cName(c)}'s ${e.name} ended${why?` (${why})`:''}.`:`${cName(c)}: ${e.name} ended${why?` (${why})`:''}.`,rfPub(DC.effects.conditionOf(e)?`{0} is no longer ${e.name}.`:null,c));
   effApplyMaxHp(c); }
 const effFind=(c,id)=>effAll(c).find(e=>e.id===id)||null;
 // added during this creature's own turn: an end at "its next turn" isn't this one
@@ -34649,8 +35080,8 @@ function effSaveResult(mid,eid,saved){ return act('saveResult',{id:mid,eid,saved
 defAction('saveResult',({id,eid,saved})=>{
   const c=findMember(id), e=c&&effFind(c,eid); if(!e)return false;
   const s=DC.effects.saveEnd(e);
-  if(saved){ addLog(`${cName(c)} succeeds on the ${s&&s.ability?s.ability+' ':''}save against ${e.name}.`); effEnd(c,e,'saved'); }
-  else addLog(`${cName(c)} fails the ${s&&s.ability?s.ability+' ':''}save against ${e.name}.`);
+  if(saved){ addLog(`${cName(c)} succeeds on the ${s&&s.ability?s.ability+' ':''}save against ${e.name}.`,rfPub(DC.effects.conditionOf(e)?`{0} saves against ${e.name}.`:null,c)); effEnd(c,e,'saved'); }
+  else addLog(`${cName(c)} fails the ${s&&s.ability?s.ability+' ':''}save against ${e.name}.`,rfPub(DC.effects.conditionOf(e)?`{0} fails the save against ${e.name}.`:null,c));
 });
 
 // ---------- the effect window ----------
@@ -35114,8 +35545,8 @@ defAction('joinCharacter',({id,init},ctx)=>{
   if(fresh)encounter={round:1,currentGroupId:null,combatants:[],log:[],fullPlayerView:false,intensityMode:0};
   const gid=uid();
   encounter.combatants.push(fresh?makeCombatant(r,0,init,gid,1):rfLate(makeCombatant(r,0,init,gid,1)));
-  if(fresh){ fullPlayerView=false; intensityMode=0; encounter.currentGroupId=gid; selectedGroupId=gid; turnUndo=[]; addLog('Encounter begins — Round 1.'); }
-  addLog(`${r.name} joined at initiative ${init}.`);
+  if(fresh){ fullPlayerView=false; intensityMode=0; encounter.currentGroupId=gid; selectedGroupId=gid; turnUndo=[]; addLog('Encounter begins — Round 1.',rfPub('The fight begins: round 1.')); }
+  addLog(`${r.name} joined at initiative ${init}.`,rfPub('{0} joins the fight.',encounter.combatants[encounter.combatants.length-1]));
   ctx.after.push(()=>{ renderRosterTab(); });
 },{start:true});
 // roster creatures for the sheet (layer 1c step 4): companions, familiars, summons, Wild Shape forms. Characters are
@@ -35364,17 +35795,30 @@ function rfEffect(m,e){
     what:cond?(meta.t||''):DC.effects.changesText(e),source:e.source||''};
 }
 function rfMember(m){
-  return {id:m.id,entry:m.rosterId,name:cName(m),base:m.baseName,idx:m.idx||0,pBase:m.pBase||'',pName:m.pName||'',hidden:!!m.pHide,late:!!m.late,
+  const cf=cfEntry(m);
+  return {id:m.id,entry:m.rosterId,cfId:cf?cf.cfId:null,char:m.type==='player'||!!cf,name:cName(m),base:m.baseName,idx:m.idx||0,pBase:m.pBase||'',pName:m.pName||'',hidden:!!m.pHide,late:!!m.late,
     type:m.type,typeLabel:TYPE_LABELS[m.type]||m.type,size:m.size||'',creatureType:m.creatureType||'',alignment:m.alignment||'',pic:rfPicKey(m),
     trackHP:!!m.trackHP,hp:Number(m.currentHP)||0,max:Number(m.maxHP)||0,temp:Number(m.tempHP)||0,ac:effAC(m),acNote:acCalcText(m),
     conc:m.concentrating?{source:m.concSource||'',left:m.concDuration&&m.concDuration.type==='rounds'?durShort(m.concDuration):''}:null,
     deathSaves:{success:(m.deathSaves&&m.deathSaves.success)||0,fail:(m.deathSaves&&m.deathSaves.fail)||0},
     effects:effAll(m).map(e=>rfEffect(m,e))};
 }
+// ---------- the players' version of a log line (multiplayer M9b) ----------
+// say: the words without numbers, with {0}, {1} ... for the creatures (or {all} for all of them, joined); null when only
+// the creatures' own players may read the line (the DM's full words). The names are kept as the line is written: the
+// real one (for the creature's own player), the one players see, and whether players could see it then.
+function rfPub(say,ms){ ms=(Array.isArray(ms)?ms:[ms]).filter(Boolean);
+  return {say:say||null,n:ms.map(m=>({e:m.rosterId||'',name:cName(m),seen:m.pName||rfShownName(m),hide:!!(m.pHide||m.late)}))}; }
+// the newest lines that have a players' version, for the room (shell/js/275-room-log.js)
+function rfLog(){ return encounter?encounter.log.filter(l=>l.p).slice(0,80).map(l=>({t:l.t,msg:l.msg,p:l.p})):[]; }
+// a player's roll (or one the DM showed them), in the DM's log only
+function rfNoteRoll(text){ if(!encounter)return; addLog(text); saveEncounter(); renderEncounterTab(); }
 function rfData(){
   if(!encounter||!encounter.combatants.length)return null;
   const gs=getGroups(), cur=gs.find(g=>g.id===encounter.currentGroupId)||gs[0];
-  return {round:encounter.round,current:cur.id,groups:gs.map(g=>({id:g.id,isEvent:g.isEvent,members:g.isEvent?[]:g.members.map(rfMember)}))};
+  // the Intensity Dial (M9c): what is added to attack rolls this round, as the DM's own line shows it (090-log-search.js)
+  const intensity=intensityMode===2?encounter.round:intensityMode===1&&encounter.round>1?encounter.round-1:0;
+  return {round:encounter.round,current:cur.id,intensity,groups:gs.map(g=>({id:g.id,isEvent:g.isEvent,members:g.isEvent?[]:g.members.map(rfMember)}))};
 }
 
 // ---------- the DM's controls (the creature's panel) and marks (the initiative strip) ----------
@@ -35445,7 +35889,8 @@ const rfId=v=>typeof v==='string'&&v.length<64?v:'';
 const RF_COND_NAMES=()=>Object.keys(CONDITIONS).concat(EXHAUSTION_LEVELS,['Concentrating']);
 function rfDuration(d){ d=d&&typeof d==='object'?d:{}; const n=rfInt(d.value,1,1000); return d.type==='rounds'&&n?{type:'rounds',value:n,...(d.minutes?{minutes:true}:{})}:{type:'manual'}; }
 // an effect from the player's form: known fields only, its links only to creatures in the fight
-function rfCleanEffect(e){
+// keepConc: a spell cast from a sheet ('cast' ties it to the caster's concentration itself)
+function rfCleanEffect(e,keepConc){
   if(!e||typeof e!=='object')return null;
   const there=id=>!!findMember(id);
   const changes=(Array.isArray(e.changes)?e.changes:[]).filter(c=>c&&DC.effects.CHANGE_KINDS.includes(c.kind)).slice(0,20).map(c=>{
@@ -35464,7 +35909,7 @@ function rfCleanEffect(e){
     return o; }).filter(Boolean);
   let link=null;
   if(e.link&&there(rfId(e.link.caster))){ const c=findMember(e.link.caster); link={caster:c.id,who:cName(c),spell:rfText(e.link.spell,60)}; }
-  const out={name:rfText(e.name,60)||'Effect',source:rfText(e.source,60),changes,ends:link?ends:ends.filter(x=>x.kind!=='concentration'),
+  const out={name:rfText(e.name,60)||'Effect',source:rfText(e.source,60),changes,ends:link||keepConc?ends:ends.filter(x=>x.kind!=='concentration'),
     labels:(Array.isArray(e.labels)?e.labels:[]).filter(k=>DC.effects.LABELS.some(l=>l.key===k)),link,ready:e.ready?rfText(e.ready,60):null};
   if(!out.ends.length)out.ends=[{kind:'manual'}];
   return out;
@@ -35489,7 +35934,23 @@ const RF_KINDS={
     return {kind:'undo',args:{mine:true},ids:turnUndo[i].snaps.map(s=>s.id).filter(id=>findMember(id))}; },
   endTurn:(a,p)=>{ const g=getGroups().find(x=>x.id===encounter.currentGroupId);
     if(!g||g.isEvent||!g.members.some(m=>(p.creatures||[]).includes(m.rosterId)))return "It's not your turn."; return {kind:'nextTurn',args:{},ids:[]}; },
+  // M9: a spell from the player's sheet on their own creatures only (anyone else among the targets makes it a request,
+  // 235-room-ask.js); their own summon dead or dismissed (never a character)
+  cast:(a,p)=>{ const r=rfCastArgs(a,p); return typeof r==='string'?r:{kind:'cast',args:r,ids:r.ids}; },
+  kill:a=>rfSummon(a)||rfOne(a,'kill',{}),
+  remove:a=>rfSummon(a)||rfOne(a,'remove',{}),
 };
+// a creature that may be removed by its player: not a character (a sheet or a player-type entry)
+function rfSummon(a){ const m=findMember(rfId(a.id)); return m&&(m.type==='player'||cfEntry(m))?`${cName(m)} is a character: only the DM can take it out of the fight.`:null; }
+// a cast's arguments: targets in the fight, the caster one of the player's own characters (else no concentration link)
+function rfCastArgs(a,p){
+  const ids=(Array.isArray(a.ids)?a.ids:[]).map(rfId).filter(id=>findMember(id)).slice(0,40);
+  if(!ids.length)return 'Those creatures are no longer in the fight.';
+  const effect=rfCleanEffect(a.effect,true); if(!effect)return "That spell's effect couldn't be read.";
+  const casterM=encounter.combatants.find(c=>{ const r=cfEntry(c); return r&&r.cfId===a.caster; });
+  const caster=casterM&&(p.creatures||[]).includes(casterM.rosterId)?a.caster:null;
+  return {ids,effect,caster,spell:rfText(a.spell,60)};
+}
 // the player's creatures, as the DM's notice compares them before and after
 function rfLook(p){ const o={}; if(encounter)encounter.combatants.forEach(m=>{ if(!m.isEvent&&(p.creatures||[]).includes(m.rosterId))o[m.id]={name:cName(m),hp:m.trackHP?Number(m.currentHP)||0:null,temp:Number(m.tempHP)||0,conc:!!m.concentrating,conds:m.conditions.map(c=>c.name)}; }); return o; }
 function rfFlash(was,now){
@@ -35518,6 +35979,100 @@ async function rfPlayerAct(key,kind,args){
   const was=rfLook(p);
   await act(r.kind,r.args,{by:key});
   return {ok:true,flash:rfFlash(was,rfLook(p))};
+}
+/* ===================== Players' requests, approved by the DM (docs/MERGE-PLAN.md, multiplayer step M9a) =====================
+   The tracker's side. A request arrives from the room (shell/js/270-room-ask.js) as rfReqInfo(key, kind, args): checked
+   and rebuilt from known fields only, it answers {why} (refused at once, in plain words) or {req, ...} for the DM's
+   window: who asks, a line saying what, each target (the real name and the one the player sees). The DM's answer runs
+   it, rfReqRun(key, req, choice): as the DM's own action (the DM's undo, the DM's log), so a player can't undo it.
+   - Kinds: harm, heal, condition, addEffect (on one creature or several: an AOE request), cast and cure (a spell from
+     the player's sheet), summon (a new creature of theirs: added to the roster as an Ally, given to them, joined to the
+     fight).
+   - Targets: only creatures that player can see (not hidden, not added mid-fight before their turn); their own may be
+     among them.
+   - choice: {ids} the targets the DM kept; for damage {per: {id: 'full' | 'half'}} (the DM rolls the monsters' saves);
+     {amount} when the DM changed the number; for a summon {name, count, hp, ac, init}. */
+// the name a player sees a creature by; null when it is hidden from them
+function rfSeesName(p,m){ if(!m||m.isEvent)return null; if((p.creatures||[]).includes(m.rosterId))return cName(m); if(m.pHide||m.late)return null; return m.pName||rfShownName(m); }
+function rfReqTargets(p,a){
+  const ids=[...new Set((Array.isArray(a.ids)?a.ids:[]).map(rfId))].slice(0,40);
+  const out=[];
+  for(const id of ids){ const m=findMember(id), seen=rfSeesName(p,m); if(seen)out.push({id,name:cName(m),seen,own:(p.creatures||[]).includes(m.rosterId),conc:!!m.concentrating}); }
+  return out;
+}
+const rfSigned=n=>(n<0?'−':'+')+Math.abs(n);
+function rfReqInfo(key,kind,args){
+  const p=rfPlayer(key); if(!p)return {why:"You're not in the room any more."};
+  const a=args&&typeof args==='object'?args:{};
+  let from=rfText(a.from,60);
+  if(kind==='summon'){
+    const name=rfText(a.name,40), count=rfInt(a.count,1,20), hp=rfInt(a.hp,1,9999), ac=rfInt(a.ac,1,40);
+    if(!name)return {why:'Give the summon a name.'}; if(!count||!hp||!ac)return {why:'Type how many, their HP and AC as numbers.'};
+    const own=encounter?encounter.combatants.filter(m=>!m.isEvent&&(p.creatures||[]).includes(m.rosterId)):[];
+    return {req:{kind,name,count,hp,ac,from},who:p.name,line:`Summon: ${count>1?count+'× ':''}${name} (HP ${hp}, AC ${ac})${from?' — '+from:''}`,targets:[],
+      inits:own.map(m=>({name:cName(m),init:m.initiative})),fight:!!encounter};
+  }
+  if(!encounter)return {why:'There is no fight right now.'};
+  const targets=rfReqTargets(p,a); if(!targets.length)return {why:"Those creatures aren't in the fight, or you can't see them."};
+  const ids=targets.map(t=>t.id), on=targets.length>1?` on ${targets.length} creatures`:'';
+  let req, line;
+  switch(kind){
+    case 'harm':{ const amount=rfInt(a.amount,1,9999); if(!amount)return {why:'Type the damage as a number.'};
+      const dtype=activeDamageTypes().includes(a.dtype)?a.dtype:null; req={kind,ids,amount,dtype}; line=`Damage ${amount}${dtype?' '+dtype:''}`; break; }
+    case 'heal':{ const amount=rfInt(a.amount,1,9999); if(!amount)return {why:'Type the healing as a number.'}; req={kind,ids,amount}; line=`Heal ${amount}`; break; }
+    case 'condition':{ const c=RF_KINDS.condition({...a,id:ids[0]}); if(typeof c==='string')return {why:c};
+      const {name,duration,repeat}=c.args; req={kind,ids,name,duration,repeat,source:from||p.name}; line=`${name}${duration.type==='rounds'?` for ${duration.value} round${duration.value===1?'':'s'}`:''}${repeat.on?` (a ${repeat.ability?repeat.ability+' ':''}save at the ${repeat.timing} of each turn ends it)`:''}`; break; }
+    case 'addEffect':{ const effect=rfCleanEffect(a.effect); if(!effect)return {why:"That effect couldn't be read."};
+      if(from&&!effect.source)effect.source=from; req={kind,ids,effect}; line=`Effect: ${effect.name} (${DC.effects.changesText(effect)}; ${DC.effects.endsText(effect)})`; if(from===effect.name)from=''; break; }
+    case 'cast':{ const r=rfCastArgs({...a,ids},p); if(typeof r==='string')return {why:r}; req={kind,...r}; line=`Casts ${r.spell||r.effect.name}: ${r.effect.name} (${DC.effects.changesText(r.effect)})`; break; }
+    case 'cure':{ const cure=DC.effects.CURES.find(x=>x.key===a.cure); if(!cure)return {why:"That cure is unknown."}; req={kind,ids:ids.slice(0,1),cure:cure.key}; line=`${cure.name}: you pick what it ends`; break; }
+    default: return {why:"That can't be asked for from the player's screen."};
+  }
+  return {req,who:p.name,line:line+on+(from&&kind!=='cast'?' — '+from:''),targets:kind==='cure'?targets.slice(0,1):targets};
+}
+async function rfReqRun(key,req,choice){
+  const p=rfPlayer(key); choice=choice||{};
+  if(req.kind==='summon')return rfSummonRun(p,req,choice);
+  if(!encounter)return {why:'The fight has ended.'};
+  const kept=(Array.isArray(choice.ids)?choice.ids:req.ids).filter(id=>req.ids.includes(id)&&findMember(id));
+  if(!kept.length)return {why:'No target was left in.'};
+  const amount=rfInt(choice.amount,1,9999)||req.amount, o={by:'dm'};
+  switch(req.kind){
+    case 'harm':{ const per=choice.per||{};
+      if(kept.length===1){ const half=per[kept[0]]==='half'; await act('harm',{id:kept[0],amount:half?Math.floor(amount/2):amount,dtype:req.dtype},o); }
+      else await act('aoeHarm',{ids:kept,amount,dtype:req.dtype,per},o);
+      break; }
+    case 'heal': kept.length===1?await act('heal',{id:kept[0],amount},o):await act('aoeHeal',{ids:kept,amount},o); break;
+    case 'condition':{ const {name,duration,repeat,source}=req;
+      kept.length===1?await act('condition',{id:kept[0],name,duration,repeat,source},o):await act('conditionMany',{ids:kept,aoe:true,name,duration,repeat,source},o); break; }
+    case 'addEffect': await act('addEffect',{ids:kept,effect:req.effect},o); break;
+    case 'cast': await act('cast',{ids:kept,effect:req.effect,caster:req.caster,spell:req.spell},o); break;
+    case 'cure': await effCure(kept[0],req.cure,null); break;   // the DM picks what it ends, in the cure window (above the room window)
+  }
+  return {ok:true};
+}
+// a player's own creature's stat block (M9c): its picture, or one drawn from its data; never its notes. Characters
+// have their sheet instead.
+function rfStatblock(key,id){
+  const p=rfPlayer(key); if(!p)return {why:"You're not in the room any more."};
+  const m=encounter&&findMember(rfId(id)); if(!m||!(p.creatures||[]).includes(m.rosterId))return {why:"That isn't one of your creatures."};
+  if(m.type==='player'||cfEntry(m))return {why:`${cName(m)} has a character sheet: open it on the Sheet tab.`};
+  const r=roster.find(x=>x.id===m.rosterId); if(!r)return {why:`${cName(m)} has no roster entry.`};
+  let src=sbImgSrc(r); if(!src&&r.statblock){ try{ src=generateStatblockImage(r); }catch(e){ src=null; } }
+  return src?{src,name:cName(m)}:{why:`${cName(m)} has no stat block.`};
+}
+// a summon: a roster entry of its own (an Ally, so it keeps its name and token for next time), given to the player
+function rfSummonRun(p,req,c){
+  if(!p)return {why:'That player has left the room.'};
+  const name=rfText(c.name,40)||req.name, count=rfInt(c.count,1,20)||req.count, hp=rfInt(c.hp,1,9999)||req.hp, ac=rfInt(c.ac,1,40)||req.ac;
+  const init=Number.isFinite(Number(c.init))&&c.init!==''&&c.init!=null?Math.round(Number(c.init)):0;
+  const entry={id:uid(),name,type:'ally',cr:null,level:null,size:'',creatureType:'',alignment:'',ac,passivePerception:10,passiveInvestigation:10,passiveInsight:10,maxHP:hp,
+    resistances:[],immunities:[],vulnerabilities:[],conditionImmunities:[],advDis:[],saveDCs:[],notes:`Summoned by ${p.name}${req.from?' ('+req.from+')':''}.`,img:null,statblock:null,statblockImg:null};
+  roster.push(entry); saveRoster();
+  if(!DC.room.giveCreature(p,entry.id))return {why:'It was added to the roster, but could not be given to that player.'};
+  if(encounter)act('join',{batch:[{id:entry.id,qty:count,init}]},{by:'dm'});   // no fight: it waits in the roster
+  renderRosterTab();
+  return {ok:true};
 }
 </script>
 </body>
