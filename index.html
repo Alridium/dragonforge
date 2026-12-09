@@ -495,6 +495,9 @@ button.small{padding:4px 9px; font-size:11px; border-radius:6px;}
 .speed-extra-edit .mini-field label{display:flex; align-items:center; gap:3px;}
 .speed-extra-edit .mini-field input{width:36px; text-align:center; font-size:11px; padding:1px 2px;}
 .speed-extra-edit .mini-field input[type=checkbox]{width:9px; height:9px; margin:0; padding:0;}
+.speed-hover{display:flex; align-items:center; justify-content:center; gap:4px; margin-top:4px; cursor:pointer;
+  font-family:var(--f-cond); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; color:var(--muted);}
+.speed-hover input{width:11px; height:11px; margin:0;}
 
 /* HP + Defenses/Conditions stacked as one paired unit, same size */
 .hp-defenses-stack{position:absolute; top:0; right:20px; display:flex; flex-direction:column; gap:8px;}
@@ -5105,10 +5108,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-12-09.b117a12";
+DC.VERSION = "2026-12-09.8fa6bec";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1796836606") || 0;
+DC.COMMIT_TIME = Number("1796839370") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -12861,6 +12864,7 @@ function defaultCharacter(name){
     hp:{max:10,current:10,temp:0}, hpAuto:true, ac:10, acAuto:true, speed:30, hitDice:"1d8", hitDiceAuto:true,
     otherSpeeds:{fly:0,swim:0,climb:0,burrow:0}, otherSpeedsHand:{fly:0,swim:0,climb:0,burrow:0},
     speedEqualWalk:{},   // movement types ticked "equal to your walking speed": kept in step with it
+    flyHover:false,      // the fly speed can hover (user, 2026-12-09): shown as "Fly 30 (hover)"
     inspiration:false,
     heroicDie:"d20",
     bardicInspiration:{active:false, die:"d6"},
@@ -12967,6 +12971,7 @@ function migrateCharacter(c){
   if(c.heroicDie==null) c.heroicDie = "d20";
   if(!c.otherSpeeds || typeof c.otherSpeeds !== "object") c.otherSpeeds = {fly:0,swim:0,climb:0,burrow:0};
   if(!c.speedEqualWalk || typeof c.speedEqualWalk !== "object" || Array.isArray(c.speedEqualWalk)) c.speedEqualWalk = {};
+  c.flyHover = c.flyHover === true;
   ["fly","swim","climb","burrow"].forEach(k=>{ if(typeof c.otherSpeeds[k] !== "number"){ const n=Number(c.otherSpeeds[k]); c.otherSpeeds[k] = isNaN(n)?0:n; } });
   // the speeds you typed; c.otherSpeeds is worked out from them on every recalculation (species, "equal to walking",
   // items). Older files start from what they show now.
@@ -23439,6 +23444,8 @@ function renderToggleBadge({label, active, icon, onToggle, extra, onRoll}){
   return d;
 }
 const SPEED_TYPES = [["fly","Fly"],["swim","Swim"],["climb","Climb"],["burrow","Burrow"]];
+// after the fly speed, "(hover)" when the character can hover (c.flyHover), as the books write it: Fly 30 (hover)
+const hoverNote = (c, k)=> k==="fly" && c.flyHover ? " (hover)" : "";
 function speedBlock(c){
   const b = statBlockDiv("speed-block");
   b.appendChild(el("div",{class:"stat-label"},"Speed"));
@@ -23466,6 +23473,10 @@ function speedBlock(c){
       grid.appendChild(mini);
     });
     b.appendChild(grid);
+    const hover = el("input",{type:"checkbox"});
+    hover.checked = !!c.flyHover;
+    hover.addEventListener("change", ()=>{ c.flyHover = hover.checked; onDataChanged(); });
+    b.appendChild(el("label",{class:"speed-hover", title:"The fly speed can hover: shown as Fly (hover)"}, [hover, "Can hover"]));
     const slot = el("div",{class:"speed-slot"});
     slot.appendChild(b);
     return slot;
@@ -23484,7 +23495,7 @@ function speedBlock(c){
     const ownSpeed = walkSpeed(c)*mult, fxSp = fxSpeed(c, ownSpeed), fxSpNames = fxNames(c, "speed");
     b.appendChild(el("div",{class:"stat-value"+(fxSp !== ownSpeed ? " fx-changed" : ""), title: zero.length ? "Speed 0: "+zero.join(", ") : fxSp !== ownSpeed ? "Speed "+fxSp+" ft., normally "+ownSpeed+" ("+fxSpNames.join(", ")+")" : haste ? "Doubled by Haste" : ""},
       fxSp !== ownSpeed ? [fxSp+" ft.", el("span",{class:"fx-own"}, " ("+ownSpeed+") *")] : (walkSpeed(c)*mult)+" ft."+(zero.length ? " ⚠" : haste ? " ×2" : "")));
-    const extras = SPEED_TYPES.filter(([k])=>Number(c.otherSpeeds[k])>0).map(([k,label])=>label+" "+(c.otherSpeeds[k]*mult));
+    const extras = SPEED_TYPES.filter(([k])=>Number(c.otherSpeeds[k])>0).map(([k,label])=>label+" "+(c.otherSpeeds[k]*mult)+hoverNote(c, k));
     if(extras.length) b.appendChild(el("div",{class:"speed-extra"}, extras.join(" · ")));
   }
   return b;
@@ -28139,7 +28150,7 @@ function buildPrintSheet(c, opts){
   const pass = (n)=> String(n);
   // in Wild Shape the form's AC, speeds and physical scores (as on the sheet)
   const speedBits = ctx.form ? [ctx.form.speedText || ctx.speed+" ft"]
-    : [walkSpeed(c)+" ft"].concat(SPEED_TYPES.filter(([k])=> Number((c.otherSpeeds||{})[k])>0).map(([k,l])=> l+" "+c.otherSpeeds[k]+" ft"));
+    : [walkSpeed(c)+" ft"].concat(SPEED_TYPES.filter(([k])=> Number((c.otherSpeeds||{})[k])>0).map(([k,l])=> l+" "+c.otherSpeeds[k]+" ft"+(k==="fly" && c.flyHover ? " (hover)" : "")));
   if(ctx.form) root.appendChild(el("div",{class:"pr-line"}, "Wild Shape: "+ctx.form.name+" (the numbers below are the form's where it replaces yours)"));
   root.appendChild(P("pr-stats", [
     ["Armor Class", ctx.form ? ctx.form.ac : c.ac], ["Hit Points", c.hp.current+" / "+c.hp.max+(c.hp.temp ? " (+"+c.hp.temp+" temp)" : "")], ["Initiative", fmtMod(ctx.initiative)],
@@ -28812,14 +28823,17 @@ const RD = window.RD = window.RD || {};
     }
   }).observe(main, {attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true});
 
-  // nav drawer: stagger the characters as it opens
+  // nav drawer: stagger the characters as it opens. Only on closed -> open: removing rd-opening is a class change too,
+  // and reacting to it replayed the slide-in every 0.7 s while the drawer stayed open (user, 2026-12-09: "flashing").
+  // "open" is matched as a whole class: "rd-opening" contains the word.
   const drawer = document.getElementById("navDrawer");
-  if(drawer) new MutationObserver(() => {
-    if(drawer.classList.contains("open") && !drawer.classList.contains("rd-opening")){
+  const wasOpen = m => String(m.oldValue || "").split(/\s+/).includes("open");
+  if(drawer) new MutationObserver(list => {
+    if(drawer.classList.contains("open") && !wasOpen(list[0])){
       drawer.querySelectorAll(".nav-char-row").forEach((r, i) => r.style.setProperty("--rd-n", i));
       once(drawer, "rd-opening", 700);
     }
-  }).observe(drawer, {attributes: true, attributeFilter: ["class"]});
+  }).observe(drawer, {attributes: true, attributeFilter: ["class"], attributeOldValue: true});
 
 })();
 
