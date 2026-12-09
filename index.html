@@ -4689,6 +4689,8 @@ html.dc-in-room .dc-tab[data-section="roster"]{ display: none; }   /* put aside 
 .dcf-chip{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 2px solid; background: rgba(0, 0, 0, .5); font-weight: 700; font-size: 16px; }
 .dcf-chip svg{ width: 17px; height: 17px; }
 .dcf-conc{ color: #c9b7ff; border-color: #c9b7ff; }
+/* the reaction mark: used is dashed, as on the DM's card (tracker/css/060-monster-turns.css) */
+.dcf-react.used{ border-style: dashed; background: rgba(0,0,0,.4); }
 .dcf-down{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #6b1010; border: 2px solid #ff6b6b; color: #fff; font-weight: 800; font-size: 16px; }
 .dcf-down svg{ width: 17px; height: 17px; }
 .dcf-effects{ margin: 8px 0 0; padding-left: 20px; font-size: 17px; color: #fff; }
@@ -5108,10 +5110,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-12-09.8fa6bec";
+DC.VERSION = "2026-12-09.030f1d7";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1796839370") || 0;
+DC.COMMIT_TIME = Number("1796841209") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -8345,7 +8347,9 @@ DC.cf = (() => {
   let roster = null, sheet = null;
   let waiting = null, waitingFull = false;   // published before the roster was ready: id -> the newest summary
   let changeTimer = null;
-  const fightWatchers = [];
+  const fightWatchers = [], viewWatchers = [];
+  // a player's own creature in their fight view whose sheet is this character
+  const roomMine = id => { const v = DC.roomFight && DC.roomFight.view; return v && v.on ? v.groups.flatMap(g => g.members).find(m => m.mine && m.cfId === id) || null : null; };
   const send = (list, full) => {
     if(roster) return roster.sync(list, { full });
     if(full){ waiting = new Map(); waitingFull = true; }
@@ -8380,6 +8384,15 @@ DC.cf = (() => {
     // the room (multiplayer step M4): every roster entry, and the entries whose turn it is; null / [] until the roster is read
     entries(){ return roster && roster.entries ? roster.entries() : null; },
     turnEntries(){ return roster && roster.turnEntries ? roster.turnEntries() : []; },
+    // a character's reaction mark in the fight (user, 2026-12-09): null when it isn't in one, else { id, used }. A player
+    // in a room reads their fight view and sends the change to the DM (265-room-act.js); otherwise the local tracker.
+    reaction(id){ if(DC.roomAsk && DC.roomAsk.inRoom()){ const m = roomMine(id); return m ? { id: m.id, used: !!m.react } : null; } return roster && roster.reaction ? roster.reaction(id) : null; },
+    useReaction(id, used = true){
+      if(DC.roomAsk && DC.roomAsk.inRoom()){ const m = roomMine(id); if(!m) return false; return !!m.react === !!used || DC.roomAct.ui.send("reaction", { id: m.id, used: !!used }); }
+      return roster && roster.useReaction ? roster.useReaction(id, used) : false; },
+    // the player's fight view changed (260-room-fight.js): the sheet redraws a reaction mark that changed
+    onView(fn){ viewWatchers.push(fn); },
+    viewChanged(){ viewWatchers.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } }); },
     placeEffect(ids, effect, casterId, spell){ if(DC.roomAsk && DC.roomAsk.inRoom()) return DC.roomAsk.cast(ids, effect, casterId, spell); return roster && roster.placeEffect ? roster.placeEffect(ids, effect, casterId, spell) : 0; },
     cure(id, cureKey){ if(DC.roomAsk && DC.roomAsk.inRoom()) return DC.roomAsk.cure(id, cureKey); return roster && roster.cure ? roster.cure(id, cureKey) : null; },
     // the players' view (multiplayer M6): the encounter as plain data (null when none runs), a picture by its key, and
@@ -10622,7 +10635,7 @@ DC.roomFight = (() => {
   function own(m){
     return { mine: true, id: m.id, cfId: m.cfId, char: m.char, name: m.name, type: m.type, typeLabel: m.typeLabel, size: m.size, ctype: m.creatureType, align: m.alignment, pic: m.pic,
       conc: m.conc, down: m.trackHP && m.hp <= 0, bar: m.trackHP && m.max > 0 ? Math.max(0, Math.min(100, m.hp / m.max * 100)) : null,
-      trackHP: m.trackHP, hp: m.hp, max: m.max, temp: m.temp, ac: m.ac, acNote: m.acNote, deathSaves: m.deathSaves,
+      trackHP: m.trackHP, hp: m.hp, max: m.max, temp: m.temp, ac: m.ac, acNote: m.acNote, deathSaves: m.deathSaves, react: !!m.react,
       conds: m.effects.filter(e => e.cond).map(e => ({ id: e.id, save: e.save, name: e.name, color: e.color, short: e.short, ends: e.ends, what: e.what, source: e.source })),
       effects: m.effects.filter(e => !e.cond).map(e => ({ id: e.id, save: e.save, name: e.name, short: e.short, ends: e.ends, what: e.what, source: e.source })) };
   }
@@ -10687,7 +10700,7 @@ DC.roomFight = (() => {
   const part = DC.parts.fight;
   const host = part && part.body;
   let view = null, pics = {}, soundOn = true, asked = "", dismissed = "";
-  R.on("fight", m => { const was = view; view = m.v && typeof m.v === "object" ? m.v : { on: false }; render(); turns(was); });
+  R.on("fight", m => { const was = view; view = m.v && typeof m.v === "object" ? m.v : { on: false }; render(); turns(was); DC.cf.viewChanged(); });
   R.on("sb", m => {
     if(R.role !== "player") return;
     if(!m.url || !/^data:image\/jpeg;base64,/.test(m.url)){ DC.window.ask({ title: "Stat block", message: String(m.why || "There is no stat block."), className: "dcr-ask", buttons: [{ label: "OK", value: true, main: true }] }); return; }
@@ -10699,7 +10712,7 @@ DC.roomFight = (() => {
   R.on("pics", m => { if(m.pics && typeof m.pics === "object") for(const [k, u] of Object.entries(m.pics)) if(/^data:image\/(webp|jpeg|png);base64,/.test(u)) pics[k] = u; render(); });
   R.onEvent(kind => {
     if(kind === "in"){ const s = R.joinedSaved(); soundOn = !(s && s.sound === false); render(); }
-    if(kind === "left"){ view = null; pics = {}; asked = dismissed = ""; render(); turns(null); }
+    if(kind === "left"){ view = null; pics = {}; asked = dismissed = ""; render(); turns(null); DC.cf.viewChanged(); }
     if(kind === "state" && R.role === "player"){ const on = !!(R.joined && R.joined.in); if(on !== wasOn){ wasOn = on; render(); turns(view); } }
   });
   let wasOn = false;
@@ -10805,6 +10818,7 @@ DC.roomFight = (() => {
       <span class="dcf-ds-set"><span class="dcf-lab">Failed</span>${[1, 2, 3].map(n => box("fail", n, dsc.fail >= n)).join("")}</span>
       ${b("dsRoll", `${DC.iconHtml("dice")} Roll for me`)}${b("dsDie", "I rolled my own die")}</div>` : "";
     const acts = `<div class="dcf-acts">${c.trackHP ? b("harm", `${DC.iconHtml("sword")} Damage`, "", " dcf-hurt") + b("heal", `${DC.iconHtml("heart")} Heal`, "", " dcf-mend") + b("temp", `${DC.iconHtml("shield")} Temp HP`) + b("setHP", "Set HP") : ""}
+      ${b("react", c.react ? "Reaction used" : "Reaction ready", ` aria-pressed="${!!c.react}" title="${c.react ? "Used this round: it comes back at the start of your turn. Click to give it back." : "Click when you use your reaction."}"`, c.react ? " dcf-react used" : " dcf-react")}
       ${b("cond", "+ Condition")}${b("effect", "+ Effect")}${b("conc", c.conc ? "Stop concentrating" : "Concentrating")}${c.char ? "" : b("sb", `${DC.iconHtml("scroll")} Stat block`) + b("remove", `${DC.iconHtml("x")} Remove`)}</div>`;
     return `<div class="dcf-member">${head}<div class="dcf-stats">${hp}${ac}${ds}</div>${bar(c.bar)}${down || conc || chips ? `<div class="dcf-chips">${down}${conc}${chips}</div>` : ""}${deathRow}${acts}${lines ? `<ul class="dcf-effects">${lines}</ul>` : ""}</div>`;
   }
@@ -11084,6 +11098,7 @@ DC.roomAct = (() => {
       case "setHP": { const n = await one(`Set ${c.name}'s HP`, `HP now (0 to ${c.max})`, "Set", c.hp, 0, c.max > 0 ? c.max : 9999); if(n != null) send("setHP", { id, value: n }); return; }
       case "cond": { const r = await conditionWindow(c); if(r) send("condition", { id, ...r }); return; }
       case "conc": return send("toggleConc", { id });
+      case "react": return send("reaction", { id, used: !c.react });
       case "effect": { const e = await effectWindow(c); if(e) send("addEffect", { id, effect: e }); return; }
       case "end": { if(!effect) return; if(await DC.window.ask({ title: `End ${effect.name}?`, message: `End ${effect.name} on ${c.name}?`, className: "dcr-ask", buttons: [{ label: "Keep it", value: false }, { label: "End it", value: true, primary: true, main: true }] })) send("endEffect", { id, eid: effect.id }); return; }
       case "saved": case "failed": if(effect) send("saveResult", { id, eid: effect.id, saved: what === "saved" }); return;
@@ -25359,6 +25374,7 @@ async function showCastModal(entry, c, mode, o){
   toast("Cast "+entry.name+(pick.level > d.level ? " at level "+pick.level : "")+" — "+(pick.kind==="ritual" ? "as a Ritual (no slot)" : pick.kind==="free" ? "free use spent" : pick.kind==="arcanum" ? "Mystic Arcanum used" : pick.label.toLowerCase()+" spent")
     +(pick.kind!=="ritual" && isFinite(pick.left) ? " ("+(pick.left - 1)+" left)" : "")+".");
   onDataChanged();
+  if(d.actionKind === "reaction") markReactionUsed(c, entry.name);   // Shield, Counterspell ...: the reaction mark (639)
   fxAfterCast(c, entry.name, d, pick.level);   // its effect on its targets, or a cure's picker (455-effects.js)
   if(summonsInText(d.entries)) summonCompanion(c, entry.name, d.entries, true, pick.level);   // Find Familiar, Find Steed, Summon Beast ...
   // the weapon's damage with the spell added (it was just put on your hits: addActiveRider)
@@ -26254,7 +26270,10 @@ function featureCard(entry, c, prof, ctx){
       const cost = featureCost(entry, c, cctx);
       if(cost) card.appendChild(featureCostRow(entry, c, cost));
     }
-    featureExtraRows(entry, c, cctx).forEach(n=> card.appendChild(n));   // a spell slot, a Hit Die, a Healer's Kit use, Wish
+    const extra = featureExtraRows(entry, c, cctx);
+    extra.forEach(n=> card.appendChild(n));   // a spell slot, a Hit Die, a Healer's Kit use, Wish
+    // a reaction with nothing to spend (Uncanny Dodge, Sentinel ...): its own Use while the character is in a fight (639)
+    if(!hasUses && !extra.length && isReactionEntry(entry)){ const r = reactionUseRow(c, entry.feature.name); if(r) card.appendChild(r); }
   }
   if(c && bookClassOf(entry)==="Druid" && bookNameOf(entry.feature)==="Wild Shape") card.appendChild(wildShapeFormsNode(c, entry, ctx));
   if(c && entry.feat) featCardExtras(entry, c, ctx || buildContext(c)).forEach(n=> card.appendChild(n));
@@ -27751,6 +27770,7 @@ const USE_REFILLS = {
 };
 // after a feature's use is spent: a summoning feature opens its creature choice
 function afterFeatureUse(entry, c){
+  if(isReactionEntry(entry)) markReactionUsed(c, entry.feature.name);   // its reaction, on its card in the fight (639)
   const refill = USE_REFILLS[bookNameOf(entry.feature)];
   if(refill){ const msg = refill(c, buildContext(c)); if(msg) toast(entry.feature.name+": "+msg+"."); onDataChanged(); return; }
   if(bookClassOf(entry) === "Druid" && bookNameOf(entry.feature) === "Wild Shape") return;
@@ -33834,6 +33854,40 @@ DC.chars = {
     if(store) render();
   },
 };
+/* ---------- the reaction mark (user, 2026-12-09) ----------
+   Using a reaction on the sheet marks the character's reaction as used on its card in the fight, as the DM's
+   "Reaction used" chip does (tracker/js/197-monster-turns.js): spending a use of a feature or feat whose action type is
+   Reaction (afterFeatureUse, 540) and casting a spell with a Reaction casting time (490). A reaction with nothing to
+   spend (Uncanny Dodge, Sentinel ...) gets its own "Use" row on its card while the character is in a fight. Outside a
+   fight nothing happens. DC.cf.reaction / useReaction reach the local tracker, or for a player in a room the DM's
+   tracker (shell/js/180-cf.js). The mark comes back at the start of the character's turn, on the tracker's side. */
+const isReactionEntry = entry=> !!entry && (entry.kind === "reaction" || (entry.kinds||[]).includes("reaction"));
+function markReactionUsed(c, what){
+  if(!c || c.placeholder || !DC.cf.reaction) return;
+  const r = DC.cf.reaction(c.id); if(!r) return;   // not in a fight
+  if(r.used){ toast(c.name+" already used their reaction this round."); return; }
+  if(DC.cf.useReaction(c.id, true)) toast(c.name+": reaction used ("+what+").");
+}
+function reactionUseRow(c, what){
+  const r = c && !c.placeholder && DC.cf.reaction ? DC.cf.reaction(c.id) : null; if(!r) return null;
+  return el("div",{class:"feature-uses feature-cost"},[
+    el("span",{class:"feature-uses-label"}, "Reaction"),
+    el("span",{class:"feature-recharge"}, r.used ? "used this round" : "ready"),
+    el("button",{class:"small use-btn", disabled: r.used || store.editMode, title: r.used ? "Already used: it comes back at the start of your turn" : "Mark your reaction as used in the fight",
+      onclick: e=>{ e.stopPropagation(); markReactionUsed(c, what); }}, "Use")]);
+}
+// the mark changed in the fight (the DM's click, a new turn, the player's view): redraw if the open character's did
+let reactionSeen = "";
+function reactionCheck(){
+  const c = store && store.characters && store.characters.find(x=> x.id === store.activeId);
+  const r = c && !c.placeholder ? DC.cf.reaction(c.id) : null;
+  const now = c ? c.id+":"+(r ? (r.used ? "used" : "ready") : "-") : "";
+  if(now === reactionSeen) return;
+  const first = !reactionSeen; reactionSeen = now;
+  if(!first) render();
+}
+DC.cf.onFight(reactionCheck);
+DC.cf.onView(reactionCheck);
 /* ---------- init ---------- */
 let popoversInitialized = false;
 function ensurePopoversInitialized(){
@@ -34646,7 +34700,7 @@ async function onFolderConnected(keep){
   await syncImages();
   renderRosterTab(); renderEncounterTab();
   DC.cf.rosterDoor({sync:cfSync,removed:cfRemoved,addToEncounter:cfAddToEncounter,creatures:cfCreatures,importFile:cfImportCreatureFile,
-    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries,fight:rfData,fightPic:rfPic,playerAct:rfPlayerAct,requestInfo:rfReqInfo,requestRun:rfReqRun,fightLog:rfLog,noteRoll:rfNoteRoll,statblock:rfStatblock});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
+    encounter:cfEncounterCreatures,placeEffect:cfPlaceEffect,cure:cfCureOn,entries:cfRosterEntries,turnEntries:cfTurnEntries,fight:rfData,fightPic:rfPic,playerAct:rfPlayerAct,requestInfo:rfReqInfo,requestRun:rfReqRun,fightLog:rfLog,noteRoll:rfNoteRoll,statblock:rfStatblock,reaction:cfReaction,useReaction:cfUseReaction});   // casting from a sheet (EFFECTS-PLAN E4)   // characters' entries and the sheet's creatures (215-roster-link.js)
   DC.shortcuts.checkConflicts();
 }
 
@@ -37817,6 +37871,7 @@ function mtDo(id,what,name,value){ return act('mt',{id,what,name,value}); }
 defAction('mt',({id,what,name,value})=>{
   const m=findMember(id); if(!m||m.isEvent)return false; const s=mtState(m), info=mtInfo(rosterOf(m))||{leg:0,lr:0};
   if(what==='reaction')s.reaction=!s.reaction;
+  else if(what==='reactionSet')s.reaction=!!value;   // from a sheet or a player's fight view: set, not toggled (two quick ones can't cancel out)
   else if(what==='leg'){ const max=mtLegMax(m,info); s.leg=Math.max(0,Math.min(max,s.leg+value)); }
   else if(what==='lr'){ const max=mtLrMax(m,info); const was=s.lr; s.lr=Math.max(0,Math.min(max,s.lr+value)); if(s.lr>was)addLog(`${cName(m)} used a legendary resistance (${max-s.lr} of ${max} left).`); }
   else if(what==='lair')s.lair=!s.lair;
@@ -37825,6 +37880,10 @@ defAction('mt',({id,what,name,value})=>{
   else if(what==='counts'){ s.legMax=value.leg; s.lrMax=value.lr; s.leg=Math.min(s.leg,value.leg??s.leg); s.lr=Math.min(s.lr,value.lr??s.lr); }
   else return false;
 });
+// a character's reaction for its sheet (user, 2026-12-09; DC.cf.reaction / useReaction): its card in this fight, if any
+function mtCharMember(cfId){ return cfId&&encounter?encounter.combatants.find(c=>{ if(c.isEvent)return false; const r=cfEntry(c); return r&&r.cfId===cfId; })||null:null; }
+function cfReaction(cfId){ const m=mtCharMember(cfId); return m?{id:m.id,used:!!(m.mt&&m.mt.reaction)}:null; }
+function cfUseReaction(cfId,used){ const m=mtCharMember(cfId); if(!m)return false; if(!!(m.mt&&m.mt.reaction)!==!!used)mtDo(m.id,'reactionSet',null,!!used); return true; }
 async function mtSetCounts(id){
   const m=findMember(id); if(!m)return; const info=mtInfo(rosterOf(m))||{leg:0,lr:0};
   const leg=await appPrompt(`How many legendary actions does ${cName(m)} have? (0 for none)`,{title:'Legendary actions',value:String(mtLegMax(m,info)),okText:'Next'}); if(leg==null)return;
@@ -38659,6 +38718,7 @@ function rfMember(m){
     trackHP:!!m.trackHP,hp:Number(m.currentHP)||0,max:Number(m.maxHP)||0,temp:Number(m.tempHP)||0,ac:effAC(m),acNote:acCalcText(m),
     conc:m.concentrating?{source:m.concSource||'',left:m.concDuration&&m.concDuration.type==='rounds'?durShort(m.concDuration):''}:null,
     deathSaves:{success:(m.deathSaves&&m.deathSaves.success)||0,fail:(m.deathSaves&&m.deathSaves.fail)||0},
+    react:!!(m.mt&&m.mt.reaction),   // its reaction used this round (197-monster-turns.js)
     effects:effAll(m).map(e=>rfEffect(m,e))};
 }
 // ---------- the players' version of a log line (multiplayer M9b) ----------
@@ -38782,6 +38842,8 @@ const RF_KINDS={
   condition:a=>{ if(!RF_COND_NAMES().includes(a.name))return "That isn't a condition."; const r=a.repeat&&typeof a.repeat==='object'?a.repeat:{};
     return rfOne(a,'condition',{name:a.name,duration:rfDuration(a.duration),repeat:{on:!!r.on,timing:r.timing==='end'?'end':'start',ability:r.on?rfText(r.ability,20):''},source:rfText(a.source,60)||'Unknown'}); },
   toggleConc:a=>rfOne(a,'toggleConc',{}),
+  // the reaction mark (user, 2026-12-09): the fight view's button, or a reaction used on the player's sheet
+  reaction:a=>({kind:'mt',args:{id:rfId(a.id),what:'reactionSet',value:!!a.used},ids:[rfId(a.id)]}),
   deathSave:a=>{ const n=rfInt(a.n,1,3); if(!n||!['success','fail'].includes(a.type))return 'That death save box is unknown.'; return rfOne(a,'deathSave',{type:a.type,n}); },
   deathRoll:a=>{ const roll=rfInt(a.roll,1,20); if(!roll)return 'A death save roll is a number from 1 to 20.'; return rfOne(a,'deathRoll',{roll}); },
   addEffect:a=>{ const effect=rfCleanEffect(a.effect); if(!effect)return "That effect couldn't be read."; return {kind:'addEffect',args:{ids:[rfId(a.id)],effect},ids:[rfId(a.id)]}; },
@@ -38810,7 +38872,7 @@ function rfCastArgs(a,p){
   return {ids,effect,caster,spell:rfText(a.spell,60)};
 }
 // the player's creatures, as the DM's notice compares them before and after
-function rfLook(p){ const o={}; if(encounter)encounter.combatants.forEach(m=>{ if(!m.isEvent&&(p.creatures||[]).includes(m.rosterId))o[m.id]={name:cName(m),hp:m.trackHP?Number(m.currentHP)||0:null,temp:Number(m.tempHP)||0,conc:!!m.concentrating,conds:m.conditions.map(c=>c.name)}; }); return o; }
+function rfLook(p){ const o={}; if(encounter)encounter.combatants.forEach(m=>{ if(!m.isEvent&&(p.creatures||[]).includes(m.rosterId))o[m.id]={name:cName(m),hp:m.trackHP?Number(m.currentHP)||0:null,temp:Number(m.tempHP)||0,conc:!!m.concentrating,react:!!(m.mt&&m.mt.reaction),conds:m.conditions.map(c=>c.name)}; }); return o; }
 function rfFlash(was,now){
   const out=[];
   Object.keys({...was,...now}).forEach(id=>{
@@ -38821,6 +38883,7 @@ function rfFlash(was,now){
     if(a.hp!=null&&b.hp!==a.hp)f.hp=b.hp-a.hp;
     if(b.temp!==a.temp)f.temp=b.temp-a.temp;
     if(b.conc!==a.conc)(b.conc?(f.add=f.add||[]):(f.end=f.end||[])).push('Concentrating');
+    if(b.react!==a.react)(b.react?(f.add=f.add||[]):(f.end=f.end||[])).push('Reaction used');
     const add=b.conds.filter(n=>!a.conds.includes(n)), end=a.conds.filter(n=>!b.conds.includes(n));
     if(add.length)f.add=(f.add||[]).concat(add);
     if(end.length)f.end=(f.end||[]).concat(end);
