@@ -4908,6 +4908,7 @@ html.dc-join-up .dcf-banner, html.dc-join-up .dcf-ask{ display: none; }
     <span class="app-title">Character Forge</span>
   </button>
   <button id="newCharBtn" class="ghost">+ New Character</button>
+  <button id="importCharsBtn" class="ghost" title="Bring in characters from Character Forge files, or share or roster .zip files (pick several at once; you see what changes first)">⬆ Import</button>
   <div class="spacer"></div>
   <button id="rulesBtn" class="ghost">📜 Rules</button>
   <button id="printBtn" class="ghost" title="Print the sheet or save it as a PDF">🖨 Print / PDF</button>
@@ -5104,10 +5105,10 @@ DC.APP_NAME = "DragonForge";
 DC.APP_NAME_HTML = "Dragon<b>Forge</b>";
 // the build's version (app/build.mjs: the date and the commit; multiplayer compares it) and whether this is the copy put
 // online, without the pictures downloaded from the web (multiplayer step M3)
-DC.VERSION = "2026-12-09.aeec917";
+DC.VERSION = "2026-12-09.b117a12";
 DC.PUBLIC = "true" === "true";
 // when the build's commit was made (seconds since 1970): the room's version check says which side has the older copy
-DC.COMMIT_TIME = Number("1796826348") || 0;
+DC.COMMIT_TIME = Number("1796836606") || 0;
 // where the online copy lives (app/tools/publish.mjs): the room's link and QR code send players here
 DC.PUBLIC_URL = "https://alridium.github.io/dragonforge/";
 document.title = DC.APP_NAME;
@@ -5459,6 +5460,7 @@ DC.folder = (() => {
   let ready = false;    // the folder from last time has been looked for
   let note = "";        // why the last attempt did not work, shown on the panel
   let setup = null;     // an empty folder waiting to be set up (start fresh, or import)
+  let switching = null; // the folder being opened in place of another, while the parts close the old one
   const listeners = {};
   const watchers = [];
   const changed = () => watchers.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } });
@@ -5530,11 +5532,14 @@ DC.folder = (() => {
     }
   };
 
+  // why a folder can't be used: on the panel while no folder is open; while one is, the caller says it (the folder
+  // menu, in a window), since the panel's note would read as the open folder's own problem
+  const refuse = text => { if(!root){ note = text; changed(); } return { error: text }; };
   // use h as the app's folder: one it set up opens; an empty one waits to be set up; anything else is refused
   async function connect(h, w = "folder"){
     const kind = await DC.layout.kind(h);
-    if(kind === "old"){ note = `"${h.name}" is one of the old apps' data folders (or holds them). ${DC.APP_NAME} keeps everything in a folder of its own and never writes into the old ones: choose an empty folder, then "Import from the old apps".`; changed(); return { error: note }; }
-    if(kind === "other"){ note = `"${h.name}" already has other things in it. Choose an empty folder for ${DC.APP_NAME}, or the folder it already uses.`; changed(); return { error: note }; }
+    if(kind === "old"){ return refuse(`"${h.name}" is one of the old apps' data folders (or holds them). ${DC.APP_NAME} keeps everything in a folder of its own and never writes into the old ones: choose an empty folder, then "Import from the old apps".`); }
+    if(kind === "other"){ return refuse(`"${h.name}" already has other things in it. Choose an empty folder for ${DC.APP_NAME}, or the folder it already uses.`); }
     if(kind === "empty"){ setup = h; note = ""; changed(); return { setup: true }; }
     // changes not written yet (a save failed, or is still running): into this folder, or load its data instead?
     let keep = false;
@@ -5546,6 +5551,9 @@ DC.folder = (() => {
       });
       if(!keep) DC.files.drop();
     }
+    // switching from one folder to another (not keeping): the parts close the old one first, so nothing of it (the
+    // tracker's roster, which the sheet's characters sync into as it opens) is written into the new one (stage-2 audit)
+    if(root && root !== h && !keep){ switching = h; root = null; changed(); try{ await tell(false); } finally{ switching = null; } }
     root = h; where = w; pending = null; missing = false; note = "";
     if(w !== "guest") await remember(w === "device" ? "device" : h);   // a guest leaves the remembered folder alone
     await open(keep);
@@ -5561,13 +5569,13 @@ DC.folder = (() => {
     can,
     get root(){ return root; },
     get where(){ return where; },
-    get name(){ return root ? (where === "device" ? "this device" : where === "guest" ? "nothing kept (guest)" : root.name) : pending ? pending.name : ""; },
+    get name(){ return root ? (where === "device" ? "this device" : where === "guest" ? "nothing kept (guest)" : root.name) : switching ? switching.name : pending ? pending.name : ""; },
     get ready(){ return ready; },
     get note(){ return note; },
     get setup(){ return setup; },
-    // "connected", "setup" (an empty folder to set up), "pending" (needs permission again), "missing" (moved or
-    // deleted), "none" or "unsupported"
-    get status(){ return root ? "connected" : !can && !DC.device.canKeep ? "unsupported" : setup ? "setup" : pending ? (missing ? "missing" : "pending") : "none"; },
+    // "connected", "switching" (closing one folder to open another: a moment), "setup" (an empty folder to set up),
+    // "pending" (needs permission again), "missing" (moved or deleted), "none" or "unsupported"
+    get status(){ return root ? "connected" : switching ? "switching" : !can && !DC.device.canKeep ? "unsupported" : setup ? "setup" : pending ? (missing ? "missing" : "pending") : "none"; },
     alive: () => root ? alive(root) : Promise.resolve(false),
     // fn() runs whenever the folder or its status changes
     watch(fn){ watchers.push(fn); },
@@ -5585,7 +5593,7 @@ DC.folder = (() => {
       if(!can) return { error: "This browser can't connect a folder. Open the app in Google Chrome or Microsoft Edge." };
       let h;
       try{ h = await window.showDirectoryPicker({ mode: "readwrite", id: "dragonforge" }); }
-      catch(e){ if(e.name === "AbortError") return { cancelled: true }; note = "Couldn't open the folder: " + e.message; changed(); return { error: note }; }
+      catch(e){ if(e.name === "AbortError") return { cancelled: true }; return refuse("Couldn't open the folder: " + e.message); }
       return connect(h);
     },
     // the folder from last time (or the connected one, after a lost permission), once the browser allows it again
@@ -5759,6 +5767,7 @@ DC.bar = (() => {
     const st = DC.folder.status, name = DC.folder.name;
     const [text, title] = {
       connected: [name, `Data folder "${name}": everything saves here. Click to change or disconnect it.`],
+      switching: [name, `Opening the data folder "${name}"`],
       pending: ["Reconnect folder", `Reconnect the data folder "${name}"`],
       missing: ["Folder not found", `The data folder "${name}" was moved, renamed or deleted`],
       setup: ["Set up folder", `Set up "${DC.folder.setup ? DC.folder.setup.name : ""}" for ${DC.APP_NAME}`],
@@ -6151,7 +6160,8 @@ DC.panel = (() => {
       message: `"${name}" is empty. ${DC.APP_NAME} keeps everything in it: characters, roster, encounters, compendium, homebrew, backdrops and backups, each in a folder of its own.`,
       note: "Used Character Forge or the Initiative Tracker before? Import brings in what they saved; their folders are only read, never changed.",
       buttons: [{ label: "Start fresh", primary: true, run: () => F().startFresh() }, { label: "Import from the old apps", run: () => { F().importOld(); } },
-        { label: "Choose a different folder", run: () => { F().cancelSetup(); return F().choose(); } }] };
+        { label: "Choose a different folder", run: () => { F().cancelSetup(); return F().choose(); } }]
+        .concat(F().root ? [{ label: `Keep using "${F().name}"`, run: () => F().cancelSetup() }] : []) };
   }
   function importView(s){
     const I = DC.importer;
@@ -6168,7 +6178,8 @@ DC.panel = (() => {
   function view(){
     const imp = DC.importer && DC.importer.state;
     if(imp) return importView(imp);
-    if(F().status === "setup") return setupView();
+    if(F().status === "switching") return null;   // a moment, between two folders
+    if(F().status === "setup" || F().setup) return setupView();
     const f = DC.files.failure;
     if(f && F().root) return failureView(f);
     const st = F().status;
@@ -6236,7 +6247,10 @@ DC.panel = (() => {
     const act = e.target.closest("button") && e.target.closest("button").dataset.act;
     if(!act) return;
     closeMenu();
-    if(act === "change") await F().choose();
+    if(act === "change"){
+      const r = await F().choose();
+      if(r && r.error && F().status === "connected") await DC.window.ask({ title: "That folder can't be used", message: r.error, buttons: [{ label: "OK", value: true, primary: true }] });
+    }
     if(act === "disconnect"){
       const n = DC.files.waiting.length;
       if(n && !await DC.window.ask({ title: "Disconnect the folder?", message: `${n} file${n === 1 ? " hasn't" : "s haven't"} been saved yet and will be lost.`, buttons: [{ label: "Cancel", value: false, primary: true }, { label: "Disconnect anyway", value: true }] })) return;
@@ -8462,7 +8476,7 @@ DC.zip = (() => {
 //   DC.share.exportRoster()     the whole roster, characters included
 //   DC.share.pickEntries()      the "Share entries" window
 //   DC.share.shareCharacter(id) one character with its roster entry
-//   DC.share.combinePick()      choose a file and combine it
+//   DC.share.combinePick()      choose one or more files and combine them, with one summary
 DC.share = (() => {
   let roster = null, sheet = null;
   const safe = s => String(s || "").replace(/[\\/:*?"<>|]+/g, "").trim() || "entry";
@@ -8581,19 +8595,56 @@ DC.share = (() => {
     return `<b>${esc(o.name || (d && d.name) || "Unnamed")}</b> <span class="dc-share-dim">${esc(parts.filter(Boolean).join(" · "))}${c ? " · character" : ""}</span>`; };
   const seg = (key, choices, on) => `<div class="dc-share-seg" role="radiogroup" data-key="${esc(key)}">${choices.map(([v, l]) => `<button type="button" role="radio" aria-checked="${v === on}" data-v="${v}">${l}</button>`).join("")}</div>`;
 
+  // several files at once (user, 2026-12-09: "importing should allow multiple characters"): each is read, then they
+  // are merged into one bundle with one summary. Each entry keeps its own file's pictures (two zips can both hold a
+  // tokens/a.png); a character or entry that comes in more than one file is taken once; homebrew lists are joined.
+  function mergeHomebrew(a, b){
+    if(!a) return JSON.parse(JSON.stringify(b));
+    const same = (x, y) => x && y && lower(x.name) === lower(y.name) && (x.className || "") === (y.className || "");
+    Object.keys(b).forEach(k => {
+      if(Array.isArray(b[k])){ const mine = Array.isArray(a[k]) ? a[k] : []; a[k] = mine.concat(b[k].filter(x => !mine.some(y => same(x, y)))); }
+      else if(!(k in a)) a[k] = b[k];
+    });
+    return a;
+  }
+  async function readFiles(files){
+    const inc = { entries: [], pictures: new Map(), characters: [], homebrew: null, picsOf: new Map() }, bad = [], read = [];
+    const seenE = new Set(), seenC = new Set();
+    for(const f of files){
+      let one;
+      try{ one = await readFile(f); }catch(e){ bad.push("“" + f.name + "”: " + e.message); continue; }
+      read.push(f.name);
+      one.characters.forEach(c => { const id = c.data && c.data.id; if(id && seenC.has(id)) return; if(id) seenC.add(id); inc.characters.push(c); });
+      one.entries.forEach(e => {
+        if(e && typeof e === "object"){ if(e.id && seenE.has(e.id)) return; if(e.id) seenE.add(e.id); inc.picsOf.set(e, one.pictures); }
+        inc.entries.push(e);
+      });
+      if(one.homebrew) inc.homebrew = mergeHomebrew(inc.homebrew, one.homebrew);
+    }
+    return { inc, bad, read };
+  }
+
   // ---------- combining ----------
-  async function combine(file){
+  async function combine(fileOrFiles){
     if(!ready()) return;
-    let inc;
-    try{ inc = await readFile(file); }
-    catch(e){ await DC.window.ask({ title: "Can't combine that file", message: "“" + file.name + "” can't be read: " + e.message + ".", buttons: [{ label: "OK", value: true, main: true }] }); return; }
+    const files = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles];
+    if(!files.length) return;
+    const { inc, bad, read } = await readFiles(files);
+    const badNote = bad.length ? `Left out, can't be read: ${bad.join("; ")}.` : "";
+    if(!read.length){
+      await DC.window.ask({ title: files.length > 1 ? "Can't combine those files" : "Can't combine that file", message: files.length > 1 ? badNote : bad[0].replace("”: ", "” can't be read: ") + ".", buttons: [{ label: "OK", value: true, main: true }] }); return; }
+    const from = read.length === 1 ? "“" + read[0] + "”" : read.length + " files";
     const items = plan(inc), hbLines = inc.homebrew ? sheet.hbPlan(inc.homebrew) : [];
     const fresh = items.filter(i => i.state === "new"), same = items.filter(i => i.state === "same"), clash = items.filter(i => i.state === "clash");
     const hbNew = hbLines.filter(h => h.state === "new"), hbClash = hbLines.filter(h => h.state === "clash");
     if(!fresh.length && !clash.length && !hbNew.length && !hbClash.length){
-      DC.toast("Nothing to combine: everything in “" + file.name + "” is the same as yours."); return; }
+      const msg = "Nothing to combine: everything in " + from + " is the same as yours.";
+      if(bad.length) await DC.window.ask({ title: "Nothing to combine", message: msg + " " + badNote, buttons: [{ label: "OK", value: true, main: true }] });
+      else DC.toast(msg);
+      return; }
     const body = document.createElement("div");
-    body.innerHTML = `<p class="dc-share-lead">From “${esc(file.name)}”: ${fresh.length} new, ${same.length} the same as yours (left as they are)${clash.length ? `, ${clash.length} to decide` : ""}. A backup of your folder is made first.</p>`
+    body.innerHTML = (badNote ? `<p class="dc-share-lead">${esc(badNote)}</p>` : "")
+      + `<p class="dc-share-lead">From ${esc(from)}: ${fresh.length} new, ${same.length} the same as yours (left as they are)${clash.length ? `, ${clash.length} to decide` : ""}. A backup of your folder is made first.</p>`
       + (fresh.length ? `<div class="dc-share-head">New, added</div><ul class="dc-share-new">${fresh.map(i => `<li>${facts(i.entry, i.char)}</li>`).join("")}</ul>` : "")
       + (clash.length ? `<div class="dc-share-head">Already in yours: pick for each</div>` + clash.map((i, n) => `<div class="dc-share-row">
           <div class="dc-share-pair"><div><span class="dc-share-who">Yours</span> ${facts(i.mine, i.myChar)}</div><div><span class="dc-share-who">Theirs</span> ${facts(i.entry, i.char)}</div><div class="dc-share-diff">Differs in: ${esc(i.diffs.length ? i.diffs.join(", ") : "other details (a picture or a field not shown)")}</div></div>
@@ -8615,14 +8666,14 @@ DC.share = (() => {
   async function apply(inc, items, hbChoices){
     await DC.backups.make();
     const renames = inc.homebrew ? await sheet.applyHomebrew(inc.homebrew, hbChoices) : [];
-    const pics = inc.pictures, count = { added: 0, replaced: 0, both: 0 };
+    const picsOf = it => (it.entry && inc.picsOf && inc.picsOf.get(it.entry)) || inc.pictures, count = { added: 0, replaced: 0, both: 0 };
     const unique = (name, taken) => { let n = 2; while(taken.some(t => lower(t) === lower(name + " (" + n + ")"))) n++; return name + " (" + n + ")"; };
     const changed = [];
     for(const it of items){
       if(it.state === "same" || (it.state === "clash" && it.choice === "mine")) continue;
       const takeTheirs = it.state === "clash" && it.choice === "theirs";
       const both = it.state === "clash" && it.choice === "both";
-      const e = it.entry ? JSON.parse(JSON.stringify(it.entry)) : null;
+      const e = it.entry ? JSON.parse(JSON.stringify(it.entry)) : null, pics = picsOf(it);
       let charId = it.char ? it.char.data.id : null;
       if(it.char){
         const taken = sheet.characters().map(c => c.name);
@@ -8648,8 +8699,8 @@ DC.share = (() => {
   function combinePick(){
     if(!ready()) return;
     const inp = document.createElement("input");
-    inp.type = "file"; inp.accept = ".zip,.json,application/zip,application/json";
-    inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; if(f) combine(f); });
+    inp.type = "file"; inp.multiple = true; inp.accept = ".zip,.json,application/zip,application/json";
+    inp.addEventListener("change", () => { const fs = [...(inp.files || [])]; if(fs.length) combine(fs); });
     inp.click();
   }
 
@@ -28556,6 +28607,8 @@ document.getElementById("printBtn").addEventListener("click", ()=>{
 // shell/js/200-share.js: the character with its portrait, its roster entry and the homebrew it uses
 document.getElementById("exportBtn").addEventListener("click", ()=> DC.share.shareCharacter(activeChar().id));
 document.getElementById("importBtn").addEventListener("click", ()=> DC.share.combinePick());
+// the top bar's Import (user, 2026-12-09): once a character exists the welcome screen is gone, and with it its Import
+document.getElementById("importCharsBtn").addEventListener("click", ()=> DC.share.combinePick());
 document.getElementById("downloadAppBtn").addEventListener("click", ()=>{
   const blob = new Blob([PRISTINE_APP_HTML], {type:"text/html"});
   const a = document.createElement("a");
@@ -33583,7 +33636,7 @@ function renderWelcome(){
       booksProgressBlock("The character builder opens as soon as they are ready."),
       el("div",{class:"cf-welcome-buttons"},[
         btn("Create a new character", "primary", ()=> document.getElementById("newCharBtn").click(), "Step by step, or a blank sheet"),
-        btn("Import a character", "", ()=> DC.share.combinePick(), "A Character Forge character file, or a share or roster .zip"),
+        btn("Import characters", "", ()=> DC.share.combinePick(), "Character Forge character files, or share or roster .zip files; pick several at once"),
         btn("Not now", "", ()=> DC.bar.go("encounter"), "Go to the Encounter; come back here any time"),
       ]),
     ]),
@@ -34554,7 +34607,7 @@ async function restoreFolder(){
 /* the app's folder was connected, changed or disconnected; keep: the user chose to save what the app has into the newly chosen folder */
 DC.folder.attach('tracker',async(h,{keep}={})=>{
   if(h){ dirHandle=h; await onFolderConnected(keep); }
-  else { dirHandle=null; }
+  else { dirHandle=null; roster=[]; encounter=null; turnUndo=[]; selectedGroupId=null; selectedMemberId=null; }   // nothing of the closed folder reaches the next one
 });
 async function onFolderConnected(keep){
   for(const dn of [TOKEN_DIR,SBIMG_DIR]){ try{ await dirHandle.getDirectoryHandle(dn,{create:true}); }catch(e){} }
